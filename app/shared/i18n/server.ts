@@ -44,9 +44,8 @@ const TRANSLATION_MODULES = (
 }) as Record<string, Translations>;
 
 function localeFromKey(key: string): Locale | null {
-  const match = /\/([a-z]{2}-[A-Z]{2})\.json$/.exec(key);
-  if (!match?.[1]) return null;
-  const code = match[1];
+  const file = key.split(/[/\\]/).pop() ?? "";
+  const code = file.replace(/\.json$/i, "");
   return SUPPORTED_LOCALES.includes(code as Locale) ? (code as Locale) : null;
 }
 
