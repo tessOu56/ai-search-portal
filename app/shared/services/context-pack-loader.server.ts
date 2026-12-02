@@ -2,6 +2,7 @@
  * Context pack file loader — domain-neutral; reads content/context-packs/*.
  */
 
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import {
@@ -25,6 +26,8 @@ import {
 } from "@ai-search-portal/contracts";
 
 import { isWorkersRuntime } from "~/shared/runtime.server";
+
+const requireFs = createRequire(import.meta.url);
 
 const PACKS_DIR = "content/context-packs";
 const CONTEXT_PACK_COOKIE = "context_pack";
@@ -120,8 +123,7 @@ let cache: PackCache = createPackCache();
 
 function nodeFs(): typeof import("node:fs") | null {
   if (isWorkersRuntime()) return null;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Node-only dev fallback
-  return require("node:fs") as typeof import("node:fs");
+  return requireFs("node:fs") as typeof import("node:fs");
 }
 
 function readJsonFile(filePath: string): unknown {
