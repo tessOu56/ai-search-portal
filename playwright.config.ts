@@ -42,6 +42,9 @@ export default defineConfig({
     timeout: 180_000,
     env: {
       ...process.env,
+      // Node SSR for E2E: Workers dev does not inject shell env into process.env
+      // (AUTH_NOT_CONFIGURED → sign-in 503). Production/Workers builds unchanged.
+      BUILD_TARGET: "node",
       ADMIN_API_TOKEN: process.env.ADMIN_API_TOKEN ?? "dev-admin-token",
       REVIEWER_API_TOKEN:
         process.env.REVIEWER_API_TOKEN ?? "dev-reviewer-token",
