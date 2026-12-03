@@ -6,31 +6,13 @@ import {
 } from "@ai-search-portal/agent-core";
 
 import { isWorkersRuntime } from "~/shared/runtime.server";
+import { getBundledContextPackFile } from "~/shared/services/context-pack-loader.server";
 
 const ECOSYSTEM_GLOSSARY_PACK_ID = "ecosystem-glossary";
 
-const BUNDLED_PACK_JSON = (
-  import.meta as ImportMeta & {
-    glob: (
-      pattern: string,
-      options: { eager: boolean; import: string }
-    ) => Record<string, unknown>;
-  }
-).glob("../../../content/context-packs/**/*.json", {
-  eager: true,
-  import: "default",
-});
-
 function bundledPackFile(packId: string, fileName: string): unknown[] {
-  for (const [key, value] of Object.entries(BUNDLED_PACK_JSON)) {
-    if (
-      key.includes(`/content/context-packs/${packId}/${fileName}`) ||
-      key.endsWith(`${packId}/${fileName}`)
-    ) {
-      return Array.isArray(value) ? value : [];
-    }
-  }
-  return [];
+  const value = getBundledContextPackFile(packId, fileName);
+  return Array.isArray(value) ? value : [];
 }
 
 function loadBundledPackDocs(packId: string): LocalDoc[] {
