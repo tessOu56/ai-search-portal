@@ -7,7 +7,7 @@ import {
   trackAnswerRendered,
   trackSearchSubmitted,
 } from "~/lib/analytics/track";
-import { apiChatQuery } from "~/shared/api/paths";
+import { API_AUTH_SESSION, apiChatQuery } from "~/shared/api/paths";
 import {
   stableChatErrorSchema,
   stableChatFinalSchema,
@@ -63,6 +63,27 @@ const KEY_SUMMARY_WAITING = "chat.summary.waiting";
 const KEY_CHAT_ERROR_PARSE = "chat.error.parse";
 
 const CHAT_STREAM_TIMEOUT_MS = 45_000;
+
+/** EventSource cannot expose HTTP 401, so probe the session first. */
+async function readChatAuth(): Promise<"ok" | "unauthenticated"> {
+  if (typeof fetch !== "function") return "ok";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2_500);
+  try {
+    const res = await fetch(API_AUTH_SESSION, {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (res.status === 401 || res.status === 403) return "unauthenticated";
+    return "ok";
+  } catch {
+    return "ok";
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 type ChatInterfaceProps = {
   pendingQuery?: string | null;
@@ -139,115 +160,132 @@ export function ChatInterface({
     evidenceRef.current = { hasSummary: false, sourceCount: 0 };
     trackSearchSubmitted({ surface: "chat", queryLength: query.length });
 
-    const stream = new EventSource(apiChatQuery(query));
-    streamRef.current = stream;
     const assistantId = assistantMessage.id;
 
-    const clearStreamTimeout = () => {
-      if (streamTimeoutRef.current) {
-        clearTimeout(streamTimeoutRef.current);
-        streamTimeoutRef.current = null;
-      }
-    };
-
-    streamTimeoutRef.current = setTimeout(() => {
-      if (streamRef.current) {
+    void (async () => {
+      const auth = await readChatAuth();
+      const stillCurrent = lastAssistantId.current === assistantId;
+      if (!stillCurrent) return;
+      // Status union from readChatAuth(), not a secret comparison.
+      // eslint-disable-next-line security/detect-possible-timing-attacks
+      if (auth === "unauthenticated") {
         patchAssistant(assistantId, {
-          error: t("chat.error.timeout"),
-          fallbackReason: "timeout",
+          error: t("chat.error.unauthenticated"),
+          fallbackReason: "unauthenticated",
         });
         setIsStreaming(false);
-        streamRef.current.close();
-        streamRef.current = null;
+        return;
       }
-      clearStreamTimeout();
-    }, CHAT_STREAM_TIMEOUT_MS);
 
-    stream.addEventListener("meta", (event) => {
-      try {
-        const messageEvent = event as MessageEvent<string>;
-        const data = parseStableMeta(messageEvent.data);
-        if (!data) return;
-        evidenceRef.current.hasSummary = Boolean(data.summary);
-        patchAssistant(assistantId, {
-          summary: data.summary,
-          confidence: data.confidence,
-        });
-        if (
-          data.agentMode === "live_llm" ||
-          data.agentMode === "offline_fixture"
-        ) {
-          onAgentModeChangeRef.current?.(data.agentMode);
+      const stream = new EventSource(apiChatQuery(query));
+      streamRef.current = stream;
+
+      const clearStreamTimeout = () => {
+        if (streamTimeoutRef.current) {
+          clearTimeout(streamTimeoutRef.current);
+          streamTimeoutRef.current = null;
         }
-      } catch {
-        patchAssistant(assistantId, { error: t(KEY_CHAT_ERROR_PARSE) });
-      }
-    });
+      };
 
-    stream.addEventListener("token", (event) => {
-      const messageEvent = event as MessageEvent<string>;
-      const token = messageEvent.data;
-      setMessages((prev) =>
-        prev.map((message) => {
-          if (message.id !== assistantId) return message;
-          const suffix = message.content ? " " : "";
-          return {
-            ...message,
-            content: `${message.content}${suffix}${token}`,
-          };
-        })
-      );
-    });
+      streamTimeoutRef.current = setTimeout(() => {
+        if (streamRef.current) {
+          patchAssistant(assistantId, {
+            error: t("chat.error.timeout"),
+            fallbackReason: "timeout",
+          });
+          setIsStreaming(false);
+          streamRef.current.close();
+          streamRef.current = null;
+        }
+        clearStreamTimeout();
+      }, CHAT_STREAM_TIMEOUT_MS);
 
-    stream.addEventListener("final", (event) => {
-      try {
-        const messageEvent = event as MessageEvent<string>;
-        const data = parseStableFinal(messageEvent.data);
-        if (!data) return;
-        evidenceRef.current.sourceCount = data.sources.length;
-        patchAssistant(assistantId, {
-          sources: data.sources,
-          nextSteps: data.nextSteps,
-          nextActions: data.nextActions,
-        });
-      } catch {
-        patchAssistant(assistantId, { error: t(KEY_CHAT_ERROR_PARSE) });
-      }
-    });
-
-    stream.addEventListener("failure", (event) => {
-      try {
-        const messageEvent = event as MessageEvent<string>;
-        const message = parseStableFailure(messageEvent.data);
-        patchAssistant(assistantId, {
-          error: message ?? t(KEY_CHAT_ERROR_PARSE),
-        });
-      } catch {
-        patchAssistant(assistantId, { error: t(KEY_CHAT_ERROR_PARSE) });
-      }
-      setIsStreaming(false);
-      stream.close();
-      clearStreamTimeout();
-    });
-
-    stream.addEventListener("done", () => {
-      setIsStreaming(false);
-      stream.close();
-      clearStreamTimeout();
-      trackAnswerRendered({
-        surface: "chat",
-        hasSummary: evidenceRef.current.hasSummary,
-        sourceCount: evidenceRef.current.sourceCount,
-        durationMs: Math.round(performance.now() - startedAt),
+      stream.addEventListener("meta", (event) => {
+        try {
+          const messageEvent = event as MessageEvent<string>;
+          const data = parseStableMeta(messageEvent.data);
+          if (!data) return;
+          evidenceRef.current.hasSummary = Boolean(data.summary);
+          patchAssistant(assistantId, {
+            summary: data.summary,
+            confidence: data.confidence,
+          });
+          if (
+            data.agentMode === "live_llm" ||
+            data.agentMode === "offline_fixture"
+          ) {
+            onAgentModeChangeRef.current?.(data.agentMode);
+          }
+        } catch {
+          patchAssistant(assistantId, { error: t(KEY_CHAT_ERROR_PARSE) });
+        }
       });
-    });
 
-    stream.onerror = () => {
-      setIsStreaming(false);
-      patchAssistant(assistantId, { error: t("chat.error.connection") });
-      stream.close();
-      clearStreamTimeout();
-    };
+      stream.addEventListener("token", (event) => {
+        const messageEvent = event as MessageEvent<string>;
+        const token = messageEvent.data;
+        setMessages((prev) =>
+          prev.map((message) => {
+            if (message.id !== assistantId) return message;
+            const suffix = message.content ? " " : "";
+            return {
+              ...message,
+              content: `${message.content}${suffix}${token}`,
+            };
+          })
+        );
+      });
+
+      stream.addEventListener("final", (event) => {
+        try {
+          const messageEvent = event as MessageEvent<string>;
+          const data = parseStableFinal(messageEvent.data);
+          if (!data) return;
+          evidenceRef.current.sourceCount = data.sources.length;
+          patchAssistant(assistantId, {
+            sources: data.sources,
+            nextSteps: data.nextSteps,
+            nextActions: data.nextActions,
+          });
+        } catch {
+          patchAssistant(assistantId, { error: t(KEY_CHAT_ERROR_PARSE) });
+        }
+      });
+
+      stream.addEventListener("failure", (event) => {
+        try {
+          const messageEvent = event as MessageEvent<string>;
+          const message = parseStableFailure(messageEvent.data);
+          patchAssistant(assistantId, {
+            error: message ?? t(KEY_CHAT_ERROR_PARSE),
+          });
+        } catch {
+          patchAssistant(assistantId, { error: t(KEY_CHAT_ERROR_PARSE) });
+        }
+        setIsStreaming(false);
+        stream.close();
+        clearStreamTimeout();
+      });
+
+      stream.addEventListener("done", () => {
+        setIsStreaming(false);
+        stream.close();
+        clearStreamTimeout();
+        trackAnswerRendered({
+          surface: "chat",
+          hasSummary: evidenceRef.current.hasSummary,
+          sourceCount: evidenceRef.current.sourceCount,
+          durationMs: Math.round(performance.now() - startedAt),
+        });
+      });
+
+      stream.onerror = () => {
+        setIsStreaming(false);
+        patchAssistant(assistantId, { error: t("chat.error.connection") });
+        stream.close();
+        clearStreamTimeout();
+      };
+    })();
   };
 
   submitQueryRef.current = submitQuery;

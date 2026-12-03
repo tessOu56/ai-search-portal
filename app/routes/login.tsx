@@ -1,0 +1,198 @@
+import type {
+  ActionFunctionArgs,
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
+import { Form, Link, redirect, useLoaderData } from "react-router";
+
+import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
+import { Button } from "~/components/ui/Button";
+import { Callout } from "~/components/ui/Callout";
+import { Container } from "~/components/ui/Container";
+import { Stack } from "~/components/ui/Stack";
+import { authenticateRequest } from "~/services/auth.server";
+import {
+  configuredDemoRoles,
+  type DemoLoginRole,
+  demoLogoutSetCookie,
+  isDemoLoginEnabled,
+  mintDemoSessionCookie,
+  parseDemoLoginRole,
+} from "~/services/demo-login.server";
+import { rejectIfRateLimited } from "~/services/route-guard.server";
+import { LOGIN_PATH } from "~/shared/api/paths";
+import { getLocale, getTranslations } from "~/shared/i18n";
+import { useI18n } from "~/shared/i18n/context";
+import { t } from "~/shared/i18n/server";
+import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { safeInternalRedirectPath } from "~/shared/utils/safe-url";
+
+function notFound(): Response {
+  return new Response("Not Found", { status: 404, statusText: "Not Found" });
+}
+
+function nextPathFrom(request: Request, form?: FormData): string {
+  const url = new URL(request.url);
+  const raw =
+    (typeof form?.get("next") === "string" ? form.get("next") : null) ??
+    url.searchParams.get("next");
+  return safeInternalRedirectPath(
+    typeof raw === "string" ? raw : null,
+    url.origin
+  );
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  if (!isDemoLoginEnabled()) throw notFound();
+
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
+  const auth = authenticateRequest(request);
+  const currentRole = auth.ok ? auth.user.authRole : null;
+  const availableRoles = configuredDemoRoles();
+  const title = t(translations, "login.page.title");
+  const description = t(translations, "login.page.description");
+  const canonical = getCanonicalUrl(request);
+
+  return {
+    title,
+    description,
+    canonical,
+    locale: locale.replace("-", "_"),
+    availableRoles,
+    currentRole,
+    next: nextPathFrom(request),
+  };
+}
+
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  const seo = getSeoFromLoader(data, {
+    title: "示範登入",
+    description: "測試站示範模式，一鍵切換角色。",
+  });
+  return [
+    ...buildSeoMeta({
+      title: seo.title,
+      description: seo.description,
+      canonical: seo.canonical,
+      locale: seo.locale,
+      type: "website",
+    }),
+    { name: "robots", content: "noindex, nofollow" },
+  ];
+};
+
+export async function action({ request }: ActionFunctionArgs) {
+  if (!isDemoLoginEnabled()) throw notFound();
+  if (request.method !== "POST") {
+    return redirect(LOGIN_PATH, { status: 405 });
+  }
+
+  const limited = rejectIfRateLimited(request, "auth");
+  if (limited) return limited;
+
+  const form = await request.formData();
+  const intent = form.get("intent");
+  const next = nextPathFrom(request, form);
+
+  if (intent === "logout") {
+    const dest =
+      typeof form.get("next") === "string" && form.get("next")
+        ? next
+        : LOGIN_PATH;
+    return redirect(dest, {
+      headers: { "Set-Cookie": demoLogoutSetCookie() },
+    });
+  }
+
+  if (intent !== "enter") {
+    return redirect(LOGIN_PATH);
+  }
+
+  const role = parseDemoLoginRole(form.get("role"));
+  if (!role) {
+    return new Response("Invalid demo role", { status: 400 });
+  }
+
+  const minted = mintDemoSessionCookie(role);
+  if (!minted.ok) {
+    return new Response(minted.error, { status: minted.status });
+  }
+
+  return redirect(next, {
+    headers: { "Set-Cookie": minted.setCookie },
+  });
+}
+
+const ROLE_ORDER: DemoLoginRole[] = ["requester", "reviewer", "admin"];
+
+export default function DemoLoginPage() {
+  const { t } = useI18n();
+  const { availableRoles, currentRole, next } = useLoaderData<typeof loader>();
+
+  return (
+    <Container className="py-space-32">
+      <div data-testid="demo-login-page">
+        <Stack gap="lg">
+          <ProductPageHeader
+            title={t("login.page.title")}
+            description={t("login.page.description")}
+            extra={
+              <Callout
+                tone="warning"
+                role="status"
+                data-testid="demo-login-banner"
+              >
+                {t("login.banner")}
+              </Callout>
+            }
+          />
+
+          {currentRole ? (
+            <p data-testid="demo-login-current">
+              {t("login.current", { role: t(`login.role.${currentRole}`) })}
+            </p>
+          ) : null}
+
+          <Stack gap="sm">
+            {ROLE_ORDER.map((role) => {
+              const available = availableRoles.includes(role);
+              return (
+                <Form method="post" key={role}>
+                  <input type="hidden" name="intent" value="enter" />
+                  <input type="hidden" name="role" value={role} />
+                  {next !== "/" ? (
+                    <input type="hidden" name="next" value={next} />
+                  ) : null}
+                  <Button
+                    type="submit"
+                    variant={role === "requester" ? "default" : "outline"}
+                    disabled={!available}
+                    data-testid={`demo-login-${role}`}
+                  >
+                    {t(`login.enter.${role}`)}
+                  </Button>
+                </Form>
+              );
+            })}
+          </Stack>
+
+          {currentRole ? (
+            <Form method="post">
+              <input type="hidden" name="intent" value="logout" />
+              <Button type="submit" variant="outline" data-testid="demo-logout">
+                {t("login.logout")}
+              </Button>
+            </Form>
+          ) : null}
+
+          <p>
+            <Link to="/" className="text-primary hover:underline">
+              {t("login.continue")}
+            </Link>
+          </p>
+        </Stack>
+      </div>
+    </Container>
+  );
+}

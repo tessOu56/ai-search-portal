@@ -10,6 +10,8 @@ vi.mock("react-router", () => ({
       {children}
     </a>
   ),
+  useLocation: () => ({ pathname: "/", search: "" }),
+  useRouteLoaderData: () => ({ demoLoginEnabled: true }),
 }));
 
 vi.mock("~/shared/i18n/context", () => ({
@@ -59,6 +61,22 @@ function openStream() {
   return stream as FakeEventSource;
 }
 
+const originalFetch = globalThis.fetch;
+
+function mockSessionOk() {
+  globalThis.fetch = vi.fn().mockResolvedValue({
+    status: 200,
+    ok: true,
+  }) as unknown as typeof fetch;
+}
+
+function mockSessionUnauthenticated() {
+  globalThis.fetch = vi.fn().mockResolvedValue({
+    status: 401,
+    ok: false,
+  }) as unknown as typeof fetch;
+}
+
 describe("ChatInterface pendingQuery", () => {
   const OriginalEventSource = globalThis.EventSource;
 
@@ -67,10 +85,12 @@ describe("ChatInterface pendingQuery", () => {
     FakeEventSource.instances = [];
     Element.prototype.scrollIntoView = vi.fn();
     globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    mockSessionOk();
   });
 
   afterEach(() => {
     globalThis.EventSource = OriginalEventSource;
+    globalThis.fetch = originalFetch;
   });
 
   it("submits the same pendingQuery only once under StrictMode", async () => {
@@ -108,10 +128,12 @@ describe("ChatInterface SSE lifecycle", () => {
     FakeEventSource.instances = [];
     Element.prototype.scrollIntoView = vi.fn();
     globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    mockSessionOk();
   });
 
   afterEach(() => {
     globalThis.EventSource = OriginalEventSource;
+    globalThis.fetch = originalFetch;
   });
 
   it("renders streamed summary, tokens, and next actions", async () => {
@@ -208,5 +230,17 @@ describe("ChatInterface SSE lifecycle", () => {
     await waitFor(() => {
       expect(screen.getByText("chat.error.parse")).toBeInTheDocument();
     });
+  });
+
+  it("shows a sign-in prompt instead of connection lost on 401", async () => {
+    mockSessionUnauthenticated();
+    render(<ChatInterface pendingQuery="Which datasets contain PII?" />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("chat.error.unauthenticated")
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByText("chat.error.connection")).toBeNull();
+    expect(FakeEventSource.instances).toHaveLength(0);
   });
 });

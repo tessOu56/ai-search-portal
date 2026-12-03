@@ -18,6 +18,8 @@ vi.mock("react-router", () => ({
       {children}
     </a>
   ),
+  useLocation: () => ({ pathname: "/", search: "" }),
+  useRouteLoaderData: () => ({ demoLoginEnabled: true }),
 }));
 
 vi.mock("~/shared/i18n/context", () => {

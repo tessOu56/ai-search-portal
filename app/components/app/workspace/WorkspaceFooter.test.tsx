@@ -9,14 +9,28 @@ const location = vi.hoisted(() => ({
   search: "?q=pii",
 }));
 
+const rootData = vi.hoisted(() => ({
+  locale: "en",
+  version: "1.0.0",
+  demoLoginEnabled: false as boolean,
+  sessionAuthRole: null as "requester" | "reviewer" | "admin" | null,
+}));
+
 vi.mock("react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...props}>
       {children}
     </a>
   ),
-  Form: ({ children }: { children: ReactNode }) => <form>{children}</form>,
-  useRouteLoaderData: () => ({ locale: "en", version: "1.0.0" }),
+  Form: ({
+    children,
+    ...props
+  }: {
+    children: ReactNode;
+    method?: string;
+    action?: string;
+  }) => <form {...props}>{children}</form>,
+  useRouteLoaderData: () => rootData,
   useLocation: () => location,
 }));
 
@@ -64,6 +78,10 @@ vi.mock("~/shared/i18n/context", () => ({
         ["theme.switch", "Theme"],
         ["theme.toLight", "Switch to light"],
         ["theme.toDark", "Switch to dark"],
+        ["footer.demo_login", "Demo login"],
+        ["login.logout", "Log out"],
+        ["login.current", "Current role: {role}"],
+        ["login.role.requester", "Requester"],
       ]);
       return labels.get(key) ?? key;
     },
@@ -78,5 +96,33 @@ describe("WorkspaceFooter", () => {
     ) as HTMLInputElement | null;
     expect(next?.value).toBe("/catalog-search?q=pii");
     expect(screen.getByLabelText(/Language/)).toBeTruthy();
+  });
+
+  it("makes Demo data a real link to the on-page explanation", () => {
+    render(<WorkspaceFooter />);
+    const link = screen.getByTestId("footer-demo-data");
+    expect(link.getAttribute("href")).toBe("/#demo-data");
+    expect(screen.queryByText("Demo roles")).toBeNull();
+  });
+
+  it("shows a demo login link when the flag is on and no session exists", () => {
+    rootData.demoLoginEnabled = true;
+    rootData.sessionAuthRole = null;
+    render(<WorkspaceFooter />);
+    const link = screen.getByTestId("demo-login-link");
+    expect(link.getAttribute("href")).toBe(
+      "/login?next=%2Fcatalog-search%3Fq%3Dpii"
+    );
+    rootData.demoLoginEnabled = false;
+  });
+
+  it("shows logout when a demo session is active", () => {
+    rootData.demoLoginEnabled = true;
+    rootData.sessionAuthRole = "requester";
+    render(<WorkspaceFooter />);
+    expect(screen.getByTestId("demo-logout")).toBeTruthy();
+    expect(screen.queryByTestId("demo-login-link")).toBeNull();
+    rootData.demoLoginEnabled = false;
+    rootData.sessionAuthRole = null;
   });
 });

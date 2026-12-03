@@ -45,11 +45,16 @@ export default defineConfig({
       // Node SSR for E2E: Workers dev does not inject shell env into process.env
       // (AUTH_NOT_CONFIGURED → sign-in 503). Production/Workers builds unchanged.
       BUILD_TARGET: "node",
+      // wrangler typings may mark these as string; fallbacks still apply at runtime.
+
       ADMIN_API_TOKEN: process.env.ADMIN_API_TOKEN ?? "dev-admin-token",
       REVIEWER_API_TOKEN:
         process.env.REVIEWER_API_TOKEN ?? "dev-reviewer-token",
       REQUESTER_API_TOKEN:
         process.env.REQUESTER_API_TOKEN ?? "dev-requester-token",
+
+      DEMO_LOGIN_ENABLED: "true",
+      RATE_LIMIT_DISABLED: "1",
     },
   },
 });

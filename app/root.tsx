@@ -15,6 +15,8 @@ import {
 import { ErrorBoundaryFallback } from "~/components/app/errorboundary";
 import { AppChrome } from "~/components/app/workspace/AppChrome";
 import { DeferredChrome } from "~/components/shared/chrome/DeferredChrome";
+import { authenticateRequest } from "~/services/auth.server";
+import { isDemoLoginEnabled } from "~/services/demo-login.server";
 import { getLocale, getTranslations, type Locale } from "~/shared/i18n";
 import { I18nProvider } from "~/shared/i18n/context";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
@@ -36,13 +38,21 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const translations = getTranslations(locale);
   const version =
     typeof appPackage.version === "string" ? appPackage.version : "0.0.0";
-  return { locale, translations, version };
+  const demoLoginEnabled = isDemoLoginEnabled();
+  let sessionAuthRole: "requester" | "reviewer" | "admin" | null = null;
+  if (demoLoginEnabled) {
+    const auth = authenticateRequest(request);
+    if (auth.ok) sessionAuthRole = auth.user.authRole;
+  }
+  return { locale, translations, version, demoLoginEnabled, sessionAuthRole };
 }
 
 type RootData = {
   locale: Locale;
   translations: Record<string, string>;
   version: string;
+  demoLoginEnabled: boolean;
+  sessionAuthRole: "requester" | "reviewer" | "admin" | null;
 };
 
 export function Layout({ children }: { children: ReactNode }) {

@@ -89,10 +89,11 @@ pnpm run smoke:workers  # after preview, optional HTTP smoke
 
 **Worker vars** (non-secret; `AGENT_RAG_MODE=local` is set in `wrangler.jsonc` so chat uses bundled context-pack RAG on Workers):
 
-| Var              | Purpose                                                                            |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| `AGENT_RAG_MODE` | `local` — in-memory RAG over bundled `content/context-packs` (default in wrangler) |
-| `CONTEXT_PACK`   | Optional default pack id (e.g. `enterprise-mau`)                                   |
+| Var                  | Purpose                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENT_RAG_MODE`     | `local` — in-memory RAG over bundled `content/context-packs` (default in wrangler)                                                 |
+| `CONTEXT_PACK`       | Optional default pack id (e.g. `enterprise-mau`)                                                                                   |
+| `DEMO_LOGIN_ENABLED` | `true` on the test Worker (`wrangler.jsonc`) so `/login` can mint a session cookie without exposing tokens. Default off elsewhere. |
 
 **Required secrets** (set once per environment): `wrangler secret put <NAME>`
 

@@ -106,7 +106,10 @@ export function HomeIntro() {
             <Link to="/?view=dashboard">{t("home.cta.dashboard")}</Link>
           </Button>
         </div>
-        <p className="mt-space-16 max-w-xl text-type-14 text-muted-foreground">
+        <p
+          id="demo-data"
+          className="mt-space-16 max-w-xl text-type-14 text-muted-foreground"
+        >
           {t("footer.synthetic.hint")}
         </p>
       </section>
