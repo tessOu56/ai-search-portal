@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2025-10-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "AGENT_RAG_MODE": "local"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true
+}

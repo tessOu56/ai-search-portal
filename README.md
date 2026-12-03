@@ -36,7 +36,7 @@ Also: `/` (golden chat with offline fixture), `/catalog-search/dictionary` (virt
 
 - React Router 7 Framework Mode + React 19 + TypeScript 6 + Vite 8
 - Tailwind CSS
-- Deploy: Vercel (or any Node host / Docker)
+- Deploy: **Cloudflare Workers** (primary) or Docker (`build:node` + `react-router-serve`)
 
 ## Quickstart
 
@@ -74,7 +74,44 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN_SYSTEM.md](docs
 
 ## Deploy notes
 
-Prefer linking the GitHub repo in your host’s dashboard. If you use GitHub Actions deploy workflows, store host tokens only in **GitHub Actions secrets / environments** — never in the repository. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md) for operator detail.
+### Cloudflare Workers (recommended)
+
+**Production URL:** `https://ai.tess-portfolio.workers.dev` (Worker name `ai` in [`wrangler.jsonc`](wrangler.jsonc)).
+
+Prerequisites: [Wrangler](https://developers.cloudflare.com/workers/wrangler/) logged in (`wrangler login`) or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` in CI.
+
+```bash
+pnpm run build          # Workers SSR bundle via @cloudflare/vite-plugin
+pnpm run preview        # wrangler dev (local Workers runtime)
+pnpm run deploy         # wrangler deploy
+pnpm run smoke:workers  # after preview, optional HTTP smoke
+```
+
+**Worker vars** (non-secret; `AGENT_RAG_MODE=local` is set in `wrangler.jsonc` so chat uses bundled context-pack RAG on Workers):
+
+| Var              | Purpose                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `AGENT_RAG_MODE` | `local` — in-memory RAG over bundled `content/context-packs` (default in wrangler) |
+| `CONTEXT_PACK`   | Optional default pack id (e.g. `enterprise-mau`)                                   |
+
+**Required secrets** (set once per environment): `wrangler secret put <NAME>`
+
+| Secret                | Purpose                        |
+| --------------------- | ------------------------------ |
+| `ADMIN_API_TOKEN`     | Demo admin API / session token |
+| `REVIEWER_API_TOKEN`  | Reviewer role token            |
+| `REQUESTER_API_TOKEN` | Requester role token           |
+| `SESSION_SECRET`      | Cookie/session signing         |
+
+Optional secrets: `OPENAI_API_KEY`, `SENTRY_DSN`.
+
+GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) (`workflow_dispatch`) deploys to `https://ai.tess-portfolio.workers.dev` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+### Docker (Node)
+
+`pnpm run build:node` then `react-router-serve ./build/server/index.js` (see `Dockerfile`).
+
+Vercel is no longer the primary target; `vercel.json` may remain for transitional hosts. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md) for operator detail.
 
 ## License
 
