@@ -27,8 +27,6 @@ import {
 
 import { isWorkersRuntime } from "~/shared/runtime.server";
 
-const requireFs = createRequire(import.meta.url);
-
 const PACKS_DIR = "content/context-packs";
 const CONTEXT_PACK_COOKIE = "context_pack";
 const FILE_PACK_JSON = "pack.json";
@@ -67,6 +65,18 @@ function bundledPackFile(packId: string, fileName: string): unknown {
     }
   }
   return undefined;
+}
+
+/**
+ * Shared access to the single Vite `import.meta.glob` of context-pack JSON.
+ * A second identical glob in another module compiles to an empty object
+ * in the Workers server build, so RAG must reuse this map.
+ */
+export function getBundledContextPackFile(
+  packId: string,
+  fileName: string
+): unknown {
+  return bundledPackFile(packId, fileName);
 }
 
 function listBundledPackIds(): string[] {
@@ -123,6 +133,9 @@ let cache: PackCache = createPackCache();
 
 function nodeFs(): typeof import("node:fs") | null {
   if (isWorkersRuntime()) return null;
+  // Cloudflare Workers leaves import.meta.url undefined, so createRequire
+  // must not run at module load. Node-only filesystem reads stay lazy.
+  const requireFs = createRequire(import.meta.url);
   return requireFs("node:fs") as typeof import("node:fs");
 }
 
