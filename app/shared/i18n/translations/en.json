@@ -345,5 +345,22 @@
   "insights.heading.distribution": "Catalog item type mix",
   "insights.heading.trend": "Monthly search trend",
   "insights.error.retry": "Reload insights",
-  "insights.chart.loading": "Loading insights chart"
+  "insights.chart.loading": "Loading insights chart",
+  "chat.error.unauthenticated": "Please sign in with a demo role before asking.",
+  "chat.fallback.reason.unauthenticated": "Sign in to use AI chat",
+  "chat.fallback.reason.unauthenticatedDescription": "Chat on this test site needs a session. Enter with a demo role, then ask the same question again.",
+  "chat.fallback.login": "Go to demo login",
+  "footer.demo_login": "Demo login",
+  "login.page.title": "Demo login",
+  "login.page.description": "Enter this test site as a demo role without pasting a token. Tokens stay on the server and are never sent to the browser.",
+  "login.banner": "This is demo mode, not a real account. The session lasts about 8 hours and is only for trying this test site.",
+  "login.current": "Current role: {role}",
+  "login.enter.requester": "Enter as requester",
+  "login.enter.reviewer": "Enter as reviewer",
+  "login.enter.admin": "Enter as admin",
+  "login.role.requester": "Requester",
+  "login.role.reviewer": "Reviewer",
+  "login.role.admin": "Admin",
+  "login.logout": "Log out",
+  "login.continue": "Back to home"
 }

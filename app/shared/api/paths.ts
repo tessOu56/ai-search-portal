@@ -119,3 +119,14 @@ export function apiKnowledgeSearch(args: {
   const qs = sp.toString();
   return qs ? `${API_KNOWLEDGE_SEARCH}?${qs}` : API_KNOWLEDGE_SEARCH;
 }
+
+export const LOGIN_PATH = "/login";
+export const DEMO_DATA_HASH = "/#demo-data";
+
+/** Internal /login?next= path. Rejects protocol-relative or external next values. */
+export function loginPath(next?: string | null): string {
+  if (!next || next === "/" || next === LOGIN_PATH) return LOGIN_PATH;
+  const trimmed = next.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return LOGIN_PATH;
+  return `${LOGIN_PATH}?next=${encodeURIComponent(trimmed)}`;
+}

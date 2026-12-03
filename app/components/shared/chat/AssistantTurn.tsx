@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/Alert";
 import { Button } from "~/components/ui/Button";
+import { Callout } from "~/components/ui/Callout";
 import { trackCitationClicked } from "~/lib/analytics/track";
 import { useI18n } from "~/shared/i18n/context";
 import {
@@ -65,6 +66,14 @@ function inferFallbackReason(
     if (lower.includes("timeout") || lower.includes("timed out")) {
       return "timeout";
     }
+    if (
+      lower.includes("unauthenticated") ||
+      lower.includes("sign in") ||
+      lower.includes("log in") ||
+      lower.includes("示範登入")
+    ) {
+      return "unauthenticated";
+    }
     return "error";
   }
   if (
@@ -80,7 +89,7 @@ function inferFallbackReason(
 const CHIP_CLASS =
   "h-auto min-h-8 max-w-full whitespace-normal break-words py-1.5 text-left";
 
-const SOURCE_LINK_CLASS = "text-primary hover:underline";
+const SOURCE_LINK_CLASS = "break-words text-primary hover:underline";
 const KEY_SOURCES_TITLE = "chat.sources.title";
 const DEFAULT_REQUEST_HREF =
   "/metadata/tbl-customers?purpose=marketing&role=analyst";
@@ -145,6 +154,16 @@ function TurnError({
     reason === "error"
       ? (inferFallbackReason(error, undefined) ?? "error")
       : reason;
+  if (fallbackReason === "unauthenticated") {
+    return (
+      <>
+        <Callout tone="warning" role="status" data-testid="chat-login-required">
+          {error}
+        </Callout>
+        <FallbackPanel query={query} reason="unauthenticated" />
+      </>
+    );
+  }
   return (
     <>
       <Alert

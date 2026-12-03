@@ -5,10 +5,11 @@
   "compatibility_date": "2025-10-08",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "AGENT_RAG_MODE": "local"
+    "AGENT_RAG_MODE": "local",
+    "DEMO_LOGIN_ENABLED": "true",
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
-  "upload_source_maps": true
+  "upload_source_maps": true,
 }

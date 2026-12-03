@@ -1,12 +1,10 @@
-import {
-  inferIndustryFacetsFromText,
-  listIndustryStandards,
-} from "@ai-search-portal/contracts";
-import { Link } from "react-router";
+import { inferIndustryFacetsFromText } from "@ai-search-portal/contracts";
+import { Link, useLocation, useRouteLoaderData } from "react-router";
 
 import { Button } from "~/components/ui/Button";
 import { Panel } from "~/components/ui/Panel";
 import { Stack } from "~/components/ui/Stack";
+import { loginPath } from "~/shared/api/paths";
 import { useI18n } from "~/shared/i18n/context";
 import {
   buildCatalogSearchUrl,
@@ -15,7 +13,7 @@ import {
 } from "~/shared/navigation";
 
 export type AiFallbackReason =
-  "error" | "timeout" | "guardrail" | "low-confidence";
+  "error" | "timeout" | "guardrail" | "low-confidence" | "unauthenticated";
 
 export type AiFallbackPanelProps = {
   /** The user's last query — preserved so the manual path can take over. */
@@ -31,6 +29,7 @@ const REASON_TITLE: Record<AiFallbackReason, string> = {
   timeout: "chat.fallback.reason.timeout",
   guardrail: "chat.fallback.reason.guardrail",
   "low-confidence": "chat.fallback.reason.lowConfidence",
+  unauthenticated: "chat.fallback.reason.unauthenticated",
 };
 
 const REASON_DESCRIPTION: Record<AiFallbackReason, string> = {
@@ -38,23 +37,12 @@ const REASON_DESCRIPTION: Record<AiFallbackReason, string> = {
   timeout: "chat.fallback.reason.timeoutDescription",
   guardrail: "chat.fallback.reason.guardrailDescription",
   "low-confidence": "chat.fallback.reason.lowConfidenceDescription",
+  unauthenticated: "chat.fallback.reason.unauthenticatedDescription",
 };
 
-const INDUSTRY_SHORTCUTS = listIndustryStandards()
-  .filter((e) => ["925", "18K", "950"].includes(e.code))
-  .map((e) => ({
-    code: e.code,
-    material: e.material,
-    label: e.code,
-  }));
-
-const COMMERCE_SHORTCUTS = [
-  { productType: "experience" as const, label: "Experience" },
-  { productType: "physical" as const, label: "Physical" },
-  { auctionEligible: true as const, label: "Auction" },
-];
-
 const AI_FALLBACK_INTENT = "ai-fallback";
+
+const ACTION_BUTTON_CLASS = "max-w-full min-w-0 whitespace-normal text-left";
 
 /**
  * Dual-path degradation panel (interface-roadmap R2 ③).
@@ -63,6 +51,10 @@ const AI_FALLBACK_INTENT = "ai-fallback";
  * input is never lost: it is prefilled into the manual /catalog-search URL
  * (interface-roadmap R2 ① — AI→manual prefill), proving the product promise
  * that every AI path can degrade to an auditable manual path.
+ *
+ * Action buttons use short labels (the query stays in the URL) so long English
+ * questions do not overflow a ~390px viewport. Industry hallmark chips belong
+ * on the metalcraft pack, not the default enterprise-mau Ask fallback.
  */
 export function AiFallbackPanel({
   query,
@@ -70,6 +62,9 @@ export function AiFallbackPanel({
   reason = "error",
 }: AiFallbackPanelProps) {
   const { t } = useI18n();
+  const location = useLocation();
+  const root = useRouteLoaderData("root") as
+    { demoLoginEnabled?: boolean } | undefined;
   const trimmed = query.trim();
   const inferred = inferIndustryFacetsFromText(trimmed);
   const fallbackIntent: CatalogSearchUrlParams = {
@@ -79,6 +74,9 @@ export function AiFallbackPanel({
     productType: inferred.productType,
     auctionEligible: inferred.auctionEligible,
   };
+  const loginHref = root?.demoLoginEnabled
+    ? loginPath(`${location.pathname}${location.search}`)
+    : null;
 
   return (
     <Panel data-testid="ai-fallback-panel" data-fallback-reason={reason}>
@@ -94,88 +92,66 @@ export function AiFallbackPanel({
             {t(REASON_DESCRIPTION[reason])}
           </p>
         </header>
+        {reason === "unauthenticated" && loginHref ? (
+          <div>
+            <Button asChild size="sm">
+              <Link to={loginHref} data-testid="demo-login-chat-cta">
+                {t("chat.fallback.login")}
+              </Link>
+            </Button>
+          </div>
+        ) : null}
         <div>
           <p className="mb-space-8 text-type-12 font-medium text-muted-foreground">
             {t("chat.fallback.section.primary")}
           </p>
-          <div className="flex flex-wrap items-center gap-space-8">
-            <Button asChild size="sm">
+          <div className="flex max-w-full flex-wrap items-stretch gap-space-8">
+            <Button asChild size="sm" className={ACTION_BUTTON_CLASS}>
               <Link
                 to={buildCatalogSearchUrl({ q: trimmed, ...fallbackIntent })}
                 data-testid="ai-fallback-takeover"
               >
-                {trimmed
-                  ? t("chat.fallback.action.query", { query: trimmed })
-                  : t("chat.fallback.action")}
+                {t("chat.fallback.action")}
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className={ACTION_BUTTON_CLASS}
+            >
               <Link
                 to={buildMetadataSearchUrl({ q: trimmed, ...fallbackIntent })}
                 data-testid="ai-fallback-metadata"
               >
-                {trimmed
-                  ? t("chat.fallback.metadata.query", { query: trimmed })
-                  : t("chat.fallback.metadata")}
+                {t("chat.fallback.metadata")}
               </Link>
             </Button>
           </div>
         </div>
-        <div>
-          <p className="mb-space-8 text-type-12 font-medium text-muted-foreground">
-            {t("chat.fallback.section.filters")}
-          </p>
-          <div className="flex flex-wrap items-center gap-space-8">
-            {types.map((type) => (
-              <Button asChild key={type} variant="outline" size="sm">
-                <Link
-                  to={buildCatalogSearchUrl({
-                    q: trimmed,
-                    type,
-                    ...fallbackIntent,
-                  })}
-                  data-testid={`ai-fallback-type-${type}`}
-                >
-                  {type}
-                </Link>
-              </Button>
-            ))}
-            {INDUSTRY_SHORTCUTS.map((chip) => (
-              <Button asChild key={chip.code} variant="outline" size="sm">
-                <Link
-                  to={buildCatalogSearchUrl({
-                    q: trimmed,
-                    intent: AI_FALLBACK_INTENT,
-                    material: chip.material,
-                    standard: chip.code,
-                  })}
-                  data-testid={`ai-fallback-standard-${chip.code}`}
-                >
-                  {chip.label}
-                </Link>
-              </Button>
-            ))}
-            {COMMERCE_SHORTCUTS.map((chip) => (
-              <Button asChild key={chip.label} variant="outline" size="sm">
-                <Link
-                  to={buildCatalogSearchUrl({
-                    q: trimmed,
-                    intent: AI_FALLBACK_INTENT,
-                    productType:
-                      "productType" in chip ? chip.productType : undefined,
-                    auctionEligible:
-                      "auctionEligible" in chip
-                        ? chip.auctionEligible
-                        : undefined,
-                  })}
-                  data-testid={`ai-fallback-commerce-${chip.label.toLowerCase()}`}
-                >
-                  {chip.label}
-                </Link>
-              </Button>
-            ))}
+        {reason === "unauthenticated" ? null : (
+          <div>
+            <p className="mb-space-8 text-type-12 font-medium text-muted-foreground">
+              {t("chat.fallback.section.filters")}
+            </p>
+            <div className="flex max-w-full flex-wrap items-center gap-space-8">
+              {types.map((type) => (
+                <Button asChild key={type} variant="outline" size="sm">
+                  <Link
+                    to={buildCatalogSearchUrl({
+                      q: trimmed,
+                      type,
+                      ...fallbackIntent,
+                    })}
+                    data-testid={`ai-fallback-type-${type}`}
+                  >
+                    {type}
+                  </Link>
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </Stack>
     </Panel>
   );

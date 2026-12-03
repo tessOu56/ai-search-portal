@@ -22,6 +22,7 @@ import type {
 } from "~/shared/contracts";
 import { useI18n } from "~/shared/i18n/context";
 import { buildCatalogSearchUrl } from "~/shared/navigation";
+import { packShowsIndustryFacetUi } from "~/shared/utils/industry-facet-ui";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
 import { buildMetadataSearchUrl } from "./metadata-search-url";
@@ -134,6 +135,10 @@ function MetadataFacetFilters({
   allLabel: string;
   t: Translate;
 }) {
+  const showIndustry =
+    packShowsIndustryFacetUi(model.activePackId) ||
+    Boolean(model.activeMaterial) ||
+    Boolean(model.activeStandard);
   return (
     <div className="space-y-stack-dense" aria-label={t("catalog.filters")}>
       <h2 className="text-type-16 font-medium text-foreground">
@@ -175,76 +180,80 @@ function MetadataFacetFilters({
         </div>
       </fieldset>
       <div className="flex flex-wrap gap-stack">
-        <fieldset className="space-y-space-4">
-          <legend className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.filters.material")}
-          </legend>
-          <div className="flex flex-wrap gap-space-4">
-            <FacetChip
-              to={buildMetadataSearchUrl({
-                q: model.query,
-                type: model.activeType,
-                pack: model.activePackId,
-                intent: model.intent,
-                standard: model.activeStandard,
-              })}
-              active={!model.activeMaterial}
-            >
-              {allLabel}
-            </FacetChip>
-            {MATERIAL_VALUES.map((value) => (
-              <FacetChip
-                key={value}
-                to={buildMetadataSearchUrl({
-                  q: model.query,
-                  type: model.activeType,
-                  pack: model.activePackId,
-                  intent: model.intent,
-                  material: value,
-                  standard: model.activeStandard,
-                })}
-                active={model.activeMaterial === value}
-              >
-                {t(`catalog.filters.material.${value}`)}
-              </FacetChip>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="space-y-space-4">
-          <legend className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.filters.standard")}
-          </legend>
-          <div className="flex flex-wrap gap-space-4">
-            <FacetChip
-              to={buildMetadataSearchUrl({
-                q: model.query,
-                type: model.activeType,
-                pack: model.activePackId,
-                intent: model.intent,
-                material: model.activeMaterial,
-              })}
-              active={!model.activeStandard}
-            >
-              {allLabel}
-            </FacetChip>
-            {STANDARD_CHIP_CODES.map((code) => (
-              <FacetChip
-                key={code}
-                to={buildMetadataSearchUrl({
-                  q: model.query,
-                  type: model.activeType,
-                  pack: model.activePackId,
-                  intent: model.intent,
-                  material: model.activeMaterial,
-                  standard: code,
-                })}
-                active={model.activeStandard === code}
-              >
-                {code}
-              </FacetChip>
-            ))}
-          </div>
-        </fieldset>
+        {showIndustry ? (
+          <>
+            <fieldset className="space-y-space-4">
+              <legend className="text-type-12 font-medium text-muted-foreground">
+                {t("catalog.filters.material")}
+              </legend>
+              <div className="flex flex-wrap gap-space-4">
+                <FacetChip
+                  to={buildMetadataSearchUrl({
+                    q: model.query,
+                    type: model.activeType,
+                    pack: model.activePackId,
+                    intent: model.intent,
+                    standard: model.activeStandard,
+                  })}
+                  active={!model.activeMaterial}
+                >
+                  {allLabel}
+                </FacetChip>
+                {MATERIAL_VALUES.map((value) => (
+                  <FacetChip
+                    key={value}
+                    to={buildMetadataSearchUrl({
+                      q: model.query,
+                      type: model.activeType,
+                      pack: model.activePackId,
+                      intent: model.intent,
+                      material: value,
+                      standard: model.activeStandard,
+                    })}
+                    active={model.activeMaterial === value}
+                  >
+                    {t(`catalog.filters.material.${value}`)}
+                  </FacetChip>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="space-y-space-4">
+              <legend className="text-type-12 font-medium text-muted-foreground">
+                {t("catalog.filters.standard")}
+              </legend>
+              <div className="flex flex-wrap gap-space-4">
+                <FacetChip
+                  to={buildMetadataSearchUrl({
+                    q: model.query,
+                    type: model.activeType,
+                    pack: model.activePackId,
+                    intent: model.intent,
+                    material: model.activeMaterial,
+                  })}
+                  active={!model.activeStandard}
+                >
+                  {allLabel}
+                </FacetChip>
+                {STANDARD_CHIP_CODES.map((code) => (
+                  <FacetChip
+                    key={code}
+                    to={buildMetadataSearchUrl({
+                      q: model.query,
+                      type: model.activeType,
+                      pack: model.activePackId,
+                      intent: model.intent,
+                      material: model.activeMaterial,
+                      standard: code,
+                    })}
+                    active={model.activeStandard === code}
+                  >
+                    {code}
+                  </FacetChip>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        ) : null}
         <div className="flex w-full items-center">
           <Link
             to={buildCatalogSearchUrl({

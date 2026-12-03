@@ -25,6 +25,7 @@ We will acknowledge and work on a fix or mitigation as reasonably possible.
 - Optional Sentry source-map upload uses `SENTRY_AUTH_TOKEN` (build-time only). The public `SENTRY_DSN` / `VITE_SENTRY_DSN` is not a secret; never commit the auth token.
 - Governance writes, audit, chat, and the MCP gateway are **fail-closed** without `ADMIN_API_TOKEN`. Optional `REVIEWER_API_TOKEN` / `REQUESTER_API_TOKEN` mint extra principals. Never trust `role` / `requesterId` from the client body.
 - Review requires `authRole ∈ {reviewer, admin}` and `user.id !== application.requesterId`.
+- `DEMO_LOGIN_ENABLED` (only `true` / `1` / `yes` / `on`) exposes `/login` one-click role entry. It mints the HttpOnly `portal_session` cookie server-side and must never put API tokens in the page or cookie value. Keep this flag off outside the test Worker.
 - Rate limiting uses platform IPs (`x-real-ip` / `x-vercel-forwarded-for` on Vercel). The first `X-Forwarded-For` hop is not trusted.
 
 ## Public narrative

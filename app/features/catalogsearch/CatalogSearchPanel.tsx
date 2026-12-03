@@ -16,6 +16,7 @@ import { trackSearchSubmitted } from "~/lib/analytics/track";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { useI18n } from "~/shared/i18n/context";
 import { buildMetadataSearchUrl } from "~/shared/navigation";
+import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 import {
@@ -102,6 +103,7 @@ function CatalogFacetFilters({
 }) {
   const { t } = useI18n();
   const allLabel = t("catalog.filters.all");
+  const showIndustry = hasIndustryFacetOptions(model.industryFacets);
   return (
     <div className="space-y-stack-dense" aria-label={t("catalog.filters")}>
       <h2 className="text-type-16 font-medium text-foreground">
@@ -137,119 +139,123 @@ function CatalogFacetFilters({
           </div>
         </fieldset>
 
-        <fieldset className="space-y-space-4">
-          <legend className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.filters.material")}
-          </legend>
-          <div className="flex flex-wrap gap-space-4">
-            <FacetChip
-              to={buildCatalogSearchUrl({
-                ...base,
-                material: undefined,
-              })}
-              active={!model.activeMaterial}
-            >
-              {allLabel}
-            </FacetChip>
-            {MATERIAL_VALUES.map((value) => (
-              <FacetChip
-                key={value}
-                to={buildCatalogSearchUrl({
-                  ...base,
-                  material: value,
-                })}
-                active={model.activeMaterial === value}
-              >
-                {t(`catalog.filters.material.${value}`)}
-              </FacetChip>
-            ))}
-          </div>
-        </fieldset>
+        {showIndustry ? (
+          <>
+            <fieldset className="space-y-space-4">
+              <legend className="text-type-12 font-medium text-muted-foreground">
+                {t("catalog.filters.material")}
+              </legend>
+              <div className="flex flex-wrap gap-space-4">
+                <FacetChip
+                  to={buildCatalogSearchUrl({
+                    ...base,
+                    material: undefined,
+                  })}
+                  active={!model.activeMaterial}
+                >
+                  {allLabel}
+                </FacetChip>
+                {MATERIAL_VALUES.map((value) => (
+                  <FacetChip
+                    key={value}
+                    to={buildCatalogSearchUrl({
+                      ...base,
+                      material: value,
+                    })}
+                    active={model.activeMaterial === value}
+                  >
+                    {t(`catalog.filters.material.${value}`)}
+                  </FacetChip>
+                ))}
+              </div>
+            </fieldset>
 
-        <fieldset className="space-y-space-4">
-          <legend className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.filters.standard")}
-          </legend>
-          <div className="flex flex-wrap gap-space-4">
-            <FacetChip
-              to={buildCatalogSearchUrl({
-                ...base,
-                standard: undefined,
-              })}
-              active={!model.activeStandard}
-            >
-              {allLabel}
-            </FacetChip>
-            {STANDARD_CHIP_CODES.map((code) => (
-              <FacetChip
-                key={code}
-                to={buildCatalogSearchUrl({
-                  ...base,
-                  standard: code,
-                })}
-                active={model.activeStandard === code}
-                title={standardLabels.get(code) ?? code}
-              >
-                {code}
-              </FacetChip>
-            ))}
-          </div>
-        </fieldset>
+            <fieldset className="space-y-space-4">
+              <legend className="text-type-12 font-medium text-muted-foreground">
+                {t("catalog.filters.standard")}
+              </legend>
+              <div className="flex flex-wrap gap-space-4">
+                <FacetChip
+                  to={buildCatalogSearchUrl({
+                    ...base,
+                    standard: undefined,
+                  })}
+                  active={!model.activeStandard}
+                >
+                  {allLabel}
+                </FacetChip>
+                {STANDARD_CHIP_CODES.map((code) => (
+                  <FacetChip
+                    key={code}
+                    to={buildCatalogSearchUrl({
+                      ...base,
+                      standard: code,
+                    })}
+                    active={model.activeStandard === code}
+                    title={standardLabels.get(code) ?? code}
+                  >
+                    {code}
+                  </FacetChip>
+                ))}
+              </div>
+            </fieldset>
 
-        <fieldset className="space-y-space-4">
-          <legend className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.filters.productType")}
-          </legend>
-          <div className="flex flex-wrap gap-space-4">
-            <FacetChip
-              to={buildCatalogSearchUrl({
-                ...base,
-                productType: undefined,
-              })}
-              active={!model.activeProductType}
-            >
-              {allLabel}
-            </FacetChip>
-            {PRODUCT_TYPE_VALUES.map((value) => (
-              <FacetChip
-                key={value}
-                to={buildCatalogSearchUrl({
-                  ...base,
-                  productType: value,
-                })}
-                active={model.activeProductType === value}
-              >
-                {t(`catalog.filters.productType.${value}`)}
-              </FacetChip>
-            ))}
-          </div>
-        </fieldset>
+            <fieldset className="space-y-space-4">
+              <legend className="text-type-12 font-medium text-muted-foreground">
+                {t("catalog.filters.productType")}
+              </legend>
+              <div className="flex flex-wrap gap-space-4">
+                <FacetChip
+                  to={buildCatalogSearchUrl({
+                    ...base,
+                    productType: undefined,
+                  })}
+                  active={!model.activeProductType}
+                >
+                  {allLabel}
+                </FacetChip>
+                {PRODUCT_TYPE_VALUES.map((value) => (
+                  <FacetChip
+                    key={value}
+                    to={buildCatalogSearchUrl({
+                      ...base,
+                      productType: value,
+                    })}
+                    active={model.activeProductType === value}
+                  >
+                    {t(`catalog.filters.productType.${value}`)}
+                  </FacetChip>
+                ))}
+              </div>
+            </fieldset>
 
-        <fieldset className="space-y-space-4">
-          <legend className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.filters.auction")}
-          </legend>
-          <div className="flex flex-wrap gap-space-4">
-            <FacetChip
-              to={buildCatalogSearchUrl({
-                ...base,
-                auctionEligible: undefined,
-              })}
-              active={!model.activeAuctionEligible}
-            >
-              {allLabel}
-            </FacetChip>
-            <FacetChip
-              to={buildCatalogSearchUrl({
-                ...base,
-                auctionEligible: true,
-              })}
-              active={Boolean(model.activeAuctionEligible)}
-            >
-              {t("catalog.filters.auctionEligible")}
-            </FacetChip>
-          </div>
-        </fieldset>
+            <fieldset className="space-y-space-4">
+              <legend className="text-type-12 font-medium text-muted-foreground">
+                {t("catalog.filters.auction")}
+              </legend>
+              <div className="flex flex-wrap gap-space-4">
+                <FacetChip
+                  to={buildCatalogSearchUrl({
+                    ...base,
+                    auctionEligible: undefined,
+                  })}
+                  active={!model.activeAuctionEligible}
+                >
+                  {allLabel}
+                </FacetChip>
+                <FacetChip
+                  to={buildCatalogSearchUrl({
+                    ...base,
+                    auctionEligible: true,
+                  })}
+                  active={Boolean(model.activeAuctionEligible)}
+                >
+                  {t("catalog.filters.auctionEligible")}
+                </FacetChip>
+              </div>
+            </fieldset>
+          </>
+        ) : null}
       </div>
     </div>
   );

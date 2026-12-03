@@ -18,6 +18,8 @@ vi.mock("react-router", () => ({
       {children}
     </a>
   ),
+  useLocation: () => ({ pathname: "/", search: "" }),
+  useRouteLoaderData: () => ({ demoLoginEnabled: true }),
 }));
 
 vi.mock("~/shared/i18n/context", () => ({
@@ -37,6 +39,12 @@ vi.mock("~/shared/i18n/context", () => ({
         ["chat.fallback.section.filters", "Filters"],
         ["chat.fallback.action", "Open catalog search"],
         ["chat.fallback.metadata", "Browse metadata catalog"],
+        ["chat.fallback.reason.unauthenticated", "Sign in to use AI chat"],
+        [
+          "chat.fallback.reason.unauthenticatedDescription",
+          "Chat needs a session.",
+        ],
+        ["chat.fallback.login", "Go to demo login"],
       ]);
       return labels.get(key) ?? key;
     },
@@ -94,23 +102,42 @@ describe("AiFallbackPanel (dual-path degradation)", () => {
     expect(href).toContain("productType=experience");
   });
 
-  it("offers industry standard shortcut chips", () => {
-    render(<AiFallbackPanel query="鍛造" />);
-    expect(
-      screen.getByTestId("ai-fallback-standard-925").getAttribute("href")
-    ).toContain("standard=925");
-    expect(
-      screen.getByTestId("ai-fallback-standard-18K").getAttribute("href")
-    ).toContain("standard=18K");
+  it("does not show metalcraft hallmark or commerce shortcut chips", () => {
+    render(<AiFallbackPanel query="Which datasets contain PII?" />);
+    expect(screen.queryByTestId("ai-fallback-standard-925")).toBeNull();
+    expect(screen.queryByTestId("ai-fallback-standard-18K")).toBeNull();
+    expect(screen.queryByTestId("ai-fallback-commerce-auction")).toBeNull();
+    expect(screen.queryByTestId("ai-fallback-commerce-physical")).toBeNull();
+    expect(screen.queryByText("925")).toBeNull();
+    expect(screen.queryByText("Auction")).toBeNull();
+    expect(screen.queryByText("Physical")).toBeNull();
   });
 
-  it("offers commerce shortcut chips", () => {
-    render(<AiFallbackPanel query="銀" />);
+  it("uses short action labels so long queries stay in the URL only", () => {
+    render(
+      <AiFallbackPanel query="Which datasets contain PII and what access do I need?" />
+    );
+    expect(screen.getByTestId("ai-fallback-takeover")).toHaveTextContent(
+      "Open catalog search"
+    );
+    expect(screen.getByTestId("ai-fallback-metadata")).toHaveTextContent(
+      "Browse metadata catalog"
+    );
     expect(
-      screen.getByTestId("ai-fallback-commerce-experience").getAttribute("href")
-    ).toContain("productType=experience");
-    expect(
-      screen.getByTestId("ai-fallback-commerce-auction").getAttribute("href")
-    ).toContain("auctionEligible=true");
+      screen.getByTestId("ai-fallback-takeover").textContent ?? ""
+    ).not.toContain("Which datasets");
+  });
+
+  it("offers a demo login CTA when the user is not signed in", () => {
+    render(
+      <AiFallbackPanel
+        query="Which datasets contain PII and what access do I need?"
+        reason="unauthenticated"
+      />
+    );
+    const cta = screen.getByTestId("demo-login-chat-cta");
+    expect(cta.getAttribute("href")).toBe("/login");
+    expect(screen.getByText("Sign in to use AI chat")).toBeTruthy();
+    expect(screen.queryByTestId("ai-fallback-type-API")).toBeNull();
   });
 });

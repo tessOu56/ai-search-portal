@@ -4,12 +4,19 @@ import { Form, Link, useLocation, useRouteLoaderData } from "react-router";
 import { ThemeSwitcher } from "~/components/theme/ThemeSwitcher";
 import { Container } from "~/components/ui/Container";
 import { Select } from "~/components/ui/Select";
-import { API_LOCALE } from "~/shared/api/paths";
+import {
+  API_LOCALE,
+  DEMO_DATA_HASH,
+  LOGIN_PATH,
+  loginPath,
+} from "~/shared/api/paths";
 import { useI18n } from "~/shared/i18n/context";
 
 type RootData = {
   locale: string;
   version: string;
+  demoLoginEnabled?: boolean;
+  sessionAuthRole?: "requester" | "reviewer" | "admin" | null;
 };
 
 type WorkspaceFooterProps = {
@@ -22,6 +29,8 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
   const root = useRouteLoaderData("root") as RootData | undefined;
   const locale = root?.locale ?? "zh-TW";
   const version = root?.version ?? "0.0.0";
+  const demoLoginEnabled = Boolean(root?.demoLoginEnabled);
+  const sessionAuthRole = root?.sessionAuthRole ?? null;
   const year = String(new Date().getFullYear());
   const localeFormRef = useRef<HTMLFormElement>(null);
   const nextPath = `${location.pathname}${location.search}`;
@@ -46,13 +55,55 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
           </Link>
         </p>
         <p>
+          <Link
+            to={DEMO_DATA_HASH}
+            className="text-primary hover:underline"
+            title={t("footer.synthetic.hint")}
+            data-testid="footer-demo-data"
+          >
+            {t("footer.synthetic")}
+          </Link>
+        </p>
+        <p className="hidden sm:block">
           <Link to="/vitals" className="text-primary hover:underline">
             {t("footer.vitals")}
           </Link>
         </p>
+        {demoLoginEnabled ? (
+          sessionAuthRole ? (
+            <Form
+              method="post"
+              action={LOGIN_PATH}
+              className="flex flex-wrap items-center justify-center gap-space-8"
+            >
+              <input type="hidden" name="intent" value="logout" />
+              <input type="hidden" name="next" value={nextPath} />
+              <span>
+                {t("login.current", {
+                  role: t(`login.role.${sessionAuthRole}`),
+                })}
+              </span>
+              <button
+                type="submit"
+                className="text-primary hover:underline"
+                data-testid="demo-logout"
+              >
+                {t("login.logout")}
+              </button>
+            </Form>
+          ) : (
+            <p>
+              <Link
+                to={loginPath(nextPath)}
+                className="text-primary hover:underline"
+                data-testid="demo-login-link"
+              >
+                {t("footer.demo_login")}
+              </Link>
+            </p>
+          )
+        ) : null}
         {modeLabel ? <p title={t("chat.badge.sse")}>{modeLabel}</p> : null}
-        <p title={t("footer.synthetic.hint")}>{t("footer.synthetic")}</p>
-        <p title={t("footer.demo_roles.hint")}>{t("footer.demo_roles")}</p>
         <Form
           ref={localeFormRef}
           method="post"
