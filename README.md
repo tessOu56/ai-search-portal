@@ -76,6 +76,8 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN_SYSTEM.md](docs
 
 ### Cloudflare Workers (recommended)
 
+**Production URL:** `https://ai.tess-portfolio.workers.dev` (Worker name `ai` in [`wrangler.jsonc`](wrangler.jsonc)).
+
 Prerequisites: [Wrangler](https://developers.cloudflare.com/workers/wrangler/) logged in (`wrangler login`) or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` in CI.
 
 ```bash
@@ -85,9 +87,25 @@ pnpm run deploy         # wrangler deploy
 pnpm run smoke:workers  # after preview, optional HTTP smoke
 ```
 
-Optional Worker vars / secrets (same names as local `.env` where applicable): `ADMIN_API_TOKEN`, `REVIEWER_API_TOKEN`, `REQUESTER_API_TOKEN`, `SESSION_SECRET`, `CONTEXT_PACK`, `AGENT_RAG_MODE=local`, `OPENAI_API_KEY`, `SENTRY_DSN`. Set secrets with `wrangler secret put <NAME>`.
+**Worker vars** (non-secret; `AGENT_RAG_MODE=local` is set in `wrangler.jsonc` so chat uses bundled context-pack RAG on Workers):
 
-GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) (`workflow_dispatch`) uses repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+| Var              | Purpose                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `AGENT_RAG_MODE` | `local` — in-memory RAG over bundled `content/context-packs` (default in wrangler) |
+| `CONTEXT_PACK`   | Optional default pack id (e.g. `enterprise-mau`)                                   |
+
+**Required secrets** (set once per environment): `wrangler secret put <NAME>`
+
+| Secret                | Purpose                        |
+| --------------------- | ------------------------------ |
+| `ADMIN_API_TOKEN`     | Demo admin API / session token |
+| `REVIEWER_API_TOKEN`  | Reviewer role token            |
+| `REQUESTER_API_TOKEN` | Requester role token           |
+| `SESSION_SECRET`      | Cookie/session signing         |
+
+Optional secrets: `OPENAI_API_KEY`, `SENTRY_DSN`.
+
+GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) (`workflow_dispatch`) deploys to `https://ai.tess-portfolio.workers.dev` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ### Docker (Node)
 

@@ -1,5 +1,6 @@
-# Manual deploy to Cloudflare Workers. Requires repository secrets:
-# CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Manual deploy to Cloudflare Workers (https://ai.tess-portfolio.workers.dev).
+# Requires repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Worker secrets (ADMIN_API_TOKEN, etc.) must be set in Cloudflare separately via wrangler secret put.
 name: Deploy Cloudflare Workers
 
 on:
