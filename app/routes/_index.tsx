@@ -132,10 +132,23 @@ export default function Index() {
     setConversationActive(true);
   }, [askParam, view]);
 
-  const onAsk = useCallback((query: string) => {
-    setPendingQuery(query);
-    setConversationActive(true);
-  }, []);
+  const onAsk = useCallback(
+    (query: string) => {
+      setPendingQuery(query);
+      setConversationActive(true);
+      // Write the query to URL so it survives a login redirect
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set("q", query);
+          next.delete("view");
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
 
   const onNewConversation = useCallback(() => {
     setConversationActive(false);

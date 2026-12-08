@@ -265,6 +265,8 @@ export function createAccessRequestStore(
       const expired: AccessApplicationContract[] = [];
       for (const current of repository.list()) {
         if (!canTransition(current.status, "expire")) continue;
+        // Never expire seed-* rows — they are demo fixtures with far-past updatedAt
+        if (current.id.startsWith("seed-")) continue;
         const updatedAt = Date.parse(current.updatedAt);
         if (Number.isNaN(updatedAt) || now - updatedAt < maxAgeMs) continue;
         const next = accessApplicationSchema.parse({

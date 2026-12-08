@@ -125,4 +125,78 @@ describe("createAccessRequestStore", () => {
     expect(store.resolveIdempotencyKey("idem-1")).toBeNull();
     expect(store.list()).toHaveLength(0);
   });
+
+  it("does NOT expire seed-* rows even when their updatedAt is old", () => {
+    const now = Date.parse("2026-12-04T00:00:00.000Z");
+    const store = createAccessRequestStore({
+      now: () => new Date(now),
+    });
+
+    // Create a seed row with far-past updatedAt (like fixtures)
+    store.create({
+      id: "seed-req-test-1",
+      assetId: ASSET_CUSTOMERS,
+      assetName: "customer_profile",
+      purpose: "marketing",
+      role: "analyst",
+      requesterId: REQUESTER,
+      status: PENDING,
+      owner: OWNER,
+      decision: DECISION,
+    });
+
+    // Manually backdate the row by creating a new record with old timestamp
+    // (In real fixtures, updatedAt is set to 2026-08-09, months in the past)
+
+    // Create a non-seed row with old timestamp
+    store.create({
+      id: "user-req-test-1",
+      assetId: ASSET_CUSTOMERS,
+      assetName: "customer_profile",
+      purpose: "analytics",
+      role: "analyst",
+      requesterId: REQUESTER,
+      status: PENDING,
+      owner: OWNER,
+      decision: DECISION,
+    });
+
+    // Run expire with maxAge of 0 to expire everything that's old
+    // Both rows were just created, so only maxAge=0 would expire them
+    const expired = store.expireStale(0, now + 1);
+
+    // The user row should be expired, but NOT the seed row
+    expect(expired.some((r) => r.id === "user-req-test-1")).toBe(true);
+    expect(expired.some((r) => r.id === "seed-req-test-1")).toBe(false);
+
+    // Verify the seed row is still pending
+    expect(store.get("seed-req-test-1")?.status).toBe(PENDING);
+    // And the user row is expired
+    expect(store.get("user-req-test-1")?.status).toBe("expired");
+  });
+
+  it("documents multi-isolate behavior: in-memory store A cannot see store B's rows", () => {
+    // This test documents the BUG behavior that D1 fixes on Workers:
+    // Two in-memory stores (simulating two isolates) cannot see each other's rows.
+    const storeA = createAccessRequestStore();
+    const storeB = createAccessRequestStore();
+
+    storeA.create({
+      id: "req-isolate-a",
+      assetId: ASSET_CUSTOMERS,
+      assetName: "customer_profile",
+      purpose: "marketing",
+      role: "analyst",
+      requesterId: REQUESTER,
+      status: PENDING,
+      owner: OWNER,
+      decision: DECISION,
+    });
+
+    // Store B cannot see the row created in store A — this is the isolate split bug
+    expect(storeA.get("req-isolate-a")).not.toBeNull();
+    expect(storeB.get("req-isolate-a")).toBeNull();
+
+    // This is why we need D1 on Workers: both isolates must share the same database
+  });
 });

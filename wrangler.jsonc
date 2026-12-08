@@ -8,6 +8,17 @@
     "AGENT_RAG_MODE": "local",
     "DEMO_LOGIN_ENABLED": "true",
   },
+  "d1_databases": [
+    {
+      "binding": "PORTAL_DB",
+      "database_name": "ai-search-portal-db",
+      // PLACEHOLDER: Replace with your actual database_id after running:
+      //   wrangler d1 create ai-search-portal-db
+      //   wrangler d1 migrations apply ai-search-portal-db --remote
+      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": true,
   },

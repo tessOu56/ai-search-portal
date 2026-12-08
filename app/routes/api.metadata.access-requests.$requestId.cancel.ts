@@ -1,8 +1,8 @@
 import type { ActionFunctionArgs } from "react-router";
 
 import {
-  cancelAccessApplication,
-  getAccessApplication,
+  cancelAccessApplicationAsync,
+  getAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import { appendAuditEvent } from "~/services/audit-log.server";
 import {
@@ -28,7 +28,7 @@ import {
  * Cancel draft or pending_approval application.
  * POST /api/metadata/access-requests/:requestId/cancel
  */
-export async function action({ request, params }: ActionFunctionArgs) {
+export async function action({ request, params, context }: ActionFunctionArgs) {
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
@@ -57,7 +57,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return Response.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const current = getAccessApplication(requestId);
+  const current = await getAccessApplicationAsync(requestId, context);
   if (!current) {
     return Response.json(
       governancePolicyErrorSchema.parse({
@@ -71,7 +71,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const ownGate = assertCanMutateOwn(auth.user, current);
   if (!ownGate.ok) return authFailureResponse(ownGate);
 
-  const updated = cancelAccessApplication({ id: requestId });
+  const updated = await cancelAccessApplicationAsync(
+    { id: requestId },
+    context
+  );
   if (!updated.ok) {
     return Response.json(
       governanceInvalidTransitionError(

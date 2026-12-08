@@ -1,8 +1,11 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 
-import { submitMetadataAccessRequest } from "~/services/access-policy.server";
 import {
-  listAccessApplications,
+  submitMetadataAccessRequest,
+  submitMetadataAccessRequestAsync,
+} from "~/services/access-policy.server";
+import {
+  listAccessApplicationsAsync,
   rememberIdempotencyKey,
   resolveIdempotencyKey,
 } from "~/services/access-request-store.server";
@@ -23,7 +26,7 @@ import {
   submitAccessResponseSchema,
 } from "~/shared/contracts";
 
-export function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: LoaderFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) return limited;
 
@@ -33,10 +36,13 @@ export function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const pendingOnly = url.searchParams.get("pendingOnly") === "1";
   const requesterId = listVisibleRequesterId(auth.user);
-  const rows = listAccessApplications({
-    requesterId,
-    pendingOnly,
-  });
+  const rows = await listAccessApplicationsAsync(
+    {
+      requesterId,
+      pendingOnly,
+    },
+    context
+  );
   const body = listAccessApplicationsResponseSchema.parse({ data: rows });
   return Response.json(body);
 }
@@ -60,7 +66,7 @@ function submitFailureResponse(
   );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
@@ -97,11 +103,14 @@ export async function action({ request }: ActionFunctionArgs) {
     return Response.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const result = submitMetadataAccessRequest({
-    ...parsed.data,
-    role: auth.user.opaRole,
-    requesterId: auth.user.id,
-  });
+  const result = await submitMetadataAccessRequestAsync(
+    {
+      ...parsed.data,
+      role: auth.user.opaRole,
+      requesterId: auth.user.id,
+    },
+    context
+  );
   if (!result.ok) return submitFailureResponse(result);
 
   if (idempotencyKey) {

@@ -307,10 +307,37 @@ function Sources({ sources }: { sources: AssistantSource[] }) {
   );
 }
 
+/**
+ * Extract search keywords from a natural language query.
+ * Used for "Continue in catalog" links to show relevant results.
+ */
+function extractCatalogKeywords(query: string): string {
+  const q = query.toLowerCase();
+  // Specific asset/domain keywords take priority
+  if (/\borders\b|訂單/.test(q)) return "orders";
+  if (/pii|個資|敏感/.test(q)) return "PII";
+  if (/customer_profile|顧客|客戶/.test(q)) return "customer_profile";
+  if (/lineage|血緣|上游/.test(q)) return "lineage";
+  if (/api/i.test(q) && /dataset/i.test(q)) return "API";
+  // Fall back to first significant noun phrase
+  const words = query
+    .replace(/[?？。，,!！]/g, "")
+    .split(/\s+/)
+    .filter(
+      (w) =>
+        w.length > 2 &&
+        !/^(the|and|or|is|are|what|how|find|get|show|related|to|about|a|an|in|on|for|with)$/i.test(
+          w
+        )
+    );
+  return words.slice(0, 2).join(" ") || query;
+}
+
 function ContinueFacets({ query }: { query: string }) {
   const { t } = useI18n();
+  const keyword = extractCatalogKeywords(query);
   const keywordQuery = {
-    q: query,
+    q: keyword,
     intent: "manual" as const,
   };
 

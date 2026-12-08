@@ -15,10 +15,10 @@ import { ProductPageShell } from "~/components/shared/product/ProductPageShell";
 import { Button } from "~/components/ui/Button";
 import { MyApisPanel } from "~/features/accessrequests";
 import {
-  expireStaleAccessApplications,
-  getAccessApplication,
-  listAccessApplications,
-  submitDraftAccessApplication,
+  expireStaleAccessApplicationsAsync,
+  getAccessApplicationAsync,
+  listAccessApplicationsAsync,
+  submitDraftAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import {
   assertCanMutateOwn,
@@ -47,14 +47,18 @@ function myApisFail(text: string, status: number) {
   return data({ ok: false as const, text }, { status });
 }
 
-function submitDraftFromForm(user: Principal, form: FormData) {
+async function submitDraftFromForm(
+  user: Principal,
+  form: FormData,
+  context?: unknown
+) {
   const id = String(form.get("requestId") ?? "");
-  const current = getAccessApplication(id);
+  const current = await getAccessApplicationAsync(id, context);
   if (current) {
     const ownGate = assertCanMutateOwn(user, current);
     if (!ownGate.ok) return myApisFail(ownGate.error, ownGate.status);
   }
-  const updated = submitDraftAccessApplication(id);
+  const updated = await submitDraftAccessApplicationAsync(id, context);
   if (!updated.ok) {
     const conflict = updated.reason === "invalid_transition";
     return myApisFail(
@@ -68,17 +72,21 @@ function submitDraftFromForm(user: Principal, form: FormData) {
   });
 }
 
-function expireStaleAsAdmin(user: Principal) {
+async function expireStaleAsAdmin(user: Principal, context?: unknown) {
   const adminGate = requireAuthRole(user, ["admin"]);
   if (!adminGate.ok) return myApisFail(adminGate.error, adminGate.status);
-  const expired = expireStaleAccessApplications(0);
+  const expired = await expireStaleAccessApplicationsAsync(
+    0,
+    Date.now(),
+    context
+  );
   return data({
     ok: true as const,
     text: `Expired ${expired.length} application(s)`,
   });
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) return myApisFail("Too many requests", 429);
   const auth = authenticateRequest(request);
@@ -86,21 +94,23 @@ export async function action({ request }: ActionFunctionArgs) {
 
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
-  if (intent === "submit-draft") return submitDraftFromForm(auth.user, form);
-  if (intent === "expire-stale") return expireStaleAsAdmin(auth.user);
+  if (intent === "submit-draft")
+    return submitDraftFromForm(auth.user, form, context);
+  if (intent === "expire-stale") return expireStaleAsAdmin(auth.user, context);
   return data({ ok: false as const, text: "Unknown intent" }, { status: 400 });
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  expireStaleAccessApplications();
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  await expireStaleAccessApplicationsAsync(undefined, undefined, context);
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
   const principal = authenticateRequest(request);
   const applications = principal.ok
-    ? listAccessApplications(
+    ? await listAccessApplicationsAsync(
         principal.user.authRole === "requester"
           ? { requesterId: principal.user.id }
-          : undefined
+          : undefined,
+        context
       )
     : [];
   const highlightId = url.searchParams.get("highlight") ?? undefined;

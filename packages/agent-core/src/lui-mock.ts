@@ -291,41 +291,45 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
 
   if (topic === "orders") {
     return {
-      summary: framedSummary(
-        query,
-        "示範 · orders 相關 API 與資料集可對照 catalog 與 metadata。"
-      ),
+      summary: "Here are the order-related APIs and datasets in the catalog:",
       answer: [
-        "依合成目錄，orders 相關資產涵蓋訂單 API、事實表與金流狀態欄位。",
-        "建議先用 catalog 篩選 API／Dictionary，再從 metadata 對照契約欄位。",
+        "The catalog contains several order-related assets: ",
+        "GET /api/orders (the main orders API), ",
+        "the orders table (orders fact table), ",
+        "and orders_dashboard (BI dashboard for order metrics). ",
+        "You can explore these in the catalog or request access from the metadata detail page.",
       ].join(""),
-      confidence: 0.82,
+      confidence: 0.88,
       sources: uniqueByUrl([
         {
-          title: "Orders metadata（示範）",
-          url: buildMetadataFacetUrl({
-            q: "orders",
-            pack: packId,
-            intent: "manual",
-          }),
+          title: "GET /api/orders",
+          url: `/metadata/api-orders?pack=${encodeURIComponent(packId)}`,
+        },
+        {
+          title: "orders table",
+          url: `/metadata/tbl-orders?pack=${encodeURIComponent(packId)}`,
+        },
+        {
+          title: "orders_dashboard",
+          url: `/metadata/dash-orders?pack=${encodeURIComponent(packId)}`,
         },
       ]),
       nextSteps: [
-        "在 catalog 以 orders 篩選 API",
-        "在 metadata 對照表／欄位",
-        "需要授權時走我的申請／access request（demo）",
+        "Open an asset to see its schema and lineage",
+        "Request access if you need permission",
+        "Track your request in My requests",
       ],
       nextActions: [
         {
-          label: "在目錄搜尋 orders",
+          label: "Search orders in catalog",
           href: catalogKeywordHref("orders"),
         },
         {
-          label: "打開顧客表並申請",
-          href: assetRequestHref(DEFAULT_ASSET_ID, packId, "analytics"),
+          label: "Open GET /api/orders",
+          href: `/metadata/api-orders?pack=${encodeURIComponent(packId)}`,
         },
         {
-          label: "追蹤我的申請",
+          label: "Track my requests",
           href: MY_REQUESTS_HREF,
         },
       ],
@@ -423,15 +427,90 @@ function buildGroundedLuiResponse(
   };
 }
 
+/**
+ * Extract search keywords from a natural language query.
+ * Used for "Continue in catalog" links to show relevant results.
+ */
+export function extractCatalogKeywords(query: string): string {
+  const q = query.toLowerCase();
+  // Specific asset/domain keywords take priority
+  if (/\borders\b|訂單/.test(q)) return "orders";
+  if (/pii|個資|敏感/.test(q)) return "PII";
+  if (/customer_profile|顧客|客戶/.test(q)) return "customer_profile";
+  if (/lineage|血緣|上游/.test(q)) return "lineage";
+  if (/api/i.test(q) && /dataset/i.test(q)) return "API";
+  // Fall back to first significant noun phrase
+  const words = query
+    .replace(/[?？。，,!！]/g, "")
+    .split(/\s+/)
+    .filter(
+      (w) =>
+        w.length > 2 &&
+        !/^(the|and|or|is|are|what|how|find|get|show|related|to|about|a|an|in|on|for|with)$/i.test(
+          w
+        )
+    );
+  return words.slice(0, 2).join(" ") || query;
+}
+
+/**
+ * Check if a query is a catalog/asset search intent that should use fixtures.
+ * These queries want to find specific data assets, not glossary definitions.
+ */
+function isCatalogSearchIntent(query: string): boolean {
+  const q = query.toLowerCase();
+  // Prefer fixtures for catalog/asset lookups (avoid glossary-first answers).
+  if (q.includes("訂單") || /\borders\b/.test(q)) return true;
+  const mentionsAsset = /(api|dataset|table|data)/.test(q);
+  if (!mentionsAsset) return false;
+  return (
+    q.includes("find ") ||
+    q.includes("search") ||
+    q.includes("related") ||
+    q.includes("about")
+  );
+}
+
+/**
+ * Filter RAG hits to exclude glossary terms when the query is a catalog search.
+ * This prevents glossary definitions from outranking actual data assets.
+ */
+function filterHitsForCatalogSearch(
+  hits: LocalDoc[],
+  isCatalogIntent: boolean
+): LocalDoc[] {
+  if (!isCatalogIntent) return hits;
+  // For catalog search intent, deprioritize glossary hits unless they're highly relevant
+  return hits.filter(
+    (hit) =>
+      hit.kind !== "glossary" ||
+      (hit.title?.toLowerCase().includes("order") ?? false)
+  );
+}
+
 export function buildLuiResponse(
   query: string,
   options: BuildLuiOptions = {}
 ): LuiResponse {
   const hits = options.ragHits ?? [];
   const packId = options.packId ?? "metalcraft-studio";
-  if (hits.length > 0) {
-    return buildGroundedLuiResponse(query, hits, packId);
+
+  // For catalog/asset search intent, prefer fixtures over glossary hits
+  const catalogIntent = isCatalogSearchIntent(query);
+  const topic = detectTopic(query);
+
+  // Check if the query matches a known fixture topic first
+  if (topic !== "generic" && catalogIntent) {
+    return buildQueryAwareFixture(query, packId);
   }
+
+  // Filter out irrelevant glossary hits for catalog searches
+  const filteredHits = filterHitsForCatalogSearch(hits, catalogIntent);
+
+  if (filteredHits.length > 0) {
+    return buildGroundedLuiResponse(query, filteredHits, packId);
+  }
+
   return buildQueryAwareFixture(query, packId);
 }
 

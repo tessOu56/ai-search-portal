@@ -1,9 +1,9 @@
 import type { ActionFunctionArgs } from "react-router";
 
 import {
-  editAccessApplication,
-  getAccessApplication,
-  reviewAccessApplication,
+  editAccessApplicationAsync,
+  getAccessApplicationAsync,
+  reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import { appendAuditEvent } from "~/services/audit-log.server";
 import { assertCanReview, authFailureResponse } from "~/services/auth.server";
@@ -35,7 +35,7 @@ function reviewAuditAction(decision: "edited" | "approved" | "denied") {
   return "access_request.deny" as const;
 }
 
-export async function action({ request, params }: ActionFunctionArgs) {
+export async function action({ request, params, context }: ActionFunctionArgs) {
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
@@ -59,7 +59,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return Response.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const current = getAccessApplication(requestId);
+  const current = await getAccessApplicationAsync(requestId, context);
   if (!current) {
     return Response.json(
       governancePolicyErrorSchema.parse({
@@ -75,15 +75,21 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   const updated =
     parsed.data.decision === "edited"
-      ? editAccessApplication({
-          id: requestId,
-          purpose: parsed.data.purpose,
-          role: parsed.data.role,
-        })
-      : reviewAccessApplication({
-          id: requestId,
-          decision: parsed.data.decision,
-        });
+      ? await editAccessApplicationAsync(
+          {
+            id: requestId,
+            purpose: parsed.data.purpose,
+            role: parsed.data.role,
+          },
+          context
+        )
+      : await reviewAccessApplicationAsync(
+          {
+            id: requestId,
+            decision: parsed.data.decision,
+          },
+          context
+        );
 
   if (!updated.ok) {
     if (updated.reason === "not_found") {
