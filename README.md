@@ -2,7 +2,7 @@
 
 Reference product for **trusted AI data discovery**: accelerate search and access requests with an always-available manual path and an auditable human-in-the-loop flow.
 
-**Live demo:** [https://ai-search-portal.vercel.app](https://ai-search-portal.vercel.app)
+**Live demo:** [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)
 
 ## What this proves
 
