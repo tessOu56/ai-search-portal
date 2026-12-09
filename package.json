@@ -113,7 +113,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
-    "@changesets/cli": "^2.27.8",
+    "@changesets/cli": "^3.0.0",
     "@cloudflare/vite-plugin": "^1.70.2",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
