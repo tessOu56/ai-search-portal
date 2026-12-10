@@ -1,4 +1,7 @@
-import type { LoaderFunctionArgs } from "react-router";
+import type {
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -8,15 +11,41 @@ import { Stack } from "~/components/ui/Stack";
 import { StatusChip } from "~/components/ui/StatusChip";
 import { getRecipe } from "~/features/recipe/recipe.server";
 import { ensureSeeded } from "~/services/seed.server";
+import { getLocale, getTranslations } from "~/shared/i18n";
+import { t } from "~/shared/i18n/server";
+import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   await ensureSeeded();
   const recipeId = params.recipeId;
   if (!recipeId) throw new Response("Missing recipeId", { status: 400 });
   const recipe = getRecipe(recipeId);
   if (!recipe) throw new Response("Recipe not found", { status: 404 });
-  return { recipe };
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
+  return {
+    recipe,
+    title: recipe.title,
+    description:
+      recipe.description ?? t(translations, "recipes.page.description"),
+    canonical: getCanonicalUrl(request),
+    locale: locale.replace("-", "_"),
+  };
 }
+
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  const seo = getSeoFromLoader(data, {
+    title: "Recipe",
+    description: "Demo recipe detail.",
+  });
+  return buildSeoMeta({
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    locale: seo.locale,
+    type: "article",
+  });
+};
 
 export default function RecipeDetailPage() {
   const { recipe } = useLoaderData<typeof loader>();

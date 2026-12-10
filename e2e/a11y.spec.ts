@@ -52,6 +52,12 @@ async function assertNoCriticalViolations(page: Page, name: string) {
   ).toEqual([]);
 }
 
+async function enableDarkMode(page: Page) {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("portal-mode", "dark");
+  });
+}
+
 test.describe("axe-core a11y", () => {
   for (const route of ROUTES) {
     test(`${route.name} has no serious axe violations`, async ({ page }) => {
@@ -69,6 +75,35 @@ test.describe("axe-core a11y", () => {
       await assertNoCriticalViolations(page, route.name);
     });
   }
+
+  test.describe("dark mode", () => {
+    const darkRoutes = [
+      { name: "home", path: "/" },
+      { name: "catalog-search", path: "/catalog-search?q=orders" },
+      { name: "metadata", path: "/metadata" },
+      {
+        name: "access-review",
+        path: "/access-requests/review?sessionRole=owner",
+        token: E2E_ADMIN_TOKEN,
+      },
+      { name: "recipes", path: "/recipes" },
+    ] as const;
+
+    for (const route of darkRoutes) {
+      test(`${route.name} has no serious axe violations in dark mode`, async ({
+        page,
+      }) => {
+        await enableDarkMode(page);
+        if ("token" in route && route.token) {
+          await signIn(page, route.token);
+        }
+        await page.goto(route.path, { waitUntil: WAIT });
+        await expect(page.locator("html.dark")).toBeAttached();
+        await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
+        await assertNoCriticalViolations(page, `dark-${route.name}`);
+      });
+    }
+  });
 
   test("chat after a turn stays keyboard-labelled and axe-clean", async ({
     page,

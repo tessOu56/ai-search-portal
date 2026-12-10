@@ -1,4 +1,7 @@
-import type { LoaderFunctionArgs } from "react-router";
+import type {
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -8,12 +11,37 @@ import { Stack } from "~/components/ui/Stack";
 import { getAllRecipes } from "~/features/recipe/recipe.server";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { ensureSeeded } from "~/services/seed.server";
+import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
+import { t } from "~/shared/i18n/server";
+import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
-export async function loader(_args: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   await ensureSeeded();
-  return { recipes: getAllRecipes() };
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
+  return {
+    recipes: getAllRecipes(),
+    title: t(translations, "recipes.page.title"),
+    description: t(translations, "recipes.page.description"),
+    canonical: getCanonicalUrl(request),
+    locale: locale.replace("-", "_"),
+  };
 }
+
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  const seo = getSeoFromLoader(data, {
+    title: "Recipes",
+    description: "Demo recipe catalog.",
+  });
+  return buildSeoMeta({
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    locale: seo.locale,
+    type: "website",
+  });
+};
 
 export default function RecipesIndexPage() {
   const { recipes } = useLoaderData<typeof loader>();

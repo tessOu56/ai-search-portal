@@ -10,10 +10,10 @@ import { useI18n } from "~/shared/i18n/context";
  * 持久化：localStorage（portal-theme / portal-mode），init script 在 root.tsx 防 FOUC。
  */
 const THEMES = [
-  { id: "wakakusa", label: "若草" },
-  { id: "mitsurou", label: "蜜蝋" },
-  { id: "yamabuki", label: "山吹" },
-  { id: "matcha-fuji", label: "抹茶と藤" },
+  { id: "wakakusa", labelKey: "theme.name.wakakusa" },
+  { id: "mitsurou", labelKey: "theme.name.mitsurou" },
+  { id: "yamabuki", labelKey: "theme.name.yamabuki" },
+  { id: "matcha-fuji", labelKey: "theme.name.matcha-fuji" },
 ] as const;
 
 /** 預設主題（PALETTE v5：若草指派 portal 為預設；蜜蝋為 [data-app] 基底、經 data-theme 移除切回） */
@@ -66,13 +66,16 @@ export function ThemeSwitcher({
         value={theme}
         options={THEMES.map((item) => ({
           value: item.id,
-          label: item.label,
+          label: t(item.labelKey),
         }))}
         onValueChange={(next) => {
           const found = THEMES.find((item) => item.id === next);
           if (found) applyTheme(found.id);
         }}
-        aria-label={`${themeLabel}: ${THEMES.find((item) => item.id === theme)?.label ?? themeLabel}`}
+        aria-label={`${themeLabel}: ${t(
+          THEMES.find((item) => item.id === theme)?.labelKey ??
+            "theme.name.wakakusa"
+        )}`}
       />
       <span className="text-type-12 text-muted-foreground">
         {dark ? t("theme.mode.dark") : t("theme.mode.light")}

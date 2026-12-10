@@ -1,4 +1,7 @@
-import type { LoaderFunctionArgs } from "react-router";
+import type {
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -12,19 +15,42 @@ import { getRecipesByDishId } from "~/features/recipe/recipe.server";
 import { getVendorsByDishId } from "~/features/vendor/vendor.server";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { ensureSeeded } from "~/services/seed.server";
+import { getLocale, getTranslations } from "~/shared/i18n";
+import { t } from "~/shared/i18n/server";
+import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   await ensureSeeded();
   const dishId = params.dishId;
   if (!dishId) throw new Response("Missing dishId", { status: 400 });
   const dish = getDish(dishId);
   if (!dish) throw new Response("Dish not found", { status: 404 });
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
   return {
     dish,
     recipes: getRecipesByDishId(dishId),
     vendors: getVendorsByDishId(dishId),
+    title: dish.name,
+    description: dish.description ?? t(translations, "dishes.page.description"),
+    canonical: getCanonicalUrl(request),
+    locale: locale.replace("-", "_"),
   };
 }
+
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  const seo = getSeoFromLoader(data, {
+    title: "Dish",
+    description: "Demo dish detail.",
+  });
+  return buildSeoMeta({
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    locale: seo.locale,
+    type: "article",
+  });
+};
 
 export default function DishDetailPage() {
   const { dish, recipes, vendors } = useLoaderData<typeof loader>();

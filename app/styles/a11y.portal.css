@@ -13,3 +13,65 @@
 [data-app="portal"][data-theme].dark {
   --status-info: #0369a1;
 }
+
+/*
+ * Callout from @is_tess/components hardcodes light amber/brand fills.
+ * Dark mode previously dropped contrast to ~1.04:1 on Access review banners.
+ */
+html.dark .border-amber-200.bg-amber-50,
+.dark .border-amber-200.bg-amber-50 {
+  border-color: color-mix(
+    in oklab,
+    var(--status-warning, #d97706) 45%,
+    transparent
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--status-warning, #d97706) 22%,
+    var(--surface-canvas, #111)
+  );
+  color: var(--text-primary);
+}
+
+html.dark .border-brand-100.bg-brand-50,
+.dark .border-brand-100.bg-brand-50 {
+  border-color: color-mix(in oklab, var(--accent-brand) 35%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--accent-brand) 16%,
+    var(--surface-canvas, #111)
+  );
+  color: var(--text-primary);
+}
+
+/*
+ * Dark wakakusa surfaces: muted-on-green (~2.9:1) and white-on-brand (~4.2:1)
+ * failed WCAG AA in axe. Override SDK dark theme tokens (same selector + later file).
+ */
+html.dark[data-app="portal"][data-theme="wakakusa"],
+[data-app="portal"][data-theme="wakakusa"].dark {
+  --text-secondary: #f3ede7;
+  --surface-muted: #1c2812;
+  --accent-brand: #6f4324;
+  --text-inverse: #ffffff;
+  --muted-foreground: #f3ede7;
+  --secondary: #1c2812;
+  --muted: #1c2812;
+  --primary: #6f4324;
+  --primary-foreground: #ffffff;
+}
+
+/* SegmentedNav inactive pills and primary CTAs (utility cascade after tokens) */
+html.dark .bg-secondary.text-muted-foreground,
+html.dark .bg-muted.text-muted-foreground {
+  color: #f3ede7 !important;
+}
+
+html.dark .bg-primary {
+  background-color: #6f4324 !important;
+}
+
+html.dark .bg-primary.text-primary-foreground,
+html.dark .text-primary-foreground {
+  color: #ffffff !important;
+}
