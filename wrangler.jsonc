@@ -12,10 +12,7 @@
     {
       "binding": "PORTAL_DB",
       "database_name": "ai-search-portal-db",
-      // PLACEHOLDER: Replace with your actual database_id after running:
-      //   wrangler d1 create ai-search-portal-db
-      //   wrangler d1 migrations apply ai-search-portal-db --remote
-      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID",
+      "database_id": "29f7efc4-7578-4c34-9ac0-f4dce6f67cb5",
       "migrations_dir": "migrations"
     }
   ],
