@@ -47,9 +47,9 @@ test.describe("mobile / tablet layout", () => {
 
     // Stabilize typewriter / motion before snapshot.
     await page.evaluate(() => {
-      document
-        .querySelectorAll("[data-star-hot], form")
-        .forEach((el) => el.setAttribute("data-visual-stable", "1"));
+      for (const el of document.querySelectorAll("[data-star-hot], form")) {
+        el.setAttribute("data-visual-stable", "1");
+      }
     });
     await page.waitForTimeout(300);
 
