@@ -2,6 +2,7 @@ import { type ReactNode, useId } from "react";
 
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Skeleton } from "~/components/ui/Skeleton";
+import { useI18n } from "~/shared/i18n/context";
 
 export type ProductResultsShellProps = {
   title: string;
@@ -35,6 +36,7 @@ export function ProductResultsShell({
   skeletonRows = 3,
 }: ProductResultsShellProps) {
   const headingId = useId();
+  const { t } = useI18n();
   return (
     <section className="flex flex-col gap-stack" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-space-8">
@@ -65,8 +67,16 @@ export function ProductResultsShell({
         ) : isEmpty ? (
           <EmptyState title={emptyMessage} action={emptyAction} />
         ) : (
-          <div className="-mx-space-4 overflow-x-auto px-space-4 sm:mx-0 sm:px-0">
-            {children}
+          <div className="relative">
+            <p className="mb-space-4 hidden text-type-12 text-muted-foreground max-[820px]:block">
+              {t("catalog.table.scrollHint")}
+            </p>
+            <div
+              className="-mx-space-4 overflow-x-auto px-space-4 sm:mx-0 sm:px-0"
+              data-testid="results-table-scroll"
+            >
+              {children}
+            </div>
           </div>
         )}
         {pagination}

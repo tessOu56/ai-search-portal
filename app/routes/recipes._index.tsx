@@ -1,7 +1,4 @@
-import type {
-  LoaderFunctionArgs,
-  MetaFunction,
-} from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -11,6 +8,7 @@ import { Stack } from "~/components/ui/Stack";
 import { getAllRecipes } from "~/features/recipe/recipe.server";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { ensureSeeded } from "~/services/seed.server";
+import { localizeRecipe } from "~/shared/food-catalog-locale";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
@@ -21,7 +19,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   return {
-    recipes: getAllRecipes(),
+    recipes: getAllRecipes().map((recipe) => localizeRecipe(recipe, locale)),
     title: t(translations, "recipes.page.title"),
     description: t(translations, "recipes.page.description"),
     canonical: getCanonicalUrl(request),
@@ -50,17 +48,17 @@ export default function RecipesIndexPage() {
     <Stack gap="lg">
       <ProductPageHeader
         title={t("nav.recipes")}
-        description="Seeded lab records — open a row for steps and properties."
+        description={t("recipes.page.lead")}
       />
       {recipes.length === 0 ? (
-        <EmptyState title="尚無 Recipe" />
+        <EmptyState title={t("recipes.empty")} />
       ) : (
         <div className="overflow-x-auto">
           <DataTable
             columns={[
               {
                 key: "title",
-                header: "Title",
+                header: t("recipes.col.title"),
                 accessor: (row) => (
                   <Link
                     to={`/recipes/${row.id}`}
@@ -72,16 +70,16 @@ export default function RecipesIndexPage() {
               },
               {
                 key: "description",
-                header: "Description",
+                header: t("recipes.col.description"),
                 accessor: (row) => (
                   <span className="text-muted-foreground">
-                    {row.description ?? "（無描述）"}
+                    {row.description ?? t("recipes.noDescription")}
                   </span>
                 ),
               },
               {
                 key: "dish",
-                header: "Dish",
+                header: t("recipes.col.dish"),
                 accessor: (row) => (
                   <span className="text-muted-foreground">{row.dishName}</span>
                 ),

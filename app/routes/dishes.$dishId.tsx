@@ -1,7 +1,4 @@
-import type {
-  LoaderFunctionArgs,
-  MetaFunction,
-} from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -15,7 +12,13 @@ import { getRecipesByDishId } from "~/features/recipe/recipe.server";
 import { getVendorsByDishId } from "~/features/vendor/vendor.server";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { ensureSeeded } from "~/services/seed.server";
+import {
+  localizeDish,
+  localizeRecipe,
+  localizeVendor,
+} from "~/shared/food-catalog-locale";
 import { getLocale, getTranslations } from "~/shared/i18n";
+import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
 import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
@@ -27,12 +30,18 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   if (!dish) throw new Response("Dish not found", { status: 404 });
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
+  const localizedDish = localizeDish(dish, locale);
   return {
-    dish,
-    recipes: getRecipesByDishId(dishId),
-    vendors: getVendorsByDishId(dishId),
-    title: dish.name,
-    description: dish.description ?? t(translations, "dishes.page.description"),
+    dish: localizedDish,
+    recipes: getRecipesByDishId(dishId).map((recipe) =>
+      localizeRecipe(recipe, locale)
+    ),
+    vendors: getVendorsByDishId(dishId).map((vendor) =>
+      localizeVendor(vendor, locale)
+    ),
+    title: localizedDish.name,
+    description:
+      localizedDish.description ?? t(translations, "dishes.page.description"),
     canonical: getCanonicalUrl(request),
     locale: locale.replace("-", "_"),
   };
@@ -54,15 +63,18 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 
 export default function DishDetailPage() {
   const { dish, recipes, vendors } = useLoaderData<typeof loader>();
+  const { t } = useI18n();
   return (
     <Stack gap="lg">
       <ProductPageHeader
         title={dish.name}
-        description={dish.description ?? "（無描述）"}
+        description={dish.description ?? t("dishes.noDescription")}
       />
 
       <Panel>
-        <h2 className="mb-3 text-type-16 font-semibold">功效</h2>
+        <h2 className="mb-3 text-type-16 font-semibold">
+          {t("dishes.properties")}
+        </h2>
         <div className="flex flex-wrap gap-space-8">
           {dish.properties.map((prop) => (
             <StatusChip key={prop} status="info">
@@ -73,9 +85,11 @@ export default function DishDetailPage() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-3 text-type-16 font-semibold">原料</h2>
+        <h2 className="mb-3 text-type-16 font-semibold">
+          {t("dishes.ingredients")}
+        </h2>
         {dish.ingredients.length === 0 ? (
-          <EmptyState density="inline" title="尚無原料" />
+          <EmptyState density="inline" title={t("dishes.empty.ingredients")} />
         ) : (
           <ul className="space-y-2 text-sm text-muted-foreground">
             {dish.ingredients.map((usage) => (
@@ -89,9 +103,11 @@ export default function DishDetailPage() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-3 text-type-16 font-semibold">相關食譜</h2>
+        <h2 className="mb-3 text-type-16 font-semibold">
+          {t("dishes.relatedRecipes")}
+        </h2>
         {recipes.length === 0 ? (
-          <EmptyState density="inline" title="尚無食譜" />
+          <EmptyState density="inline" title={t("dishes.empty.recipes")} />
         ) : (
           <ul className="space-y-2 text-sm">
             {recipes.map((recipe) => (
@@ -109,9 +125,11 @@ export default function DishDetailPage() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-3 text-type-16 font-semibold">購買通路</h2>
+        <h2 className="mb-3 text-type-16 font-semibold">
+          {t("dishes.vendors")}
+        </h2>
         {vendors.length === 0 ? (
-          <EmptyState density="inline" title="尚無通路資料" />
+          <EmptyState density="inline" title={t("dishes.empty.vendors")} />
         ) : (
           <ul className="space-y-2 text-sm text-muted-foreground">
             {vendors.map((vendor) => (
@@ -122,7 +140,7 @@ export default function DishDetailPage() {
       </Panel>
 
       <Button asChild variant="outline">
-        <Link to="/dishes">返回 Dish 列表</Link>
+        <Link to="/dishes">{t("dishes.back")}</Link>
       </Button>
     </Stack>
   );

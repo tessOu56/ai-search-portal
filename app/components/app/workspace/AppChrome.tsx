@@ -35,7 +35,7 @@ function AppChromeFrame({ children }: { children: ReactNode }) {
               type="button"
               size="sm"
               variant="outline"
-              className="gap-space-8 md:hidden"
+              className="min-h-11 gap-space-8 md:hidden"
               aria-expanded={directoryOpen}
               aria-controls={directoryOpen ? "overview-directory" : undefined}
               aria-haspopup="dialog"

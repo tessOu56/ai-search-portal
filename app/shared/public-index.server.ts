@@ -15,7 +15,8 @@ export type PublicIndexPage = {
  * Chat answers are mock fixtures and are not listed as indexed content.
  */
 export function listPublicIndexPages(): PublicIndexPage[] {
-  const notes = getReleaseNotes();
+  const notesEn = getReleaseNotes("en");
+  const notesZh = getReleaseNotes("zh-TW");
   const assets = listAllMetadataSummaries();
 
   const staticPages: PublicIndexPage[] = [
@@ -61,12 +62,15 @@ export function listPublicIndexPages(): PublicIndexPage[] {
     },
   ];
 
-  const notePages: PublicIndexPage[] = notes.map((n) => ({
+  const notesZhByVersion = new Map(
+    notesZh.map((note) => [note.version, note.summary])
+  );
+  const notePages: PublicIndexPage[] = notesEn.map((n) => ({
     path: `/release-notes/${n.version}`,
     title: `v${n.version}`,
     titleZh: `v${n.version}`,
     description: n.summary,
-    descriptionZh: n.summary,
+    descriptionZh: notesZhByVersion.get(n.version) ?? n.summary,
     lastmod: n.date,
   }));
 

@@ -1,7 +1,4 @@
-import type {
-  LoaderFunctionArgs,
-  MetaFunction,
-} from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -11,7 +8,9 @@ import { Stack } from "~/components/ui/Stack";
 import { StatusChip } from "~/components/ui/StatusChip";
 import { getRecipe } from "~/features/recipe/recipe.server";
 import { ensureSeeded } from "~/services/seed.server";
+import { localizeRecipe } from "~/shared/food-catalog-locale";
 import { getLocale, getTranslations } from "~/shared/i18n";
+import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
 import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
@@ -23,11 +22,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   if (!recipe) throw new Response("Recipe not found", { status: 404 });
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
+  const localized = localizeRecipe(recipe, locale);
   return {
-    recipe,
-    title: recipe.title,
+    recipe: localized,
+    title: localized.title,
     description:
-      recipe.description ?? t(translations, "recipes.page.description"),
+      localized.description ?? t(translations, "recipes.page.description"),
     canonical: getCanonicalUrl(request),
     locale: locale.replace("-", "_"),
   };
@@ -49,15 +49,18 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 
 export default function RecipeDetailPage() {
   const { recipe } = useLoaderData<typeof loader>();
+  const { t } = useI18n();
   return (
     <Stack gap="lg">
       <ProductPageHeader
         title={recipe.title}
-        description={recipe.description ?? "（無描述）"}
+        description={recipe.description ?? t("recipes.noDescription")}
       />
 
       <Panel>
-        <h2 className="mb-3 text-type-16 font-semibold">步驟</h2>
+        <h2 className="mb-3 text-type-16 font-semibold">
+          {t("recipes.steps")}
+        </h2>
         <ol className="space-y-2 text-sm">
           {recipe.instructions.map((step) => (
             <li key={step.stepNumber}>
@@ -68,7 +71,9 @@ export default function RecipeDetailPage() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-3 text-type-16 font-semibold">功效</h2>
+        <h2 className="mb-3 text-type-16 font-semibold">
+          {t("recipes.properties")}
+        </h2>
         <div className="flex flex-wrap gap-space-8">
           {recipe.properties.map((prop) => (
             <StatusChip key={prop} status="info">
@@ -79,7 +84,7 @@ export default function RecipeDetailPage() {
       </Panel>
 
       <Button asChild variant="outline">
-        <Link to="/recipes">返回 Recipe 列表</Link>
+        <Link to="/recipes">{t("recipes.back")}</Link>
       </Button>
     </Stack>
   );
