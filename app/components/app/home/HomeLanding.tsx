@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 
 import { HomeAskPanel } from "~/components/app/home/HomeAskPanel";
 import {
+  type HomePendingKind,
   HomeWorkbench,
   type HomeWorkbenchAsset,
 } from "~/components/app/home/HomeWorkbench";
@@ -13,6 +14,7 @@ type HomeLandingProps = {
   className?: string;
   onAsk: (query: string) => void;
   pendingCount?: number;
+  pendingKind?: HomePendingKind;
   suggestedAssets?: HomeWorkbenchAsset[];
 };
 
@@ -25,6 +27,7 @@ export function HomeLanding({
   className,
   onAsk,
   pendingCount = 0,
+  pendingKind = "none",
   suggestedAssets = [],
 }: HomeLandingProps) {
   const { t } = useI18n();
@@ -70,6 +73,7 @@ export function HomeLanding({
           <HomeAskPanel onSubmit={onAsk} />
           <HomeWorkbench
             pendingCount={pendingCount}
+            pendingKind={pendingKind}
             suggestedAssets={suggestedAssets}
           />
         </motion.div>

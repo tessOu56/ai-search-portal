@@ -76,6 +76,16 @@ html.dark .text-primary-foreground {
   color: #ffffff !important;
 }
 
+/*
+ * Dark citation / footer text-primary links: brown on dark was hard to scan.
+ * Raise contrast (WCAG AA) and keep underline for discoverability.
+ */
+html.dark[data-app="portal"] a.text-primary,
+html.dark[data-app="portal"] .text-primary.underline {
+  color: #f0d2b0 !important;
+  text-decoration-color: color-mix(in oklab, #f0d2b0 70%, transparent);
+}
+
 /* Mobile/tablet: WCAG 2.5.5 / audit — 44px minimum tap targets for chrome controls */
 @media (max-width: 820px) {
   [data-app="portal"] [data-testid="composer-voice"],

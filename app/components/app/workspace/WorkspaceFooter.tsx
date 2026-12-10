@@ -48,7 +48,7 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
         <p>
           <Link
             to="/release-notes"
-            className="text-primary hover:underline"
+            className="text-primary underline underline-offset-4"
             title={t("release-notes.footer.link")}
           >
             {t("footer.version", { version })}
@@ -57,7 +57,7 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
         <p>
           <Link
             to={DEMO_DATA_HASH}
-            className="text-primary hover:underline"
+            className="text-primary underline underline-offset-4"
             title={t("footer.synthetic.hint")}
             data-testid="footer-demo-data"
           >
@@ -65,7 +65,10 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
           </Link>
         </p>
         <p className="hidden sm:block">
-          <Link to="/vitals" className="text-primary hover:underline">
+          <Link
+            to="/vitals"
+            className="text-primary underline underline-offset-4"
+          >
             {t("footer.vitals")}
           </Link>
         </p>

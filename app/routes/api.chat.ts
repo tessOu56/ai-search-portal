@@ -38,9 +38,12 @@ export function loader({ request }: LoaderFunctionArgs) {
 
   const traceId = getTraceIdFromRequest(request);
   const agentBaseUrl = resolveAgentRuntimeUrl();
-  // Homepage "orders" sample maps to Enterprise analytics assets, not agri glossary.
-  const ordersQuery = /\borders\b|訂單/.test(parsed.data.q);
-  const packId = ordersQuery
+  // Homepage samples map to Enterprise analytics assets, not agri glossary.
+  const enterpriseQuery =
+    /\borders\b|訂單|pii|個資|customer_profile|lineage|血緣|upstream/i.test(
+      parsed.data.q
+    );
+  const packId = enterpriseQuery
     ? "enterprise-mau"
     : parsePackIdFromRequest(request);
 

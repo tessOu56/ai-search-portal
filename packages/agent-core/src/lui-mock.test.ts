@@ -126,12 +126,44 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(
       response.sources.every((s) => s.url.includes("enterprise-mau"))
     ).toBe(true);
+    expect(response.nextActions?.[0]?.label).toMatch(/View orders API/i);
+    expect(response.nextActions?.[1]?.label).toMatch(/See all orders data/i);
     expect(
       response.nextActions?.some(
         (a) =>
           a.href.includes("/catalog-search?q=orders") &&
           a.href.includes("pack=enterprise-mau")
       )
+    ).toBe(true);
+  });
+
+  it("answers PII sample with assets and required access in English", () => {
+    const response = buildLuiResponse(
+      "Which datasets contain PII and what access do I need?",
+      { packId: PACK_ID }
+    );
+    expect(response.summary).not.toMatch(/已理解|示範/);
+    expect(response.answer).not.toMatch(/已理解|依合成|示範/);
+    expect(response.answer).toMatch(/customer_profile/);
+    expect(response.answer).toMatch(/consent_log/);
+    expect(response.answer).toMatch(/access|approval/i);
+    expect(response.nextActions?.[0]?.href).toMatch(/\/metadata\/tbl-customers/);
+    expect(response.sources.every((s) => s.url.includes("enterprise-mau"))).toBe(
+      true
+    );
+  });
+
+  it("answers customer_profile upstream with lineage assets in English", () => {
+    const response = buildLuiResponse(
+      "What is the upstream lineage of customer_profile?",
+      { packId: PACK_ID }
+    );
+    expect(response.summary).not.toMatch(/已理解|示範/);
+    expect(response.answer).not.toMatch(/email|phone|SSOT|DoD/i);
+    expect(response.answer).toMatch(/analytics|db-analytics/i);
+    expect(response.nextActions?.[0]?.href).toMatch(/\/metadata\/tbl-customers/);
+    expect(
+      response.nextActions?.some((a) => a.href.includes("/metadata/db-analytics"))
     ).toBe(true);
   });
 

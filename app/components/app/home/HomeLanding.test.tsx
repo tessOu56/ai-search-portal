@@ -68,15 +68,19 @@ vi.mock("~/shared/i18n/context", () => ({
         ["home.composer.suggest.1", "Which datasets contain PII?"],
         ["home.composer.suggest.2", "What is the upstream lineage?"],
         ["home.composer.suggest.3", "Find APIs related to orders"],
-        ["home.cta.startDemo", "Start demo"],
-        [
-          "home.cta.startDemo.hint",
-          "No password — pick a demo role and explore.",
-        ],
+        ["home.cta.tour", "30-second tour"],
+        ["home.cta.catalog", "Browse catalog"],
+        ["home.tour.title", "Take a 30-second tour"],
+        ["home.tour.desc", "See how to find an API."],
+        ["home.tour.step1", "Find the order API"],
+        ["home.tour.step2", "See its upstream table"],
+        ["home.tour.step3", "Request access"],
         ["home.workbench.title", "Workbench"],
         ["home.workbench.pending", "Pending requests: {count}"],
+        ["home.workbench.reviewQueue", "Review queue: {count}"],
         ["home.workbench.suggested", "Suggested assets"],
         ["nav.my-requests", "My requests"],
+        ["nav.access-review", "Access review"],
         ["composer.voice.start", "Voice input"],
         ["composer.voice.stop", "Stop voice input"],
         ["composer.voice.listening", "Listening"],
@@ -100,12 +104,12 @@ describe("HomeLanding", () => {
     render(<HomeLanding onAsk={vi.fn()} />);
     expect(screen.getByLabelText("Ask a question")).toBeInTheDocument();
     expect(screen.getAllByTestId("golden-question")).toHaveLength(3);
-    expect(screen.getByTestId("home-start-demo")).toHaveAttribute(
-      "href",
-      "/login"
-    );
+    expect(screen.queryByTestId("home-start-demo")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("home-cta-demo")).not.toBeInTheDocument();
+    expect(screen.getByTestId("home-cta-tour")).toBeInTheDocument();
+    expect(screen.getByTestId("home-cta-catalog")).toBeInTheDocument();
     expect(screen.getByTestId("home-workbench")).toBeInTheDocument();
-    expect(screen.getByText("Pending requests: 0")).toBeInTheDocument();
+    expect(screen.queryByTestId("home-pending-count")).not.toBeInTheDocument();
     expect(screen.queryByTestId("assistant-turn")).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("chat-continue-catalog")

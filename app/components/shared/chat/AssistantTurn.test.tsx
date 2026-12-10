@@ -125,18 +125,15 @@ describe("AssistantTurn (LUI conversation)", () => {
       "href",
       REQUEST_HREF
     );
+    expect(screen.getByTestId(NEXT_ACTION)).toHaveAttribute(
+      "data-rank",
+      "primary"
+    );
     expect(
       screen.queryByText("Request access with masking")
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId(CONTINUE)).toBeInTheDocument();
-    const catalogHref =
-      screen.getByTestId("chat-continue-catalog").getAttribute("href") ?? "";
-    expect(catalogHref.startsWith("/catalog-search?")).toBe(true);
-    expect(catalogHref).not.toMatch(/material=|auctionEligible=/);
-    expect(screen.getByTestId("chat-continue-request")).toHaveAttribute(
-      "href",
-      REQUEST_HREF
-    );
+    // nextActions already provide CTAs — continue facets stay hidden.
+    expect(screen.queryByTestId(CONTINUE)).not.toBeInTheDocument();
   });
 
   it("drops javascript and protocol-relative nextActions as non-links", () => {

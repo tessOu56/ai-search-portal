@@ -5,6 +5,7 @@
   "home.tagline": "Ask in everyday language. Get an answer, the sources behind it, and what to do next.",
   "home.workbench.title": "Workbench",
   "home.workbench.pending": "Pending requests: {count}",
+  "home.workbench.reviewQueue": "Review queue: {count}",
   "home.workbench.suggested": "Suggested assets",
   "home.cta.ask": "Ask",
   "home.cta.dashboard": "Open overview",
