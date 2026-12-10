@@ -91,6 +91,12 @@ const DISH_EN: Record<
   },
 };
 
+function englishDishIngredients(dishId: string) {
+  const entries = Object.entries(DISH_EN);
+  const match = entries.find(([id]) => id === dishId);
+  return match?.[1].ingredients ?? [];
+}
+
 const RECIPE_EN: Record<
   string,
   Pick<
@@ -117,7 +123,7 @@ const RECIPE_EN: Record<
       "brightens eyes",
       "liver support",
     ],
-    ingredients: DISH_EN["dish-jujube-goji-tea"]!.ingredients,
+    ingredients: englishDishIngredients("dish-jujube-goji-tea"),
     instructions: [
       {
         stepNumber: 1,
@@ -139,7 +145,7 @@ const RECIPE_EN: Record<
     dishName: "Ginger tea",
     difficulty: "Easy",
     properties: ["warming"],
-    ingredients: DISH_EN["dish-ginger-tea"]!.ingredients,
+    ingredients: englishDishIngredients("dish-ginger-tea"),
     instructions: [
       { stepNumber: 1, instruction: "Slice the ginger", duration: 2 },
       {
@@ -157,7 +163,7 @@ const RECIPE_EN: Record<
     dishName: "Three-cup chicken",
     difficulty: "Medium",
     properties: ["protein", "aromatic"],
-    ingredients: DISH_EN["dish-three-cup-chicken"]!.ingredients,
+    ingredients: englishDishIngredients("dish-three-cup-chicken"),
     instructions: [
       { stepNumber: 1, instruction: "Brown the chicken", duration: 8 },
       {

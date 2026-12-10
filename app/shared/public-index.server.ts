@@ -62,12 +62,15 @@ export function listPublicIndexPages(): PublicIndexPage[] {
     },
   ];
 
-  const notePages: PublicIndexPage[] = notesEn.map((n, index) => ({
+  const notesZhByVersion = new Map(
+    notesZh.map((note) => [note.version, note.summary])
+  );
+  const notePages: PublicIndexPage[] = notesEn.map((n) => ({
     path: `/release-notes/${n.version}`,
     title: `v${n.version}`,
     titleZh: `v${n.version}`,
     description: n.summary,
-    descriptionZh: notesZh[index]?.summary ?? n.summary,
+    descriptionZh: notesZhByVersion.get(n.version) ?? n.summary,
     lastmod: n.date,
   }));
 

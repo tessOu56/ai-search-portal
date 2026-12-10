@@ -6,11 +6,7 @@ import type { Recipe } from "~/features/recipe/recipe.types";
 import { localizeDish, localizeRecipe } from "./food-catalog-locale";
 
 const baseNutrition = {
-  calories: 0,
-  protein: 0,
-  fat: 0,
-  carbs: 0,
-  fiber: 0,
+  totalCalories: 0,
 };
 
 describe("food catalog locale overlays", () => {

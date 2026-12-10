@@ -215,7 +215,7 @@ function VoiceButton({
       aria-label={
         listening ? t("composer.voice.stop") : t("composer.voice.start")
       }
-      className="min-h-11 min-w-11 shrink-0 max-[820px]:h-11 max-[820px]:w-11"
+      className="min-h-11 min-w-11 shrink-0 max-[820px]:size-11"
       onClick={onToggle}
     >
       <Mic className="size-5" aria-hidden />
@@ -354,7 +354,7 @@ export function Composer({
           disabled={disabled}
           aria-busy={disabled}
           aria-label={t("chat.submit")}
-          className="min-h-11 min-w-11 shrink-0 max-[820px]:h-11 max-[820px]:w-11"
+          className="min-h-11 min-w-11 shrink-0 max-[820px]:size-11"
         >
           <ArrowRight className="size-5" aria-hidden />
         </Button>
