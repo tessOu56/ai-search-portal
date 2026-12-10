@@ -82,8 +82,11 @@ function governanceNextActions(
   ];
 }
 
-function catalogKeywordHref(query: string): string {
+const ORDERS_PACK_ID = "enterprise-mau";
+
+function catalogKeywordHref(query: string, packId?: string): string {
   const sp = new URLSearchParams({ q: query, intent: "manual" });
+  if (packId) sp.set("pack", packId);
   return `/catalog-search?${sp.toString()}`;
 }
 
@@ -290,6 +293,8 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
   }
 
   if (topic === "orders") {
+    // Orders assets live in the enterprise analytics pack — never agri glossary.
+    const ordersPack = ORDERS_PACK_ID;
     return {
       summary: "Here are the order-related APIs and datasets in the catalog:",
       answer: [
@@ -303,15 +308,15 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       sources: uniqueByUrl([
         {
           title: "GET /api/orders",
-          url: `/metadata/api-orders?pack=${encodeURIComponent(packId)}`,
+          url: `/metadata/api-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
           title: "orders table",
-          url: `/metadata/tbl-orders?pack=${encodeURIComponent(packId)}`,
+          url: `/metadata/tbl-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
           title: "orders_dashboard",
-          url: `/metadata/dash-orders?pack=${encodeURIComponent(packId)}`,
+          url: `/metadata/dash-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
       ]),
       nextSteps: [
@@ -322,11 +327,11 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       nextActions: [
         {
           label: "Search orders in catalog",
-          href: catalogKeywordHref("orders"),
+          href: catalogKeywordHref("orders", ordersPack),
         },
         {
           label: "Open GET /api/orders",
-          href: `/metadata/api-orders?pack=${encodeURIComponent(packId)}`,
+          href: `/metadata/api-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
           label: "Track my requests",
@@ -498,6 +503,11 @@ export function buildLuiResponse(
   // For catalog/asset search intent, prefer fixtures over glossary hits
   const catalogIntent = isCatalogSearchIntent(query);
   const topic = detectTopic(query);
+
+  // Orders always use the enterprise fixture (assets exist only there).
+  if (topic === "orders") {
+    return buildQueryAwareFixture(query, ORDERS_PACK_ID);
+  }
 
   // Check if the query matches a known fixture topic first
   if (topic !== "generic" && catalogIntent) {

@@ -20,6 +20,8 @@ export type CatalogSearchUrlParams = {
   page?: number;
   /** Preserves AI→manual degradation context (interface-roadmap R2). */
   intent?: "ai-fallback" | "manual";
+  /** Context pack id (e.g. enterprise-mau for orders assets). */
+  pack?: string;
   /** Knowledge industry material facet (e.g. sterling_silver). */
   material?: string;
   /** Industry hallmark / karat code (e.g. 925, 18K, Au750). */
@@ -38,6 +40,7 @@ export function buildCatalogSearchUrl(
   if (params.q) sp.set("q", params.q);
   if (params.type) sp.set("type", params.type);
   if (params.intent) sp.set("intent", params.intent);
+  if (params.pack) sp.set("pack", params.pack);
   if (params.material) sp.set("material", params.material);
   if (params.standard) sp.set("standard", params.standard);
   if (params.productType) sp.set("productType", params.productType);

@@ -5,15 +5,30 @@ import { buildKnowledgeChunkHref } from "./knowledge-deeplink";
 const PACK_ID = "metalcraft-studio";
 
 describe("buildKnowledgeChunkHref", () => {
-  it("links metadata asset refs", () => {
+  it("glossary terms open metadata search for the term, not related assets", () => {
+    const href = buildKnowledgeChunkHref(
+      {
+        id: "term-mau",
+        title: "MAU",
+        kind: "glossary",
+        refs: ["tbl-customers", "dash-orders"],
+      },
+      "enterprise-mau"
+    );
+    expect(href).toContain("/metadata?");
+    expect(href).toContain("q=MAU");
+    expect(href).toContain("pack=enterprise-mau");
+    expect(href).not.toContain("tbl-customers");
+  });
+
+  it("non-glossary chunks with asset refs link to the asset", () => {
     expect(
       buildKnowledgeChunkHref(
         {
-          id: "term-925-silver",
-          title: "925 銀",
-          kind: "glossary",
+          id: "narr-dim",
+          title: "Material dimension",
+          kind: "narrative",
           refs: ["dim-material"],
-          facets: { standards: ["925"] },
         },
         PACK_ID
       )
@@ -23,9 +38,9 @@ describe("buildKnowledgeChunkHref", () => {
   it("uses catalog facet URL when no asset ref", () => {
     const href = buildKnowledgeChunkHref(
       {
-        id: "term-18k",
+        id: "narr-18k",
         title: "18K",
-        kind: "glossary",
+        kind: "narrative",
         refs: [],
         facets: { materials: ["gold"], standards: ["18K"] },
       },

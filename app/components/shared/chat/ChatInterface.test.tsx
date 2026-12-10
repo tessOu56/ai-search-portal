@@ -236,10 +236,10 @@ describe("ChatInterface SSE lifecycle", () => {
     mockSessionUnauthenticated();
     render(<ChatInterface pendingQuery="Which datasets contain PII?" />);
     await waitFor(() => {
-      expect(
-        screen.getByText("chat.error.unauthenticated")
-      ).toBeInTheDocument();
+      expect(screen.getByTestId("chat-login-required")).toBeInTheDocument();
     });
+    expect(screen.getByTestId("ai-fallback-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("demo-login-chat-cta")).toBeInTheDocument();
     expect(screen.queryByText("chat.error.connection")).toBeNull();
     expect(FakeEventSource.instances).toHaveLength(0);
   });

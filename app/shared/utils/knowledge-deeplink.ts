@@ -35,6 +35,16 @@ export function buildKnowledgeChunkHref(
   packId: string,
   intent?: "ai-fallback" | "manual"
 ): string {
+  // Glossary cards should open the term itself (search), not a related asset
+  // like tbl-customers for MAU — relatedAssetIds are secondary context.
+  if (chunk.kind === "glossary") {
+    return buildMetadataSearchUrl({
+      q: chunk.title,
+      pack: packId,
+      intent,
+    });
+  }
+
   const metaRef = (chunk.refs ?? []).find(isMetadataRef);
   if (metaRef) {
     return `/metadata/${encodeURIComponent(metaRef)}?pack=${encodeURIComponent(packId)}`;
@@ -55,13 +65,6 @@ export function buildKnowledgeChunkHref(
       standard,
       productType,
       auctionEligible,
-      intent,
-    });
-  }
-  if (chunk.kind === "glossary") {
-    return buildMetadataSearchUrl({
-      q: chunk.title,
-      pack: packId,
       intent,
     });
   }

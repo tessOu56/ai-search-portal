@@ -109,6 +109,18 @@ describe("DashboardView", () => {
       "href",
       `/?q=${encodeURIComponent("Which datasets contain PII and what access do I need?")}`
     );
+    const browseLinks = screen.getAllByRole("link", {
+      name: "Look it up yourself",
+    });
+    expect(browseLinks[0]).toHaveAttribute("href", "/metadata?q=PII");
+    expect(browseLinks[1]).toHaveAttribute(
+      "href",
+      "/metadata?q=customer_profile"
+    );
+    expect(browseLinks[2]).toHaveAttribute(
+      "href",
+      "/catalog-search?q=orders&pack=enterprise-mau"
+    );
     expect(
       screen.getByRole("link", { name: "Catalog search" })
     ).toHaveAttribute("href", "/catalog-search");

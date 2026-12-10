@@ -16,19 +16,23 @@ const QUERIES = [
     title: "overview.pii.title",
     desc: "overview.pii.desc",
     question: "home.composer.suggest.1",
-    browseTo: "/metadata",
+    browseKeyword: "PII",
+    browseBase: "/metadata",
   },
   {
     title: "overview.lineage.title",
     desc: "overview.lineage.desc",
     question: "home.composer.suggest.2",
-    browseTo: "/metadata",
+    browseKeyword: "customer_profile",
+    browseBase: "/metadata",
   },
   {
     title: "overview.orders.title",
     desc: "overview.orders.desc",
     question: "home.composer.suggest.3",
-    browseTo: "/catalog-search",
+    browseKeyword: "orders",
+    browseBase: "/catalog-search",
+    browsePack: "enterprise-mau",
   },
 ] as const;
 
@@ -60,6 +64,11 @@ export function DashboardView() {
 
         {QUERIES.map((item) => {
           const question = t(item.question);
+          const browseParams = new URLSearchParams({ q: item.browseKeyword });
+          if ("browsePack" in item && item.browsePack) {
+            browseParams.set("pack", item.browsePack);
+          }
+          const browseTo = `${item.browseBase}?${browseParams.toString()}`;
           return (
             <section
               key={item.title}
@@ -85,7 +94,7 @@ export function DashboardView() {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="sm">
-                  <Link to={item.browseTo}>{t("overview.browse")}</Link>
+                  <Link to={browseTo}>{t("overview.browse")}</Link>
                 </Button>
               </div>
             </section>

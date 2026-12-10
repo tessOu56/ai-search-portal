@@ -41,6 +41,16 @@ describe("buildCatalogSearchUrl (URL contract)", () => {
     );
   });
 
+  it("carries pack for enterprise orders catalog handoff", () => {
+    expect(
+      buildCatalogSearchUrl({
+        q: "orders",
+        intent: "manual",
+        pack: "enterprise-mau",
+      })
+    ).toBe(`${CATALOG_PATH}?q=orders&intent=manual&pack=enterprise-mau`);
+  });
+
   it("carries industry material and standard facets", () => {
     expect(
       buildCatalogSearchUrl({ material: "sterling_silver", standard: "925" })

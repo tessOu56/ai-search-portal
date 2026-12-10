@@ -68,6 +68,11 @@ vi.mock("~/shared/i18n/context", () => ({
         ["home.composer.suggest.1", "Which datasets contain PII?"],
         ["home.composer.suggest.2", "What is the upstream lineage?"],
         ["home.composer.suggest.3", "Find APIs related to orders"],
+        ["home.cta.startDemo", "Start demo"],
+        [
+          "home.cta.startDemo.hint",
+          "No password — pick a demo role and explore.",
+        ],
         ["home.workbench.title", "Workbench"],
         ["home.workbench.pending", "Pending requests: {count}"],
         ["home.workbench.suggested", "Suggested assets"],
@@ -95,6 +100,10 @@ describe("HomeLanding", () => {
     render(<HomeLanding onAsk={vi.fn()} />);
     expect(screen.getByLabelText("Ask a question")).toBeInTheDocument();
     expect(screen.getAllByTestId("golden-question")).toHaveLength(3);
+    expect(screen.getByTestId("home-start-demo")).toHaveAttribute(
+      "href",
+      "/login"
+    );
     expect(screen.getByTestId("home-workbench")).toBeInTheDocument();
     expect(screen.getByText("Pending requests: 0")).toBeInTheDocument();
     expect(screen.queryByTestId("assistant-turn")).not.toBeInTheDocument();
