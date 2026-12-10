@@ -255,7 +255,7 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       nextSteps: [
         "在 metadata 開啟 tbl-customers 查看 classification／terms",
         "以 requester 送出 access request（合成流程）",
-        "用 ?sessionRole=owner 體驗審核（Demo only — not authentication）",
+        "以 owner 示範角色體驗審核（展示用，不是正式登入）",
       ],
       nextActions: governanceNextActions(packId),
     };

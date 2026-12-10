@@ -464,19 +464,15 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
         base={base}
         standardLabels={standardLabels}
       />
-      <CatalogKnowledgeHits model={model} />
 
+      {/* Assets first so the table is in the first viewport (audit: knowledge-first pushed rows below the fold). */}
       <ProductResultsShell
         title={
           (model.sourceCounts?.knowledge ?? 0) > 0
             ? t("catalog.results.assets")
             : t("catalog.results")
         }
-        description={
-          (model.sourceCounts?.knowledge ?? 0) > 0
-            ? `${buildResultsDescription(model, t)} · ${t("catalog.results.assetsUnfiltered")}`
-            : buildResultsDescription(model, t)
-        }
+        description={buildResultsDescription(model, t)}
         isLoading={isLoading}
         isEmpty={assetRows.length === 0}
         loadingLabel={t("results.loading")}
@@ -621,6 +617,8 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
           getRowKey={(row) => `${row.source}-${row.id}`}
         />
       </ProductResultsShell>
+
+      <CatalogKnowledgeHits model={model} />
     </Stack>
   );
 }

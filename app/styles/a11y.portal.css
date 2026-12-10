@@ -13,3 +13,29 @@
 [data-app="portal"][data-theme].dark {
   --status-info: #0369a1;
 }
+
+/*
+ * Callout from @is_tess/components hardcodes light amber/brand fills.
+ * Dark mode previously dropped contrast to ~1.04:1 on Access review banners.
+ */
+html.dark .border-amber-200.bg-amber-50,
+.dark .border-amber-200.bg-amber-50 {
+  border-color: color-mix(in oklab, var(--status-warning, #d97706) 45%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--status-warning, #d97706) 22%,
+    var(--surface-canvas, #111)
+  );
+  color: var(--text-primary);
+}
+
+html.dark .border-brand-100.bg-brand-50,
+.dark .border-brand-100.bg-brand-50 {
+  border-color: color-mix(in oklab, var(--accent-brand) 35%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--accent-brand) 16%,
+    var(--surface-canvas, #111)
+  );
+  color: var(--text-primary);
+}

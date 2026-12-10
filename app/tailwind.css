@@ -12,6 +12,11 @@
 @tailwind utilities;
 
 @layer base {
+  /* Sticky WorkspaceTopbar (~3rem) must not clip in-page headings on scroll. */
+  html {
+    scroll-padding-top: 3.5rem;
+  }
+
   /*
    * Token SSOT: explore-design-sdk（@is_tess/tokens, application: portal）
    * 此區塊只做「shadcn/ui 變數 ← SDK semantic 變數」橋接，不定義顏色值。
