@@ -15,11 +15,11 @@ import { ProductPageShell } from "~/components/shared/product/ProductPageShell";
 import { Button } from "~/components/ui/Button";
 import { AccessRequestReviewPanel } from "~/features/accessrequests";
 import {
-  editAccessApplication,
-  expireStaleAccessApplications,
-  getAccessApplication,
-  listAccessApplications,
-  reviewAccessApplication,
+  editAccessApplicationAsync,
+  expireStaleAccessApplicationsAsync,
+  getAccessApplicationAsync,
+  listAccessApplicationsAsync,
+  reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import { appendAuditEvent } from "~/services/audit-log.server";
 import { assertCanReview, authenticateRequest } from "~/services/auth.server";
@@ -71,11 +71,14 @@ function auditActionFor(decision: "edited" | "approved" | "denied") {
     : ("access_request.deny" as const);
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  expireStaleAccessApplications();
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  await expireStaleAccessApplicationsAsync(undefined, undefined, context);
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
-  const pending = listAccessApplications({ pendingOnly: true });
+  const pending = await listAccessApplicationsAsync(
+    { pendingOnly: true },
+    context
+  );
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const canonical = getCanonicalUrl(request);
@@ -104,21 +107,28 @@ function reviewFail(text: string, status: number) {
   return data({ ok: false as const, text }, { status });
 }
 
-function applyReviewMutation(
+async function applyReviewMutation(
   requestId: string,
-  parsed: ReturnType<typeof reviewAccessRequestSchema.parse>
+  parsed: ReturnType<typeof reviewAccessRequestSchema.parse>,
+  context?: unknown
 ) {
   if (parsed.decision === "edited") {
-    return editAccessApplication({
-      id: requestId,
-      purpose: parsed.purpose,
-      role: parsed.role,
-    });
+    return editAccessApplicationAsync(
+      {
+        id: requestId,
+        purpose: parsed.purpose,
+        role: parsed.role,
+      },
+      context
+    );
   }
-  return reviewAccessApplication({
-    id: requestId,
-    decision: parsed.decision,
-  });
+  return reviewAccessApplicationAsync(
+    {
+      id: requestId,
+      decision: parsed.decision,
+    },
+    context
+  );
 }
 
 function reviewOutcome(decision: "edited" | "approved" | "denied") {
@@ -127,7 +137,7 @@ function reviewOutcome(decision: "edited" | "approved" | "denied") {
   return "denied" as const;
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) return reviewFail("Too many requests", 429);
 
@@ -140,13 +150,13 @@ export async function action({ request }: ActionFunctionArgs) {
     return reviewFail("Invalid review payload", 400);
   }
 
-  const current = getAccessApplication(requestId);
+  const current = await getAccessApplicationAsync(requestId, context);
   if (current) {
     const reviewGate = assertCanReview(auth.user, current);
     if (!reviewGate.ok) return reviewFail(reviewGate.error, reviewGate.status);
   }
 
-  const updated = applyReviewMutation(requestId, parsed.data);
+  const updated = await applyReviewMutation(requestId, parsed.data, context);
   if (!updated.ok) {
     const conflict = updated.reason === "invalid_transition";
     return reviewFail(

@@ -35,6 +35,52 @@ async function submitPendingApproval(page: Page) {
 }
 
 test.describe("access review center (T-068)", () => {
+  test("two-context approve: requester in context A, reviewer in context B sees and approves", async ({
+    browser,
+  }) => {
+    // This test verifies the fix for the P0 bug:
+    // A request created by requester in context A must be visible and
+    // approvable by reviewer in a fresh context B (different isolate on Workers).
+
+    // Context A: Requester submits the request
+    const contextA = await browser.newContext();
+    const pageA = await contextA.newPage();
+    await signIn(pageA, E2E_REQUESTER_TOKEN);
+    await pageA.goto(`${PII_ASSET}?purpose=marketing&role=analyst`, {
+      waitUntil: WAIT_DOM,
+    });
+    await expect(pageA.getByText("need_approval: true")).toBeVisible({
+      timeout: 30_000,
+    });
+    await pageA.getByRole("link", { name: "Request access" }).click();
+    await expect(pageA).toHaveURL(/confirm=1/);
+    await pageA.getByRole("button", { name: "Confirm" }).click();
+    const statusA = pageA.getByRole("status");
+    await expect(statusA).toContainText(PENDING);
+    await contextA.close();
+
+    // Context B: Reviewer opens review queue in a FRESH context
+    const contextB = await browser.newContext();
+    const pageB = await contextB.newPage();
+    await signIn(pageB, E2E_REVIEWER_TOKEN);
+    await pageB.goto(REVIEW_URL, { waitUntil: WAIT_DOM });
+    await expect(
+      pageB.getByRole("heading", { name: "Access review" })
+    ).toBeVisible({ timeout: 30_000 });
+
+    // The row from context A should be visible (this was the bug!)
+    await expect(pageB.getByText(PENDING).first()).toBeVisible({
+      timeout: 30_000,
+    });
+
+    // Approve should succeed (this was 404 before the D1 fix)
+    await pageB.getByRole("button", { name: "Approve" }).first().click();
+    await expect(
+      pageB.getByRole("status").filter({ hasText: "approved" })
+    ).toBeVisible();
+    await contextB.close();
+  });
+
   test("approve path: pending → approved + audit decision_id", async ({
     page,
   }) => {

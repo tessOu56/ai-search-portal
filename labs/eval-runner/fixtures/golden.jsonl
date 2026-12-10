@@ -5,4 +5,4 @@
 {"id":"oauth-local-rag","query":"authentication OAuth portal","expectedKeywords":["知識","OAuth"],"minEventCount":5,"expectRag":true}
 {"id":"metalcraft-glossary","query":"什麼是孤品","expectedKeywords":["孤品","知識"],"minEventCount":5,"expectRag":true}
 {"id":"metalcraft-product","query":"銀戒鍛造入門體驗","expectedKeywords":["銀戒","知識"],"minEventCount":5,"expectRag":true}
-{"id":"metalcraft-ops","query":"訂單 pending confirmed 狀態","expectedKeywords":["訂單","知識"],"minEventCount":5,"expectRag":true}
+{"id":"metalcraft-ops","query":"訂單 pending confirmed 狀態","expectedKeywords":["order","api/orders","catalog"],"minEventCount":5,"expectRag":true}

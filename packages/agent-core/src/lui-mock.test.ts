@@ -117,8 +117,12 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
 
   it("still routes explicit orders questions to the orders fixture", () => {
     const response = buildLuiResponse("orders 訂單狀態", { packId: PACK_ID });
-    expect(response.answer).toMatch(/orders 相關資產/);
-    expect(response.summary).toContain("結論");
+    // Updated fixture returns actual catalog assets, not glossary
+    expect(response.answer).toMatch(
+      /order-related assets|GET \/api\/orders|orders table|orders_dashboard/
+    );
+    // Summary is now English because the fixture returns actual catalog results
+    expect(response.summary).toMatch(/order-related|APIs|datasets|catalog/i);
   });
 
   it("keeps food queries on loader dishes/recipes without fake REST", () => {

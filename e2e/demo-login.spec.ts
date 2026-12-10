@@ -55,6 +55,61 @@ test.describe("demo login", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByTestId("demo-logout")).toBeVisible();
   });
+
+  test("reviewer login lands on the review queue", async ({ page }) => {
+    await page.goto("/login", { waitUntil: WAIT_DOM });
+    await waitForHydration(page);
+    await page.getByTestId("demo-login-reviewer").click();
+    await expect(page).toHaveURL(/\/access-requests\/review/);
+    await expect(
+      page.getByRole("heading", { name: "Access review" })
+    ).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("login page shows role descriptions", async ({ page }) => {
+    await page.goto("/login", { waitUntil: WAIT_DOM });
+    await waitForHydration(page);
+    // Check that role descriptions are visible
+    await expect(
+      page.getByText(/Recommended for first visit|建議首次瀏覽/)
+    ).toBeVisible();
+    await expect(
+      page.getByText(/pending access requests|待審的存取申請/)
+    ).toBeVisible();
+  });
+
+  test("logged-out sample click preserves query and runs after login", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: WAIT_DOM });
+    await waitForHydration(page);
+
+    // Click a sample question while logged out
+    const chip = page
+      .getByTestId("golden-question")
+      .filter({ hasText: PII_RE });
+    await expect(chip).toBeVisible();
+    await chip.click();
+
+    // The URL should now have ?q= with the question
+    await expect(page).toHaveURL(/\?q=/);
+
+    // The unauthenticated panel should show
+    await expect(page.getByTestId("chat-login-required")).toBeVisible({
+      timeout: 30_000,
+    });
+
+    // Click login and select requester
+    await page.getByTestId("demo-login-chat-cta").click();
+    await waitForHydration(page);
+    await page.getByTestId("demo-login-requester").click();
+
+    // After login, should be back on home with the question running
+    await expect(page).toHaveURL(/\?q=/);
+    await expect(page.getByTestId("assistant-turn")).toBeVisible({
+      timeout: 45_000,
+    });
+  });
 });
 
 test.describe("mobile Ask viewport", () => {

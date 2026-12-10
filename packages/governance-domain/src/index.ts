@@ -1,4 +1,11 @@
 export {
+  type AuditEvent,
+  D1AccessRequestRepository,
+  D1AuditLog,
+  type D1Database,
+  D1IdempotencyIndex,
+} from "./d1-repository.js";
+export {
   createIdempotencyIndex,
   type IdempotencyIndex,
 } from "./idempotency.js";

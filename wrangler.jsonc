@@ -8,6 +8,14 @@
     "AGENT_RAG_MODE": "local",
     "DEMO_LOGIN_ENABLED": "true",
   },
+  "d1_databases": [
+    {
+      "binding": "PORTAL_DB",
+      "database_name": "ai-search-portal-db",
+      "database_id": "29f7efc4-7578-4c34-9ac0-f4dce6f67cb5",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": true,
   },

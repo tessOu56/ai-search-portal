@@ -119,7 +119,13 @@ export async function action({ request }: ActionFunctionArgs) {
     return new Response(minted.error, { status: minted.status });
   }
 
-  return redirect(next, {
+  // Reviewer lands on the review queue by default if no deeper next was supplied
+  let destination = next;
+  if (role === "reviewer" && (next === "/" || !next)) {
+    destination = "/access-requests/review?sessionRole=owner";
+  }
+
+  return redirect(destination, {
     headers: { "Set-Cookie": minted.setCookie },
   });
 }
@@ -154,11 +160,11 @@ export default function DemoLoginPage() {
             </p>
           ) : null}
 
-          <Stack gap="sm">
+          <Stack gap="md">
             {ROLE_ORDER.map((role) => {
               const available = availableRoles.includes(role);
               return (
-                <Form method="post" key={role}>
+                <Form method="post" key={role} className="space-y-space-4">
                   <input type="hidden" name="intent" value="enter" />
                   <input type="hidden" name="role" value={role} />
                   {next !== "/" ? (
@@ -169,9 +175,13 @@ export default function DemoLoginPage() {
                     variant={role === "requester" ? "default" : "outline"}
                     disabled={!available}
                     data-testid={`demo-login-${role}`}
+                    className="w-full justify-start"
                   >
                     {t(`login.enter.${role}`)}
                   </Button>
+                  <p className="pl-space-4 text-type-12 text-muted-foreground">
+                    {t(`login.role.${role}.desc`)}
+                  </p>
                 </Form>
               );
             })}
