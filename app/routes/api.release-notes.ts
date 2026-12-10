@@ -1,5 +1,6 @@
 import type { LoaderFunctionArgs } from "react-router";
 
+import { getLocale } from "~/shared/i18n";
 import {
   getReleaseNoteByVersion,
   getReleaseNotes,
@@ -10,12 +11,13 @@ import {
  * Returns all release notes as JSON for AI context or external consumers.
  * GET /api/release-notes?version=1.0.0 returns a single version.
  */
-export function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const version = url.searchParams.get("version");
+  const locale = url.searchParams.get("locale") ?? (await getLocale(request));
 
   if (version) {
-    const note = getReleaseNoteByVersion(version);
+    const note = getReleaseNoteByVersion(version, locale);
     if (!note) {
       return Response.json({ error: "Not found", version }, { status: 404 });
     }
@@ -26,7 +28,7 @@ export function loader({ request }: LoaderFunctionArgs) {
     });
   }
 
-  const notes = getReleaseNotes();
+  const notes = getReleaseNotes(locale);
   return Response.json(
     { releases: notes },
     {

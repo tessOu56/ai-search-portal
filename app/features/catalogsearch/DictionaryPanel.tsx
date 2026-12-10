@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigation } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
 import { Button } from "~/components/ui/Button";
@@ -59,9 +60,27 @@ function Row({ row }: { row: CatalogApiRow }) {
  */
 export function DictionaryPanel({ model }: DictionaryPanelProps) {
   const { t } = useI18n();
+  const navigation = useNavigation();
+  const isNavigating =
+    navigation.state === "loading" &&
+    (navigation.location?.pathname ?? "").includes(BASE_PATH);
+  const [elapsedMs, setElapsedMs] = useState<number | null>(null);
+  const loadStarted = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (isNavigating) {
+      loadStarted.current = performance.now();
+      setElapsedMs(null);
+      return;
+    }
+    if (loadStarted.current != null) {
+      setElapsedMs(Math.round(performance.now() - loadStarted.current));
+      loadStarted.current = null;
+    }
+  }, [isNavigating, model.virtual, model.total]);
 
   return (
-    <Stack gap="lg">
+    <Stack gap="lg" aria-busy={isNavigating || undefined}>
       <ProductPageHeader
         title={t("nav.catalog-dictionary")}
         extra={
@@ -80,6 +99,7 @@ export function DictionaryPanel({ model }: DictionaryPanelProps) {
               to={toggleVirtualUrl(model)}
               className={PRODUCT_TABLE_LINK_CLASS}
               data-testid="virtual-toggle"
+              aria-busy={isNavigating || undefined}
             >
               {model.virtual
                 ? t("dictionary.compareFull")
@@ -89,6 +109,25 @@ export function DictionaryPanel({ model }: DictionaryPanelProps) {
           </>
         }
       />
+
+      {isNavigating ? (
+        <p
+          className="text-type-14 text-muted-foreground"
+          role="status"
+          data-testid="dictionary-loading"
+        >
+          {t("dictionary.loading")}
+        </p>
+      ) : null}
+      {!isNavigating && elapsedMs != null ? (
+        <p
+          className="text-type-12 text-muted-foreground"
+          role="status"
+          data-testid="dictionary-elapsed"
+        >
+          {elapsedMs} ms
+        </p>
+      ) : null}
 
       <Toolbar
         appearance="plain"

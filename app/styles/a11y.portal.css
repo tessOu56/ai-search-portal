@@ -75,3 +75,21 @@ html.dark .bg-primary.text-primary-foreground,
 html.dark .text-primary-foreground {
   color: #ffffff !important;
 }
+
+/* Mobile/tablet: WCAG 2.5.5 / audit — 44px minimum tap targets for chrome controls */
+@media (max-width: 820px) {
+  [data-app="portal"] [data-testid="composer-voice"],
+  [data-app="portal"] button[aria-label][data-star-hot],
+  [data-app="portal"] button[data-testid="composer-voice"],
+  [data-app="portal"] header button,
+  [data-app="portal"] [aria-controls="overview-directory"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  [data-app="portal"] form button[type="submit"][data-star-hot],
+  [data-app="portal"] [data-testid="composer-voice"] {
+    height: 44px;
+    width: 44px;
+  }
+}

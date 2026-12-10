@@ -2,13 +2,24 @@
   {
     "version": "1.0.0",
     "date": "2025-01-26",
-    "summary": "首次正式版。提供 AI 搜尋入口、LUI 引導、多語系（繁中/英文）與無障礙支援（Skip link、aria）。",
-    "highlights": [
-      "AI 搜尋與 LUI 即時回覆（SSE）",
-      "繁中/英文語系切換",
-      "Skip link 與表單/按鈕無障礙標註",
-      "版號顯示於 footer"
-    ],
+    "summary": {
+      "en": "First stable release. AI search entry, LUI guidance, bilingual UI (Traditional Chinese / English), and accessibility basics (skip link, aria).",
+      "zh-TW": "首次正式版。提供 AI 搜尋入口、LUI 引導、多語系（繁中/英文）與無障礙支援（Skip link、aria）。"
+    },
+    "highlights": {
+      "en": [
+        "AI search with live LUI replies (SSE)",
+        "Traditional Chinese / English locale switch",
+        "Skip link and form/button accessibility labels",
+        "Version shown in the footer"
+      ],
+      "zh-TW": [
+        "AI 搜尋與 LUI 即時回覆（SSE）",
+        "繁中/英文語系切換",
+        "Skip link 與表單/按鈕無障礙標註",
+        "版號顯示於 footer"
+      ]
+    },
     "commits": []
   }
 ]

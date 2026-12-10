@@ -23,7 +23,7 @@ import {
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
-  const notes = getReleaseNotes();
+  const notes = getReleaseNotes(locale);
   const origin = getOrigin(request);
   const canonical = getCanonicalUrl(request);
   const title = t(translations, "release-notes.page.title");

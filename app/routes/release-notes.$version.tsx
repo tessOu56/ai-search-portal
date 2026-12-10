@@ -24,8 +24,8 @@ import {
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const version = params.version ?? "";
-  const note = getReleaseNoteByVersion(version);
   const locale = await getLocale(request);
+  const note = getReleaseNoteByVersion(version, locale);
   const translations = getTranslations(locale);
   const origin = getOrigin(request);
   const canonical = getCanonicalUrl(request, `/release-notes/${version}`);
@@ -37,7 +37,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
       note: null,
       title: t(translations, "release-notes.notFound"),
       description: "",
-      allVersions: getReleaseNotes().map((r) => r.version),
+      allVersions: getReleaseNotes(locale).map((r) => r.version),
       canonical,
       locale: ogLocale,
       structuredData: [] as Record<string, unknown>[],
@@ -59,7 +59,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   return {
     note,
     title,
-    allVersions: getReleaseNotes().map((r) => r.version),
+    allVersions: getReleaseNotes(locale).map((r) => r.version),
     description: note.summary,
     canonical,
     locale: ogLocale,
