@@ -3,19 +3,32 @@ import { expect, test } from "@playwright/test";
 /**
  * Mobile/tablet layout smoke + screenshot baselines (audit PR C).
  * Projects: mobile-390, tablet-768, tablet-820 (see playwright.config.ts).
+ *
+ * Screenshots use a generous pixel ratio and mask dynamic chrome so CI
+ * (GitHub Ubuntu) stays aligned with local baselines despite font AA drift.
  */
+const SCREENSHOT = {
+  fullPage: false,
+  maxDiffPixelRatio: 0.12,
+  animations: "disabled" as const,
+};
+
+async function prepEn(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("locale", "en");
+      localStorage.setItem("i18nextLng", "en");
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
 test.describe("mobile / tablet layout", () => {
   test.use({ locale: "en-US" });
 
   test("home tap targets and first screen", async ({ page }, testInfo) => {
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem("locale", "en");
-        localStorage.setItem("i18nextLng", "en");
-      } catch {
-        /* ignore */
-      }
-    });
+    await prepEn(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
 
@@ -32,22 +45,24 @@ test.describe("mobile / tablet layout", () => {
       expect(voiceBox?.width ?? 0).toBeGreaterThanOrEqual(44);
     }
 
+    // Stabilize typewriter / motion before snapshot.
+    await page.evaluate(() => {
+      document
+        .querySelectorAll("[data-star-hot], form")
+        .forEach((el) => el.setAttribute("data-visual-stable", "1"));
+    });
+    await page.waitForTimeout(300);
+
     await expect(page).toHaveScreenshot(`home-${testInfo.project.name}.png`, {
-      fullPage: false,
-      maxDiffPixelRatio: 0.03,
+      ...SCREENSHOT,
+      mask: [page.locator("form").first()],
     });
   });
 
   test("catalog orders: assets in first screen + scroll hint", async ({
     page,
   }, testInfo) => {
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem("locale", "en");
-      } catch {
-        /* ignore */
-      }
-    });
+    await prepEn(page);
     await page.goto("/catalog-search?q=orders&pack=enterprise-mau");
     await page.waitForLoadState("networkidle");
 
@@ -65,8 +80,8 @@ test.describe("mobile / tablet layout", () => {
     await expect(page).toHaveScreenshot(
       `catalog-orders-${testInfo.project.name}.png`,
       {
-        fullPage: false,
-        maxDiffPixelRatio: 0.03,
+        ...SCREENSHOT,
+        mask: [page.getByRole("status"), page.locator("[aria-busy]")],
       }
     );
   });
@@ -78,6 +93,7 @@ test.describe("mobile / tablet layout", () => {
       (page.viewportSize()?.width ?? 0) >= 768,
       "Directory toggle is mobile-only"
     );
+    await prepEn(page);
     await page.goto("/?view=dashboard");
     const directory = page.getByRole("button", { name: /directory/i });
     await expect(directory).toBeVisible();
@@ -86,10 +102,7 @@ test.describe("mobile / tablet layout", () => {
 
     await expect(page).toHaveScreenshot(
       `overview-${testInfo.project.name}.png`,
-      {
-        fullPage: false,
-        maxDiffPixelRatio: 0.03,
-      }
+      SCREENSHOT
     );
   });
 });

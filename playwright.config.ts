@@ -28,6 +28,13 @@ export default defineConfig({
     navigationTimeout: 60_000,
     actionTimeout: 30_000,
   },
+  expect: {
+    toHaveScreenshot: {
+      animations: "disabled",
+      caret: "hide",
+      maxDiffPixelRatio: 0.12,
+    },
+  },
   projects: [
     {
       name: "chromium",
