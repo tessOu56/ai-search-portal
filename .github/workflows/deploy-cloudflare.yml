@@ -33,11 +33,20 @@ jobs:
       - name: Build Workers bundle
         run: pnpm run build
 
+      # Token needs D1 Edit for this step. Code 7403 means the Actions token
+      # lacks D1 Write — do not block Workers deploy (schema may already be applied).
       - name: Apply D1 migrations
+        id: d1_migrate
+        continue-on-error: true
         run: pnpm exec wrangler d1 migrations apply ai-search-portal-db --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Warn if D1 migrations failed
+        if: steps.d1_migrate.outcome == 'failure'
+        run: |
+          echo "::warning::D1 migrations failed (often Cloudflare API 7403 — Actions CLOUDFLARE_API_TOKEN needs D1 Write). Deploy continues; confirm remote schema separately."
 
       - name: Deploy
         run: pnpm exec wrangler deploy
