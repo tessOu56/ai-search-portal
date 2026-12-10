@@ -240,11 +240,13 @@ function AccessRequestPanel({
   policyDecision,
   role,
   purpose,
+  assetName,
   submitResult,
 }: {
   policyDecision: PolicyDecisionContract;
   role: string;
   purpose: string;
+  assetName: string;
   submitResult?: MetadataAssetSubmitResult;
 }) {
   // URL-driven HITL step (not useState) so E2E / dual-path work without waiting on hydration.
@@ -258,6 +260,8 @@ function AccessRequestPanel({
   const submitted = Boolean(effectiveResult?.ok);
   const phase = submitted ? "done" : showConfirm ? "confirm" : "cta";
   const requestLabel = t("metadata.access.request");
+  const allowedComboHref = buildConfirmHref("analytics", "data_admin", false);
+  const catalogHref = `/catalog-search?q=${encodeURIComponent(assetName)}&pack=enterprise-mau`;
 
   return (
     <Panel>
@@ -280,13 +284,28 @@ function AccessRequestPanel({
               </Link>
             </Button>
           ) : (
-            <div className="space-y-space-8">
+            <div className="space-y-space-8" data-testid="access-denied-next">
               <Button type="button" disabled>
                 {requestLabel}
               </Button>
               <p className="text-type-14 text-muted-foreground">
                 {t("metadata.access.policy.deny")}
               </p>
+              <p className="text-type-14 text-muted-foreground">
+                {t("metadata.access.policy.deny.next")}
+              </p>
+              <div className="flex flex-wrap gap-space-8">
+                <Button asChild size="sm" variant="outline">
+                  <Link to={allowedComboHref}>
+                    {t("metadata.access.policy.deny.tryAllowed")}
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="ghost">
+                  <Link to={catalogHref}>
+                    {t("metadata.access.policy.deny.browseCatalog")}
+                  </Link>
+                </Button>
+              </div>
             </div>
           )
         ) : null}
@@ -757,6 +776,7 @@ export function MetadataAssetDetailView({
           policyDecision={policyDecision}
           role={role}
           purpose={purpose}
+          assetName={asset.name}
           submitResult={submitResult}
         />
       ) : (

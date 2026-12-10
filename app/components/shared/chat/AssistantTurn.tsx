@@ -3,7 +3,6 @@ import { Link } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/Alert";
 import { Button } from "~/components/ui/Button";
-import { Callout } from "~/components/ui/Callout";
 import { trackCitationClicked } from "~/lib/analytics/track";
 import { useI18n } from "~/shared/i18n/context";
 import {
@@ -109,9 +108,11 @@ function EvidenceHeader({
         <p className="text-type-16 text-foreground">{summary}</p>
       ) : null}
       {confidence !== undefined ? (
-        <span className="font-mono text-type-12 text-muted-foreground">
-          {t("chat.confidence")} {Math.round(confidence * 100)}%{" "}
-          {t("chat.confidence.demo")}
+        <span
+          className="rounded-sm border border-border px-space-8 py-space-2 font-mono text-type-12 text-muted-foreground"
+          data-testid="chat-sample-response"
+        >
+          {t("chat.sampleResponse")}
         </span>
       ) : null}
     </header>
@@ -155,13 +156,11 @@ function TurnError({
       ? (inferFallbackReason(error, undefined) ?? "error")
       : reason;
   if (fallbackReason === "unauthenticated") {
+    // Single prompt with an in-panel login CTA (avoid yellow bar + panel duplicate).
     return (
-      <>
-        <Callout tone="warning" role="status" data-testid="chat-login-required">
-          {error}
-        </Callout>
+      <div data-testid="chat-login-required">
         <FallbackPanel query={query} reason="unauthenticated" />
-      </>
+      </div>
     );
   }
   return (
@@ -339,6 +338,7 @@ function ContinueFacets({ query }: { query: string }) {
   const keywordQuery = {
     q: keyword,
     intent: "manual" as const,
+    ...(keyword === "orders" ? { pack: "enterprise-mau" } : {}),
   };
 
   return (

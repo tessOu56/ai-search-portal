@@ -261,13 +261,7 @@ function CatalogFacetFilters({
   );
 }
 
-function CatalogKnowledgeHits({
-  model,
-  base,
-}: {
-  model: CatalogSearchViewModel;
-  base: CatalogSearchUrlParams;
-}) {
+function CatalogKnowledgeHits({ model }: { model: CatalogSearchViewModel }) {
   const { t } = useI18n();
   if ((model.sourceCounts?.knowledge ?? 0) === 0) return null;
   return (
@@ -284,50 +278,41 @@ function CatalogKnowledgeHits({
       <div className="space-y-space-8">
         {model.results
           .filter((row) => row.source === "knowledge")
-          .map((row) => (
-            <div
-              key={`knowledge-${row.id}`}
-              className="flex flex-wrap items-start justify-between gap-space-8 rounded-md border border-border px-stack-dense py-space-8"
-            >
-              <div className="min-w-0 space-y-space-4">
-                {row.detailHref ? (
-                  <Link
-                    to={row.detailHref}
-                    className="text-sm font-medium text-primary hover:underline"
-                  >
-                    {row.name}
-                  </Link>
-                ) : (
-                  <p className="text-sm font-medium">{row.name}</p>
-                )}
-                <p className="line-clamp-2 text-type-12 text-muted-foreground">
-                  {row.description}
-                </p>
-                {row.facets &&
-                (row.facets.standards.length > 0 ||
-                  row.facets.materials.length > 0) ? (
-                  <div className="flex flex-wrap gap-space-4">
-                    {row.facets.standards.map((code) => (
-                      <Link
-                        key={code}
-                        to={buildCatalogSearchUrl({
-                          ...base,
-                          standard: code,
-                          page: 1,
-                        })}
-                        className="inline-flex rounded-[var(--radius-sm)] border border-border px-space-4 py-space-2 text-type-12 text-muted-foreground hover:border-primary hover:text-foreground"
-                      >
-                        {code}
-                      </Link>
-                    ))}
-                  </div>
-                ) : null}
+          .map((row) => {
+            const card = (
+              <>
+                <div className="min-w-0 space-y-space-4">
+                  <p className="text-sm font-medium text-primary">{row.name}</p>
+                  <p className="line-clamp-2 text-type-12 text-muted-foreground">
+                    {row.description}
+                  </p>
+                </div>
+                <Badge variant="outline" className="text-type-12 capitalize">
+                  {row.itemType}
+                </Badge>
+              </>
+            );
+            const shellClass =
+              "flex flex-wrap items-start justify-between gap-space-8 rounded-md border border-border px-stack-dense py-space-8 transition-colors hover:border-primary";
+            return row.detailHref ? (
+              <Link
+                key={`knowledge-${row.id}`}
+                to={row.detailHref}
+                className={shellClass}
+                data-testid={`catalog-knowledge-card-${row.id}`}
+              >
+                {card}
+              </Link>
+            ) : (
+              <div
+                key={`knowledge-${row.id}`}
+                className={shellClass}
+                data-testid={`catalog-knowledge-card-${row.id}`}
+              >
+                {card}
               </div>
-              <Badge variant="outline" className="text-type-12 capitalize">
-                {row.itemType}
-              </Badge>
-            </div>
-          ))}
+            );
+          })}
       </div>
     </section>
   );
@@ -479,7 +464,7 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
         base={base}
         standardLabels={standardLabels}
       />
-      <CatalogKnowledgeHits model={model} base={base} />
+      <CatalogKnowledgeHits model={model} />
 
       <ProductResultsShell
         title={

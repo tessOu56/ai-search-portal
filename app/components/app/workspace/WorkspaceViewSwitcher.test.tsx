@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("WorkspaceViewSwitcher", () => {
-  it("selects Overview on a deep route and sends Ask home to /", async () => {
+  it("selects Overview on a deep route and always links to /?view=dashboard", () => {
     nav.pathname = CATALOG_PATH;
     nav.search = "";
     render(
@@ -70,12 +70,10 @@ describe("WorkspaceViewSwitcher", () => {
     expect(ask).toHaveAttribute("href", "/");
     expect(ask).not.toHaveAttribute(ARIA_CURRENT, "page");
     expect(overview).toHaveAttribute(ARIA_CURRENT, "page");
-    await waitFor(() => {
-      expect(overview).toHaveAttribute("href", CATALOG_PATH);
-    });
+    expect(overview).toHaveAttribute("href", "/?view=dashboard");
   });
 
-  it("restores the last overview path from Ask", async () => {
+  it("from Ask, Overview still goes to the dashboard home", () => {
     sessionStorage.setItem(LAST_OVERVIEW_STORAGE_KEY, "/metadata");
     nav.pathname = "/";
     nav.search = "";
@@ -88,10 +86,9 @@ describe("WorkspaceViewSwitcher", () => {
       ARIA_CURRENT,
       "page"
     );
-    await waitFor(() => {
-      expect(
-        screen.getByRole("link", { name: OVERVIEW_LABEL })
-      ).toHaveAttribute("href", "/metadata");
-    });
+    expect(screen.getByRole("link", { name: OVERVIEW_LABEL })).toHaveAttribute(
+      "href",
+      "/?view=dashboard"
+    );
   });
 });

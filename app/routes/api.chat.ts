@@ -38,7 +38,11 @@ export function loader({ request }: LoaderFunctionArgs) {
 
   const traceId = getTraceIdFromRequest(request);
   const agentBaseUrl = resolveAgentRuntimeUrl();
-  const packId = parsePackIdFromRequest(request);
+  // Homepage "orders" sample maps to Enterprise analytics assets, not agri glossary.
+  const ordersQuery = /\borders\b|訂單/.test(parsed.data.q);
+  const packId = ordersQuery
+    ? "enterprise-mau"
+    : parsePackIdFromRequest(request);
 
   return eventStream(request.signal, (send, close) => {
     void (async () => {

@@ -26,6 +26,7 @@ vi.mock("~/shared/i18n/context", () => {
   const labels = new Map<string, string>([
     ["chat.confidence", "Confidence"],
     ["chat.confidence.demo", "(demo)"],
+    ["chat.sampleResponse", "Sample response"],
     ["chat.next.title", "Next steps"],
     ["chat.sources.title", "References"],
     ["chat.continue.catalog", "Continue in catalog"],
@@ -109,7 +110,9 @@ describe("AssistantTurn (LUI conversation)", () => {
       />
     );
     expect(screen.getByText("Three datasets include PII.")).toBeInTheDocument();
-    expect(screen.getByText("Confidence 87% (demo)")).toBeInTheDocument();
+    expect(screen.getByTestId("chat-sample-response")).toHaveTextContent(
+      "Sample response"
+    );
     expect(
       screen.getByText("Full answer about PII datasets.")
     ).toBeInTheDocument();

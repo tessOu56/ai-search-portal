@@ -123,6 +123,38 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     );
     // Summary is now English because the fixture returns actual catalog results
     expect(response.summary).toMatch(/order-related|APIs|datasets|catalog/i);
+    expect(
+      response.sources.every((s) => s.url.includes("enterprise-mau"))
+    ).toBe(true);
+    expect(
+      response.nextActions?.some(
+        (a) =>
+          a.href.includes("/catalog-search?q=orders") &&
+          a.href.includes("pack=enterprise-mau")
+      )
+    ).toBe(true);
+  });
+
+  it("prefers orders fixture over agri glossary RAG hits", () => {
+    const response = buildLuiResponse(
+      "Find APIs and datasets related to orders",
+      {
+        packId: "agri-supply",
+        ragHits: [
+          {
+            id: "g1",
+            kind: "glossary",
+            title: "Golden dataset",
+            text: "zh glossary definition of orders",
+            tags: ["glossary", "orders"],
+            source: "glossary#orders",
+          },
+        ],
+      }
+    );
+    expect(response.answer).toMatch(/GET \/api\/orders|orders table/);
+    expect(response.answer).not.toMatch(/Golden dataset|zh glossary/);
+    expect(response.sources[0]?.url).toContain("enterprise-mau");
   });
 
   it("keeps food queries on loader dishes/recipes without fake REST", () => {
