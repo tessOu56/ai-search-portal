@@ -14,6 +14,15 @@ test.describe("metadata result detail", () => {
     await page.goto(CUSTOMERS, { waitUntil: WAIT_DOM });
     await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
 
+    await expect(page.getByTestId("asset-access-state")).toHaveText(
+      /Needs request/i
+    );
+    // Owner/classification once in Data contract — not duplicated in summary.
+    await expect(page.getByTestId("metadata-summary-card")).not.toContainText(
+      /Owner:/i
+    );
+    await expect(page.getByText(/Owner:/i).first()).toBeVisible();
+
     await expect(page.getByText("allow: false")).toBeVisible({
       timeout: 30_000,
     });

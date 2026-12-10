@@ -88,7 +88,8 @@ function inferFallbackReason(
 const CHIP_CLASS =
   "h-auto min-h-8 max-w-full whitespace-normal break-words py-1.5 text-left";
 
-const SOURCE_LINK_CLASS = "break-words text-primary hover:underline";
+const SOURCE_LINK_CLASS =
+  "break-words text-primary underline underline-offset-4 decoration-primary/70 hover:decoration-primary";
 const KEY_SOURCES_TITLE = "chat.sources.title";
 const DEFAULT_REQUEST_HREF =
   "/metadata/tbl-customers?purpose=marketing&role=analyst";
@@ -192,37 +193,66 @@ function NextSteps({
         {t("chat.next.title")}
       </h3>
       {actions.length > 0 ? (
-        <ul className="space-y-space-8 text-type-14">
-          {actions.map((action) => {
+        <div
+          className="flex flex-wrap gap-space-8"
+          data-testid="chat-next-actions"
+        >
+          {actions.map((action, index) => {
             const kind = classifySafeHref(action.href);
-            return (
-              <li key={action.href} className="flex items-start gap-space-8">
-                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                {kind === "internal" ? (
+            const variant = index === 0 ? "default" : "outline";
+            const rank =
+              index === 0 ? "primary" : index === 1 ? "secondary" : "more";
+            if (kind === "internal") {
+              return (
+                <Button
+                  key={action.href}
+                  asChild
+                  size="sm"
+                  variant={variant}
+                  className={CHIP_CLASS}
+                >
                   <Link
                     to={action.href}
-                    className={SOURCE_LINK_CLASS}
                     data-testid="chat-next-action"
+                    data-rank={rank}
                   >
                     {action.label}
                   </Link>
-                ) : kind === "external" ? (
+                </Button>
+              );
+            }
+            if (kind === "external") {
+              return (
+                <Button
+                  key={action.href}
+                  asChild
+                  size="sm"
+                  variant={variant}
+                  className={CHIP_CLASS}
+                >
                   <a
                     href={action.href}
-                    className={SOURCE_LINK_CLASS}
                     data-testid="chat-next-action"
+                    data-rank={rank}
                     rel="noopener noreferrer"
                     target="_blank"
                   >
                     {action.label}
                   </a>
-                ) : (
-                  <span data-testid="chat-next-action">{action.label}</span>
-                )}
-              </li>
+                </Button>
+              );
+            }
+            return (
+              <span
+                key={action.href}
+                data-testid="chat-next-action"
+                data-rank={rank}
+              >
+                {action.label}
+              </span>
             );
           })}
-        </ul>
+        </div>
       ) : (
         <ul className="space-y-space-8 text-type-14 text-muted-foreground">
           {steps.map((step) => (
@@ -389,8 +419,14 @@ export function AssistantTurn({
   error = null,
   fallbackReason,
 }: AssistantTurnProps) {
+  const hasNextActions = Boolean(nextActions && nextActions.length > 0);
+  // Fixture nextActions already own primary/secondary CTAs — avoid duplicate catalog chips.
   const showContinueRow =
-    showContinue && !isStreaming && !error && Boolean(query.trim());
+    showContinue &&
+    !hasNextActions &&
+    !isStreaming &&
+    !error &&
+    Boolean(query.trim());
 
   const resolvedFallback = !isStreaming
     ? inferFallbackReason(error, confidence, fallbackReason)

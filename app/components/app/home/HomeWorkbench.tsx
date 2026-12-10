@@ -10,8 +10,11 @@ export type HomeWorkbenchAsset = {
   classification?: string;
 };
 
+export type HomePendingKind = "mine" | "queue" | "none";
+
 export type HomeWorkbenchProps = {
   pendingCount: number;
+  pendingKind?: HomePendingKind;
   suggestedAssets: HomeWorkbenchAsset[];
 };
 
@@ -32,13 +35,24 @@ const TOUR_STEPS = [
 
 /**
  * Ask empty-state workbench: pending requests + suggested assets + 30-second tour.
- * Editorial headline stays in HomeLanding; this is the job strip.
+ * One primary CTA (tour) and one secondary (browse catalog).
  */
 export function HomeWorkbench({
   pendingCount,
+  pendingKind = "none",
   suggestedAssets,
 }: HomeWorkbenchProps) {
   const { t } = useI18n();
+  const pendingLabel =
+    pendingKind === "queue"
+      ? t("home.workbench.reviewQueue", { count: String(pendingCount) })
+      : t("home.workbench.pending", { count: String(pendingCount) });
+  const pendingHref =
+    pendingKind === "queue"
+      ? "/access-requests/review?sessionRole=owner"
+      : "/my-apis?sessionRole=requester";
+  const pendingLinkLabel =
+    pendingKind === "queue" ? t("nav.access-review") : t("nav.my-requests");
 
   return (
     <aside
@@ -47,9 +61,9 @@ export function HomeWorkbench({
       aria-label={t("home.workbench.title")}
     >
       <div className="mb-space-16 flex flex-wrap gap-space-8">
-        <Button asChild variant="outline" size="sm">
-          <Link to="/login" data-testid="home-cta-demo">
-            {t("home.cta.demo")}
+        <Button asChild size="sm">
+          <Link to={TOUR_STEPS[0].href} data-testid="home-cta-tour">
+            {t("home.cta.tour")}
           </Link>
         </Button>
         <Button asChild variant="outline" size="sm">
@@ -57,25 +71,22 @@ export function HomeWorkbench({
             {t("home.cta.catalog")}
           </Link>
         </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link to={TOUR_STEPS[0].href} data-testid="home-cta-tour">
-            {t("home.cta.tour")}
-          </Link>
-        </Button>
       </div>
 
       <p className="mb-space-8 text-type-12 font-medium uppercase tracking-wide text-muted-foreground">
         {t("home.workbench.title")}
       </p>
-      <p className="mb-space-8 text-type-14 text-foreground">
-        {t("home.workbench.pending", { count: String(pendingCount) })}{" "}
-        <Link
-          to="/my-apis?sessionRole=requester"
-          className="text-primary hover:underline"
+      {pendingKind !== "none" ? (
+        <p
+          className="mb-space-8 text-type-14 text-foreground"
+          data-testid="home-pending-count"
         >
-          {t("nav.my-requests")}
-        </Link>
-      </p>
+          {pendingLabel}{" "}
+          <Link to={pendingHref} className="text-primary underline underline-offset-4">
+            {pendingLinkLabel}
+          </Link>
+        </p>
+      ) : null}
       {suggestedAssets.length > 0 ? (
         <div>
           <p className="mb-space-8 text-type-12 text-muted-foreground">
@@ -86,7 +97,7 @@ export function HomeWorkbench({
               <li key={asset.id}>
                 <Link
                   to={asset.href}
-                  className="text-type-14 text-primary hover:underline"
+                  className="text-type-14 text-primary underline underline-offset-4"
                   data-testid="home-workbench-asset"
                 >
                   {asset.name}
@@ -117,7 +128,7 @@ export function HomeWorkbench({
               </span>
               <Link
                 to={step.href}
-                className="text-primary hover:underline"
+                className="text-primary underline underline-offset-4"
                 data-testid={`home-tour-step-${index + 1}`}
               >
                 {t(step.key)}

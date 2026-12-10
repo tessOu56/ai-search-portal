@@ -5,6 +5,7 @@
   "home.tagline": "用日常語言提問，得到答案、依據，以及下一步。",
   "home.workbench.title": "工作台",
   "home.workbench.pending": "進行中申請：{count}",
+  "home.workbench.reviewQueue": "審核佇列：{count}",
   "home.workbench.suggested": "建議先看的資產",
   "home.cta.ask": "開始提問",
   "home.cta.dashboard": "開啟總覽",

@@ -13,7 +13,8 @@ import { WorkspaceChatView } from "~/components/app/workspace/WorkspaceChatView"
 import { WorkspaceFooter } from "~/components/app/workspace/WorkspaceFooter";
 import { HOME_FONT_PRELOADS } from "~/lib/fonts";
 import { ASK_HOME_RESET_EVENT } from "~/lib/workspace-mode";
-import { listAccessApplications } from "~/services/access-request-store.server";
+import { listAccessApplicationsAsync } from "~/services/access-request-store.server";
+import { authenticateRequest } from "~/services/auth.server";
 import { listMetadataAssets } from "~/services/metadata.server";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
@@ -46,7 +47,7 @@ function RouteFallback({ label }: { label: string }) {
   );
 }
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
+export const loader = async ({ request, context }: LoaderFunctionArgs) => {
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const origin = getOrigin(request);
@@ -59,7 +60,29 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     buildJsonLdWebSite(origin, title, description),
     buildJsonLdWebPage(canonical, title, description, { inLanguage: locale }),
   ];
-  const pendingCount = listAccessApplications({ pendingOnly: true }).length;
+  const auth = authenticateRequest(request);
+  let pendingCount = 0;
+  let pendingKind: "mine" | "queue" | "none" = "none";
+  if (auth.ok) {
+    if (auth.user.authRole === "requester") {
+      const mine = await listAccessApplicationsAsync(
+        { pendingOnly: true, requesterId: auth.user.id },
+        context
+      );
+      pendingCount = mine.length;
+      pendingKind = "mine";
+    } else if (
+      auth.user.authRole === "reviewer" ||
+      auth.user.authRole === "admin"
+    ) {
+      const queue = await listAccessApplicationsAsync(
+        { pendingOnly: true },
+        context
+      );
+      pendingCount = queue.length;
+      pendingKind = "queue";
+    }
+  }
   const suggestedAssets = listMetadataAssets({})
     .data.slice(0, 3)
     .map((asset) => ({
@@ -76,6 +99,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     locale: ogLocale,
     structuredData,
     pendingCount,
+    pendingKind,
     suggestedAssets,
   };
 };
@@ -112,7 +136,8 @@ function Atmosphere() {
 
 export default function Index() {
   const { t } = useI18n();
-  const { pendingCount, suggestedAssets } = useLoaderData<typeof loader>();
+  const { pendingCount, pendingKind, suggestedAssets } =
+    useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const viewParam = searchParams.get("view");
   const view =
@@ -190,6 +215,7 @@ export default function Index() {
         <HomeLanding
           onAsk={onAsk}
           pendingCount={pendingCount}
+          pendingKind={pendingKind}
           suggestedAssets={suggestedAssets}
         />
         <HomeIntro />

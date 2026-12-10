@@ -12,10 +12,7 @@ import {
   PLINTH_LOT_LIVE,
   VUE_MOTION_LAB_LIVE,
 } from "./ecosystem-live-links.js";
-import {
-  buildKnowledgeSourceUrl,
-  buildMetadataFacetUrl,
-} from "./knowledge-links.js";
+import { buildKnowledgeSourceUrl } from "./knowledge-links.js";
 import type { LocalDoc } from "./rag/local-store.js";
 
 export type LuiSource = {
@@ -44,9 +41,7 @@ export type LuiResponse = {
   nextActions?: LuiNextAction[];
 };
 
-const DEFAULT_ASSET_ID = "tbl-customers";
 const MY_REQUESTS_HREF = "/my-apis?sessionRole=requester";
-const OWNER_REVIEW_HREF = "/access-requests/review?sessionRole=owner";
 
 function assetRequestHref(
   assetId: string,
@@ -60,26 +55,6 @@ function assetRequestHref(
     role,
   });
   return `/metadata/${encodeURIComponent(assetId)}?${sp.toString()}`;
-}
-
-function governanceNextActions(
-  packId: string,
-  assetId = DEFAULT_ASSET_ID
-): LuiNextAction[] {
-  return [
-    {
-      label: "打開這筆資產並帶入申請條件",
-      href: assetRequestHref(assetId, packId),
-    },
-    {
-      label: "送出或追蹤申請",
-      href: MY_REQUESTS_HREF,
-    },
-    {
-      label: "以 owner 審核（示範）",
-      href: OWNER_REVIEW_HREF,
-    },
-  ];
 }
 
 const ORDERS_PACK_ID = "enterprise-mau";
@@ -229,66 +204,86 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
   const topic = detectTopic(query);
 
   if (topic === "pii") {
+    // PII assets live in the enterprise analytics pack — answer like the orders fixture.
+    const piiPack = ORDERS_PACK_ID;
     return {
-      summary: framedSummary(
-        query,
-        "示範 · 含 PII 標籤的資產需 owner 核准後才能分析。"
-      ),
+      summary:
+        "These catalog assets contain PII. Each needs an access request before use:",
       answer: [
-        "依合成目錄，含 PII 標籤的示範資產包括 customer_profile（tbl-customers）",
-        "與相關 marketing 用途資料表。分析師角色通常需要 owner 核准；這不是真實授權",
-        "——請用 Access request 流程（Demo role switcher）體驗 HITL，再從下方按鈕",
-        "進入 metadata 詳情。",
+        "customer_profile — needs analyst access with marketing or analytics purpose (owner approval). ",
+        "consent_log — needs privacy-office approval for marketing use. ",
+        "POST /api/customers/export — needs CRM owner approval (HITL for analyst marketing). ",
+        "Open an asset to submit a request, then track it in My requests.",
       ].join(""),
-      confidence: 0.86,
+      confidence: 0.88,
       sources: uniqueByUrl([
         {
-          title: "customer_profile（示範資產）",
-          url: [
-            "/metadata/",
-            encodeURIComponent(DEFAULT_ASSET_ID),
-            "?pack=",
-            encodeURIComponent(packId),
-          ].join(""),
+          title: "customer_profile",
+          url: `/metadata/tbl-customers?pack=${encodeURIComponent(piiPack)}`,
+        },
+        {
+          title: "consent_log",
+          url: `/metadata/tbl-consent?pack=${encodeURIComponent(piiPack)}`,
+        },
+        {
+          title: "POST /api/customers/export",
+          url: `/metadata/api-customer-export?pack=${encodeURIComponent(piiPack)}`,
         },
       ]),
       nextSteps: [
-        "在 metadata 開啟 tbl-customers 查看 classification／terms",
-        "以 requester 送出 access request（合成流程）",
-        "以 owner 示範角色體驗審核（展示用，不是正式登入）",
+        "Open customer_profile to request access",
+        "Review consent_log terms before marketing use",
+        "Track your request in My requests",
       ],
-      nextActions: governanceNextActions(packId),
+      nextActions: [
+        {
+          label: "View customer_profile",
+          href: assetRequestHref("tbl-customers", piiPack, "marketing", "analyst"),
+        },
+        {
+          label: "See all PII assets",
+          href: catalogKeywordHref("PII", piiPack),
+        },
+      ],
     };
   }
 
   if (topic === "lineage") {
+    const lineagePack = ORDERS_PACK_ID;
     return {
-      summary: framedSummary(
-        query,
-        "示範 · customer_profile 的上游血緣可在 metadata 詳情檢視。"
-      ),
+      summary:
+        "customer_profile upstream assets from lineage (not field-level PII):",
       answer: [
-        "依合成 metadata pack，customer_profile（tbl-customers）的上游通常來自",
-        " analytics 與相關同意／訂單表。請從下方來源進入 metadata 詳情看 Lineage DAG；",
-        "若出現環則會顯示警告。此為 showcase 合成資料。",
+        "Upstream of customer_profile: analytics (database db-analytics). ",
+        "That database feeds customer_profile, consent_log, payment_events, and orders. ",
+        "Open customer_profile to inspect the lineage graph, or open analytics to see downstream tables.",
       ].join(""),
-      confidence: 0.84,
+      confidence: 0.88,
       sources: uniqueByUrl([
         {
-          title: "customer_profile lineage（示範）",
-          url: buildMetadataFacetUrl({
-            q: "customer_profile",
-            pack: packId,
-            intent: "manual",
-          }),
+          title: "customer_profile",
+          url: `/metadata/tbl-customers?pack=${encodeURIComponent(lineagePack)}`,
+        },
+        {
+          title: "analytics",
+          url: `/metadata/db-analytics?pack=${encodeURIComponent(lineagePack)}`,
         },
       ]),
       nextSteps: [
-        "開啟 metadata 詳情檢視 lineage",
-        "用 catalog 搜尋同名維度／API",
-        "需要權限時走 access-request 示範路徑",
+        "Open customer_profile lineage on the asset page",
+        "Browse the analytics database asset",
+        "Request access if you need to query the table",
       ],
-      nextActions: governanceNextActions(packId),
+      nextActions: [
+        {
+          label: "View customer_profile",
+          href: `/metadata/tbl-customers?pack=${encodeURIComponent(lineagePack)}`,
+        },
+        {
+          label: "View analytics database",
+          href: `/metadata/db-analytics?pack=${encodeURIComponent(lineagePack)}`,
+        },
+      ],
     };
   }
 
@@ -326,16 +321,12 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       ],
       nextActions: [
         {
-          label: "Search orders in catalog",
-          href: catalogKeywordHref("orders", ordersPack),
-        },
-        {
-          label: "Open GET /api/orders",
+          label: "View orders API",
           href: `/metadata/api-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
-          label: "Track my requests",
-          href: MY_REQUESTS_HREF,
+          label: "See all orders data",
+          href: catalogKeywordHref("orders", ordersPack),
         },
       ],
     };
@@ -504,14 +495,9 @@ export function buildLuiResponse(
   const catalogIntent = isCatalogSearchIntent(query);
   const topic = detectTopic(query);
 
-  // Orders always use the enterprise fixture (assets exist only there).
-  if (topic === "orders") {
+  // Homepage samples (orders / PII / lineage) always use enterprise fixtures.
+  if (topic === "orders" || topic === "pii" || topic === "lineage") {
     return buildQueryAwareFixture(query, ORDERS_PACK_ID);
-  }
-
-  // Check if the query matches a known fixture topic first
-  if (topic !== "generic" && catalogIntent) {
-    return buildQueryAwareFixture(query, packId);
   }
 
   // Filter out irrelevant glossary hits for catalog searches

@@ -427,7 +427,7 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
   const assetRows = model.results.filter((row) => row.source !== "knowledge");
 
   return (
-    <Stack gap="xl">
+    <Stack gap="md">
       <ProductPageHeader
         title={t("catalog-search.page.title")}
         extra={
@@ -457,13 +457,14 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
         </Callout>
       ) : null}
 
-      <CatalogSearchForm model={model} />
-
-      <CatalogFacetFilters
-        model={model}
-        base={base}
-        standardLabels={standardLabels}
-      />
+      <div className="flex flex-col gap-space-8" data-testid="catalog-search-filters">
+        <CatalogSearchForm model={model} />
+        <CatalogFacetFilters
+          model={model}
+          base={base}
+          standardLabels={standardLabels}
+        />
+      </div>
 
       {/* Assets first so the table is in the first viewport (audit: knowledge-first pushed rows below the fold). */}
       <ProductResultsShell
@@ -589,7 +590,7 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
               key: "updatedAt",
               header: t("catalog.col.updated"),
               accessor: (row) => (
-                <span className="font-mono text-type-12 text-muted-foreground">
+                <span className="whitespace-nowrap font-mono text-type-12 text-muted-foreground">
                   {row.updatedAt ? row.updatedAt.slice(0, 10) : "—"}
                 </span>
               ),

@@ -1,8 +1,4 @@
-import { Link } from "react-router";
-
 import { Composer } from "~/components/shared/chat/Composer";
-import { Button } from "~/components/ui/Button";
-import { LOGIN_PATH } from "~/shared/api/paths";
 import { useI18n } from "~/shared/i18n/context";
 
 type HomeAskPanelProps = {
@@ -25,6 +21,7 @@ const SUGGEST_KEYS = [
 /**
  * Landing ask panel — shared Composer with short typewriter hints + suggestion chips.
  * Surface: marketing.
+ * Login is deferred until ask / access-request need a session (not a homepage CTA).
  */
 export function HomeAskPanel({ className, onSubmit }: HomeAskPanelProps) {
   const { t } = useI18n();
@@ -40,16 +37,6 @@ export function HomeAskPanel({ className, onSubmit }: HomeAskPanelProps) {
         hints={hints}
         suggestions={suggestions}
       />
-      <div className="flex flex-wrap items-center gap-space-8">
-        <Button asChild size="sm">
-          <Link to={LOGIN_PATH} data-testid="home-start-demo">
-            {t("home.cta.startDemo")}
-          </Link>
-        </Button>
-        <p className="text-type-12 text-muted-foreground">
-          {t("home.cta.startDemo.hint")}
-        </p>
-      </div>
     </div>
   );
 }
