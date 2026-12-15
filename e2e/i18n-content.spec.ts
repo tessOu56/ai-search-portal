@@ -5,10 +5,16 @@ test.describe("English locale content", () => {
 
   test("recipes detail chrome and body are English", async ({ page }) => {
     await page.goto("/recipes/recipe-jujube-goji-tea");
-    await expect(page.getByRole("heading", { name: /jujube goji tea/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /jujube goji tea/i })
+    ).toBeVisible();
     await expect(page.getByRole("heading", { name: /^steps$/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /^benefits$/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /back to recipes/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /^benefits$/i })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /back to recipes/i })
+    ).toBeVisible();
     await expect(page.getByText("功效")).toHaveCount(0);
     await expect(page.getByText(/返回/)).toHaveCount(0);
     await expect(page.getByText(/Rinse the jujube/i)).toBeVisible();
@@ -25,7 +31,9 @@ test.describe("English locale content", () => {
     await expect(page.getByTestId("virtual-toggle")).toBeVisible();
     await page.getByTestId("virtual-toggle").click();
     await expect(
-      page.getByTestId("dictionary-loading").or(page.getByTestId("naive-scroll"))
+      page
+        .getByTestId("dictionary-loading")
+        .or(page.getByTestId("naive-scroll"))
     ).toBeVisible({ timeout: 15_000 });
   });
 });

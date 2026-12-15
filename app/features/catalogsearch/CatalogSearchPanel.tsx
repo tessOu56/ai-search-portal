@@ -378,7 +378,12 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   return (
     <div className="flex flex-col items-center gap-space-8 sm:flex-row">
       {hasFacets ? (
-        <Button asChild variant="outline" size="sm" data-testid="catalog-search-clear">
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          data-testid="catalog-search-clear"
+        >
           <Link
             to={buildCatalogSearchUrl({
               q: model.query,
@@ -460,7 +465,10 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
         </Callout>
       ) : null}
 
-      <div className="flex flex-col gap-space-8" data-testid="catalog-search-filters">
+      <div
+        className="flex flex-col gap-space-8"
+        data-testid="catalog-search-filters"
+      >
         <CatalogSearchForm model={model} />
         <CatalogFacetFilters
           model={model}

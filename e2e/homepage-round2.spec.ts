@@ -1,10 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import {
-  E2E_REQUESTER_TOKEN,
-  E2E_REVIEWER_TOKEN,
-  signIn,
-} from "./auth";
+import { E2E_REQUESTER_TOKEN, E2E_REVIEWER_TOKEN, signIn } from "./auth";
 
 const WAIT_DOM = "domcontentloaded";
 

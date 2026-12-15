@@ -82,7 +82,10 @@ export function HomeWorkbench({
           data-testid="home-pending-count"
         >
           {pendingLabel}{" "}
-          <Link to={pendingHref} className="text-primary underline underline-offset-4">
+          <Link
+            to={pendingHref}
+            className="text-primary underline underline-offset-4"
+          >
             {pendingLinkLabel}
           </Link>
         </p>

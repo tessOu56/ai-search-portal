@@ -1,11 +1,142 @@
-/* Wave G — Portal consumes shared EDS motion utilities (durations already on data-app). */
-[data-app="portal"] a,
-[data-app="portal"] button {
+/* Wave G — Portal motion: EDS utilities + Better Design button interaction kit (eds-press). */
+
+[data-app="portal"] {
+  --eds-press-down: 80ms;
+  --eds-release: 520ms;
+  --eds-hover: var(--motion-duration-fast, 200ms);
+  --eds-focus: 160ms;
+  --eds-ease-out: var(--motion-easing-enter, cubic-bezier(0.2, 0, 0.2, 1));
+  --eds-ease-color: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --eds-spring-pop: linear(
+    0,
+    0.044,
+    0.155,
+    0.307,
+    0.475,
+    0.642,
+    0.794,
+    0.922,
+    1.023,
+    1.094,
+    1.139,
+    1.16,
+    1.162,
+    1.15,
+    1.129,
+    1.103,
+    1.075,
+    1.049,
+    1.025,
+    1.006,
+    0.991,
+    0.981,
+    0.976,
+    0.973,
+    0.974,
+    0.977,
+    0.981,
+    0.985,
+    0.989,
+    0.994,
+    0.997,
+    1,
+    1.002,
+    1.003,
+    1.004,
+    1.004,
+    1.004,
+    1.004,
+    1.003,
+    1.002,
+    1
+  );
+  --eds-press-scale: 0.96;
+  --eds-press-brightness: 0.92;
+  --eds-hover-brightness: 0.96;
+  --eds-bloom-on-light: rgb(0 0 0 / 0.1);
+  --eds-bloom-on-dark: rgb(255 255 255 / 0.18);
+}
+
+/* Non–design-system controls keep a short default transition. */
+[data-app="portal"] a:not(.eds-press),
+[data-app="portal"] button:not(.eds-press) {
   transition-duration: var(--motion-duration-fast, 150ms);
   transition-timing-function: var(
     --motion-easing-enter,
     cubic-bezier(0, 0, 0.2, 1)
   );
+}
+
+[data-app="portal"] .eds-press {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transform: scale(1);
+  transition:
+    transform var(--eds-release) var(--eds-spring-pop),
+    background-color var(--eds-hover) var(--eds-ease-color),
+    color var(--eds-hover) var(--eds-ease-color),
+    box-shadow var(--eds-hover) var(--eds-ease-color),
+    filter var(--eds-hover) var(--eds-ease-color),
+    outline-offset var(--eds-focus) var(--eds-ease-out),
+    outline-color var(--eds-focus) var(--eds-ease-out);
+}
+
+[data-app="portal"]
+  .eds-press:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(var(--eds-press-scale));
+  filter: brightness(var(--eds-press-brightness));
+  transition-duration: var(--eds-press-down);
+  transition-timing-function: var(--eds-ease-out);
+}
+
+[data-app="portal"] .eds-press.bg-primary,
+[data-app="portal"] .eds-press.bg-destructive {
+  --eds-press-brightness: 1.12;
+  --eds-hover-brightness: 1.06;
+}
+
+[data-app="portal"] .eds-press::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--eds-px, 50%) var(--eds-py, 50%),
+    var(--eds-bloom, var(--eds-bloom-on-light)) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 600ms var(--eds-ease-out);
+}
+
+[data-app="portal"] .eds-press.bg-primary::after,
+[data-app="portal"] .eds-press.bg-destructive::after {
+  --eds-bloom: var(--eds-bloom-on-dark);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-app="portal"]
+    .eds-press:hover:not(:disabled):not([aria-disabled="true"]) {
+    filter: brightness(var(--eds-hover-brightness));
+  }
+
+  [data-app="portal"]
+    .eds-press.bg-primary:hover:not(:disabled):not([aria-disabled="true"]),
+  [data-app="portal"]
+    .eds-press.bg-destructive:hover:not(:disabled):not([aria-disabled="true"]) {
+    --eds-hover-brightness: 1.08;
+  }
+
+  /* Restate press after hover so :active wins while the pointer is over the control. */
+  [data-app="portal"]
+    .eds-press:hover:not(:disabled):not([aria-disabled="true"]):active {
+    filter: brightness(var(--eds-press-brightness));
+  }
 }
 
 [data-app="portal"] .eds-surface-enter {
@@ -16,5 +147,21 @@
 @media (prefers-reduced-motion: reduce) {
   [data-app="portal"] .eds-surface-enter {
     animation: none;
+  }
+
+  [data-app="portal"] .eds-press {
+    transition-property:
+      background-color, color, filter, opacity, box-shadow, outline-offset,
+      outline-color;
+  }
+
+  [data-app="portal"]
+    .eds-press:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+  }
+
+  [data-app="portal"] .eds-press::after {
+    transition-duration: 0.01ms;
+    opacity: 0;
   }
 }

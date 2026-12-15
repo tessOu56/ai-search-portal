@@ -238,7 +238,12 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       nextActions: [
         {
           label: "View customer_profile",
-          href: assetRequestHref("tbl-customers", piiPack, "marketing", "analyst"),
+          href: assetRequestHref(
+            "tbl-customers",
+            piiPack,
+            "marketing",
+            "analyst"
+          ),
         },
         {
           label: "See all PII assets",
