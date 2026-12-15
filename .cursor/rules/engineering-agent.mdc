@@ -1,0 +1,12 @@
+---
+description: Professional engineering norms for agents (no internal owner preferences).
+alwaysApply: true
+---
+
+# Engineering agent norms
+
+- **Node 24** Active LTS (`.nvmrc`); never downgrade Node or dependencies.
+- Minimal clean code; **self-review the diff** before opening a PR.
+- Run `pnpm run pr-gate` before push.
+- **Production URLs are read-only** for manual testing — no form submits, approvals, or data writes. Validate journeys on local dev or preview with synthetic/mock data.
+- Planning, tickets, and owner working principles live in the private **platform-command** repo — not here. This repo is development-only ([ADR-014](https://github.com/tessOu56/platform-command/blob/main/docs/adr/ADR-014-development-repos-no-planning.md) via orchestration SSOT).

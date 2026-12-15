@@ -15,13 +15,13 @@ description: >-
 ## Read first
 
 1. [docs/RESUME-DEMO.md](../../docs/RESUME-DEMO.md) — protect Journey C
-2. [docs/PROJECT-PLAN.md](../../docs/PROJECT-PLAN.md) — how-to only
+2. [docs/runbooks/local-dev.md](../../docs/runbooks/local-dev.md) — setup／pr-gate
 3. [docs/platform-inbox/CURRENT.md](../../docs/platform-inbox/CURRENT.md) — local-only if present
 4. [docs/agent-collaboration.md](../../docs/agent-collaboration.md)
 
 ## Workflow
 
-1. **Do not** treat this repo's PROJECT-PLAN as a roadmap. Stages live in the private orchestration workspace.
+1. **Do not** treat any file in this repo as planning SSOT. Stages and tickets live in private **platform-command** only.
 2. Scope to live-demo bugfixes or an explicit ticket in local inbox. Do not add `/developers`, real auth, or other unlisted screens.
 3. **結束前必跑 pr-gate（硬性，push 前）**：`pnpm run pr-gate`。觀測／eval 工作另加 `pnpm run test:labs`。
 
@@ -37,4 +37,4 @@ description: >-
 
 - 在 platform-command 寫 portal 產品碼
 - 複製內部參考 catalog 的全量主線進 `app/`
-- 把歷史 Phase 0–5 表寫回公開 PROJECT-PLAN
+- 把 roadmap／phase 表寫進公開 repo 文件
