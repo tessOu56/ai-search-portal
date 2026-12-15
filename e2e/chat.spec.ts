@@ -113,7 +113,10 @@ test.describe("chat journey", () => {
     const actions = page.getByTestId("chat-next-action");
     await expect(actions).toHaveCount(2);
     await expect(actions.nth(0)).toHaveAttribute("data-rank", "primary");
-    await expect(actions.nth(0)).toHaveAttribute("href", /\/metadata\/api-orders/);
+    await expect(actions.nth(0)).toHaveAttribute(
+      "href",
+      /\/metadata\/api-orders/
+    );
     await expect(actions.nth(1)).toHaveAttribute("data-rank", "secondary");
     await expect(actions.nth(1)).toHaveAttribute(
       "href",

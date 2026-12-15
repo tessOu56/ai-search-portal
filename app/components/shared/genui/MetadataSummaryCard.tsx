@@ -32,9 +32,7 @@ export function MetadataSummaryCard({
       <div className="flex flex-wrap items-baseline gap-space-8">
         <h2 className="text-type-16 font-semibold text-foreground">{name}</h2>
         <Badge
-          variant={
-            accessState === "Needs request" ? "secondary" : "outline"
-          }
+          variant={accessState === "Needs request" ? "secondary" : "outline"}
           data-testid="asset-access-state"
         >
           {accessState}

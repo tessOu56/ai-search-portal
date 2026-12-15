@@ -147,10 +147,12 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.answer).toMatch(/customer_profile/);
     expect(response.answer).toMatch(/consent_log/);
     expect(response.answer).toMatch(/access|approval/i);
-    expect(response.nextActions?.[0]?.href).toMatch(/\/metadata\/tbl-customers/);
-    expect(response.sources.every((s) => s.url.includes("enterprise-mau"))).toBe(
-      true
+    expect(response.nextActions?.[0]?.href).toMatch(
+      /\/metadata\/tbl-customers/
     );
+    expect(
+      response.sources.every((s) => s.url.includes("enterprise-mau"))
+    ).toBe(true);
   });
 
   it("answers customer_profile upstream with lineage assets in English", () => {
@@ -161,9 +163,13 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.summary).not.toMatch(/已理解|示範/);
     expect(response.answer).not.toMatch(/email|phone|SSOT|DoD/i);
     expect(response.answer).toMatch(/analytics|db-analytics/i);
-    expect(response.nextActions?.[0]?.href).toMatch(/\/metadata\/tbl-customers/);
+    expect(response.nextActions?.[0]?.href).toMatch(
+      /\/metadata\/tbl-customers/
+    );
     expect(
-      response.nextActions?.some((a) => a.href.includes("/metadata/db-analytics"))
+      response.nextActions?.some((a) =>
+        a.href.includes("/metadata/db-analytics")
+      )
     ).toBe(true);
   });
 
