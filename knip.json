@@ -28,7 +28,8 @@
     "@fontsource/inter",
     "@fontsource/petrona",
     "lighthouse",
-    "chrome-launcher"
+    "chrome-launcher",
+    "@moddingflow/better-design"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreFiles": ["app/features/**/*.hooks.ts"],
