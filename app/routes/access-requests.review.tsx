@@ -94,6 +94,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     sessionRole,
     pending,
     canReview,
+    reviewerAuthRole: auth.ok ? auth.user.authRole : null,
     title: t(translations, ACCESS_REVIEW_TITLE_KEY),
     description: t(translations, ACCESS_REVIEW_DESCRIPTION_KEY),
     canonical,
@@ -198,7 +199,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
 export default function AccessRequestsReviewRoute() {
   const { t } = useI18n();
-  const { sessionRole, pending, canReview } = useLoaderData<typeof loader>();
+  const { sessionRole, pending, canReview, reviewerAuthRole } =
+    useLoaderData<typeof loader>();
   const actionMessage = useActionData<typeof action>();
   const navigation = useNavigation();
   const loading =
@@ -211,6 +213,7 @@ export default function AccessRequestsReviewRoute() {
         pending={pending}
         sessionRole={sessionRole}
         canReviewAuth={canReview}
+        reviewerAuthRole={reviewerAuthRole}
         actionMessage={actionMessage}
         loading={loading}
       />

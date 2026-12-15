@@ -47,6 +47,11 @@ export const EXPERIENCE_NAV: ExperienceNavEntry[] = [
     labelKey: "nav.my-requests",
     section: "governance",
   },
+  {
+    href: "/access-requests/audit",
+    labelKey: "nav.audit-trail",
+    section: "governance",
+  },
   { href: "/items", labelKey: "nav.items", section: "catalogs" },
   { href: "/dishes", labelKey: "nav.dishes", section: "catalogs" },
   { href: "/recipes", labelKey: "nav.recipes", section: "catalogs" },
