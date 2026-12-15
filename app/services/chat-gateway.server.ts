@@ -75,6 +75,7 @@ export async function pipeLocalAgentCoreToStableSse(args: {
   query: string;
   sessionId?: string;
   traceId?: string;
+  requestId?: string;
   packId?: string;
   send: ChatGatewaySend;
 }): Promise<void> {
@@ -83,6 +84,7 @@ export async function pipeLocalAgentCoreToStableSse(args: {
   for await (const part of streamChatInternalEvents({
     query: args.query,
     traceId: args.traceId,
+    requestId: args.requestId,
     packId: args.packId,
     emitMockToolStatus: true,
     includeRagSteps: true,

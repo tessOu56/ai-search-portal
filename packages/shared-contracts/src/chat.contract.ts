@@ -19,12 +19,30 @@ export type ChatQueryParams = z.infer<typeof chatQueryParamsSchema>;
 export const chatAgentModeSchema = z.enum(["live_llm", "offline_fixture"]);
 export type ChatAgentMode = z.infer<typeof chatAgentModeSchema>;
 
+export const chatStreamOutcomeSchema = z.enum([
+  "answered",
+  "no_result",
+  "timeout",
+]);
+export type ChatStreamOutcome = z.infer<typeof chatStreamOutcomeSchema>;
+
+export const chatStageTimingsMsSchema = z.object({
+  retrieval: z.number().int().nonnegative(),
+  model: z.number().int().nonnegative(),
+  postProcessing: z.number().int().nonnegative(),
+});
+export type ChatStageTimingsMs = z.infer<typeof chatStageTimingsMsSchema>;
+
 /** 穩定層：meta */
 export const stableChatMetaSchema = z.object({
   query: z.string(),
   summary: z.string(),
   confidence: z.number(),
   traceId: z.string().optional(),
+  /** Correlates one chat request across UI, SSE, and server logs. */
+  requestId: z.string().uuid().optional(),
+  outcome: chatStreamOutcomeSchema.optional(),
+  stageTimingsMs: chatStageTimingsMsSchema.optional(),
   /** Honest UI badge — Live LLM vs Offline fixture (not auth). */
   agentMode: chatAgentModeSchema.optional(),
 });
@@ -49,6 +67,8 @@ export const stableChatFinalSchema = z.object({
   nextSteps: z.array(z.string()),
   /** Clickable know→act links. Optional so older fixtures still parse. */
   nextActions: z.array(luiNextActionSchema).optional(),
+  requestId: z.string().uuid().optional(),
+  stageTimingsMs: chatStageTimingsMsSchema.optional(),
 });
 
 /** 穩定層：error 事件 */

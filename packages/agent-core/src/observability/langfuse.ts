@@ -43,6 +43,13 @@ export type ChatTraceSession = {
     confidence: number;
     sourceCount: number;
     answerPreview: string;
+    requestId?: string;
+    stageTimingsMs?: {
+      retrieval: number;
+      model: number;
+      postProcessing: number;
+    };
+    outcome?: string;
   }) => void;
   fail: (args: { code: string; message: string }) => void;
 };
@@ -79,7 +86,27 @@ function createSession(
         input: { detail: step.detail },
       });
     },
-    complete({ summary, confidence, sourceCount, answerPreview }) {
+    complete({
+      summary,
+      confidence,
+      sourceCount,
+      answerPreview,
+      requestId,
+      stageTimingsMs,
+      outcome,
+    }: {
+      summary: string;
+      confidence: number;
+      sourceCount: number;
+      answerPreview: string;
+      requestId?: string;
+      stageTimingsMs?: {
+        retrieval: number;
+        model: number;
+        postProcessing: number;
+      };
+      outcome?: string;
+    }) {
       trace.generation({
         name: "lui-mock",
         model: "mock-lui-v1",
@@ -88,7 +115,12 @@ function createSession(
       });
       trace.update({
         output: { summary, confidence, sourceCount },
-        metadata: { status: "ok" },
+        metadata: {
+          status: "ok",
+          ...(requestId ? { requestId } : {}),
+          ...(stageTimingsMs ? { stageTimingsMs } : {}),
+          ...(outcome ? { outcome } : {}),
+        },
       });
       const client = getLangfuseClient();
       if (client) scheduleFlush(client);

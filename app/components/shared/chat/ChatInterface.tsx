@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AssistantTurn } from "~/components/shared/chat/AssistantTurn";
+import { readChatStreamTimeoutMs } from "~/components/shared/chat/chat-stream-env";
 import { Composer } from "~/components/shared/chat/Composer";
 import { ChatBubble } from "~/components/shared/lui/ChatBubble";
 import {
@@ -29,6 +30,8 @@ type Message = {
   role: "user" | "assistant";
   content: string;
   query?: string;
+  requestId?: string;
+  outcome?: "answered" | "no_result" | "timeout";
   fallbackReason?: import("./AiFallbackPanel").AiFallbackReason;
 } & AssistantEvidence;
 
@@ -41,6 +44,8 @@ function parseStableMeta(data: string) {
     summary: parsed.data.summary,
     confidence: parsed.data.confidence,
     agentMode: parsed.data.agentMode,
+    requestId: parsed.data.requestId,
+    outcome: parsed.data.outcome,
   };
 }
 
@@ -61,8 +66,6 @@ function parseStableFailure(data: string) {
 
 const KEY_SUMMARY_WAITING = "chat.summary.waiting";
 const KEY_CHAT_ERROR_PARSE = "chat.error.parse";
-
-const CHAT_STREAM_TIMEOUT_MS = 45_000;
 
 /** EventSource cannot expose HTTP 401, so probe the session first. */
 async function readChatAuth(): Promise<"ok" | "unauthenticated"> {
@@ -198,7 +201,7 @@ export function ChatInterface({
           streamRef.current = null;
         }
         clearStreamTimeout();
-      }, CHAT_STREAM_TIMEOUT_MS);
+      }, readChatStreamTimeoutMs());
 
       stream.addEventListener("meta", (event) => {
         try {
@@ -209,6 +212,8 @@ export function ChatInterface({
           patchAssistant(assistantId, {
             summary: data.summary,
             confidence: data.confidence,
+            requestId: data.requestId,
+            outcome: data.outcome,
           });
           if (
             data.agentMode === "live_llm" ||
@@ -365,6 +370,8 @@ export function ChatInterface({
                 nextSteps={message.nextSteps}
                 nextActions={message.nextActions}
                 query={message.query}
+                requestId={message.requestId}
+                outcome={message.outcome}
                 showContinue={
                   !isStreaming && message.id === lastAssistantIdValue
                 }

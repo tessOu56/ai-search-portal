@@ -5,6 +5,11 @@ import {
 } from "@ai-search-portal/contracts";
 
 import {
+  createChatRequestId,
+  readChatInjectDelayMs,
+  sleepMs,
+} from "./chat-observability.js";
+import {
   agentModeLabel,
   readAgentLlmMode,
   shouldUseLiveLlm,
@@ -79,6 +84,9 @@ async function* emitMetadataLookupEvents(
 export async function* streamChatInternalEvents(args: {
   query: string;
   traceId?: string;
+  requestId?: string;
+  /** Override env AGENT_CHAT_INJECT_DELAY_MS (tests). */
+  injectDelayMs?: number;
   /** Active context pack for pack-aware local RAG */
   packId?: string;
   /** Phase 3：是否發出 rag.search tool_status */
@@ -102,6 +110,8 @@ export async function* streamChatInternalEvents(args: {
     executeItemsLookup: runItemsLookup = isItemsLookupEnabled(),
     executeMetadataLookup: runMetadataLookup = isMetadataLookupEnabled(),
   } = args;
+  const requestId = args.requestId ?? createChatRequestId();
+  const injectDelayMs = args.injectDelayMs ?? readChatInjectDelayMs();
 
   const traceSession = beginChatTrace({ traceId, query });
 
@@ -120,11 +130,15 @@ export async function* streamChatInternalEvents(args: {
     throw e;
   }
 
+  const retrievalStarted = performance.now();
   const rag = runLocalRag(query, { packId, ...retrieveOptions });
   const fixture = buildLuiResponse(query, {
     ragHits: rag.hits,
     packId: rag.packId ?? packId,
   });
+  const retrievalMs = Math.round(performance.now() - retrievalStarted);
+
+  const modelStarted = performance.now();
   const llmMode = readAgentLlmMode();
   const llm = shouldUseLiveLlm(llmMode)
     ? await tryOptionalLlmCompose({
@@ -135,11 +149,26 @@ export async function* streamChatInternalEvents(args: {
     : null;
   const response = llm?.response ?? fixture;
   const agentMode = llm ? agentModeLabel(llmMode) : "offline_fixture";
+  const modelMs = Math.round(performance.now() - modelStarted);
+
+  if (injectDelayMs > 0) {
+    await sleepMs(injectDelayMs);
+  }
+
+  const postStarted = performance.now();
+  const outcome = response.outcome ?? "answered";
   const metaPayload = stableChatMetaSchema.parse({
     query,
     summary: response.summary,
     confidence: response.confidence,
     traceId,
+    requestId,
+    outcome,
+    stageTimingsMs: {
+      retrieval: retrievalMs,
+      model: modelMs,
+      postProcessing: 0,
+    },
     agentMode,
   });
 
@@ -192,19 +221,31 @@ export async function* streamChatInternalEvents(args: {
     yield { event: "internal.chunk", data: JSON.stringify({ text }) };
   }
 
+  const postProcessingMs = Math.round(performance.now() - postStarted);
+  const stageTimingsMs = {
+    retrieval: retrievalMs,
+    model: modelMs,
+    postProcessing: postProcessingMs,
+  };
   const finalPayload = stableChatFinalSchema.parse({
     sources: response.sources,
     nextSteps: response.nextSteps,
+    requestId,
+    stageTimingsMs,
     ...(response.nextActions?.length
       ? { nextActions: response.nextActions }
       : {}),
   });
   yield { event: "internal.final", data: JSON.stringify(finalPayload) };
+  metaPayload.stageTimingsMs = stageTimingsMs;
   traceSession?.complete({
     summary: response.summary,
     confidence: response.confidence,
     sourceCount: response.sources.length,
     answerPreview: response.answer.slice(0, 200),
+    requestId,
+    stageTimingsMs: metaPayload.stageTimingsMs,
+    outcome,
   });
   yield { event: "internal.done", data: "{}" };
 }

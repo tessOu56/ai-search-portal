@@ -4,6 +4,7 @@
  * 不塞進 sources。無命中時走 query-aware golden fixture（合成資料，非真實 PII）。
  */
 
+import { isEnglishDominantQuery } from "./chat-observability.js";
 import {
   detectEcosystemTopic,
   type EcosystemTopic,
@@ -39,6 +40,7 @@ export type LuiResponse = {
   sources: LuiSource[];
   nextSteps: string[];
   nextActions?: LuiNextAction[];
+  outcome?: "answered" | "no_result";
 };
 
 const MY_REQUESTS_HREF = "/my-apis?sessionRole=requester";
@@ -337,6 +339,44 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
     };
   }
 
+  if (isEnglishDominantQuery(query)) {
+    return {
+      summary: `No direct catalog match for "${query}". Use manual search to cross-check assets and metadata.`,
+      answer: [
+        "I did not find a direct hit in the offline knowledge pack for that question. ",
+        "This showcase uses synthetic fixtures—not enterprise authorization decisions. ",
+        "Use the buttons below to open catalog or metadata search with your query prefilled.",
+      ].join(""),
+      confidence: 0.72,
+      outcome: "no_result",
+      sources: uniqueByUrl([
+        {
+          title: "Catalog cross-check (demo)",
+          url: catalogKeywordHref(query),
+        },
+        {
+          title: "Metadata cross-check (demo)",
+          url: metadataKeywordHref(query, packId),
+        },
+      ]),
+      nextSteps: [
+        "Refine scope or constraints in a follow-up question",
+        "Open catalog search with the same query",
+        "Browse metadata assets for lineage and access paths",
+      ],
+      nextActions: [
+        {
+          label: "Search catalog for this query",
+          href: catalogKeywordHref(query),
+        },
+        {
+          label: "Search metadata assets",
+          href: metadataKeywordHref(query, packId),
+        },
+      ],
+    };
+  }
+
   return {
     summary: framedSummary(
       query,
@@ -348,6 +388,7 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       "不是企業級授權答案。",
     ].join(""),
     confidence: 0.72,
+    outcome: "no_result",
     sources: uniqueByUrl([
       {
         title: "目錄交叉驗證（示範）",
