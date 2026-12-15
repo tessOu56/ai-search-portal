@@ -28,12 +28,16 @@ function DirectorySections({ onNavigate }: { onNavigate?: () => void }) {
   const sessionAuthRole = root?.sessionAuthRole ?? null;
   const showAccessReview =
     sessionAuthRole === "reviewer" || sessionAuthRole === "admin";
+  const showAuditTrail = sessionAuthRole === "admin";
 
   return (
     <div className="eds-surface-enter">
       {EXPERIENCE_NAV_SECTIONS.map((section) => {
         const entries = EXPERIENCE_NAV.filter((entry) => {
           if (entry.labelKey === "nav.access-review" && !showAccessReview) {
+            return false;
+          }
+          if (entry.labelKey === "nav.audit-trail" && !showAuditTrail) {
             return false;
           }
           return entry.section === section.id;

@@ -1,3 +1,4 @@
+import type { AuthRole } from "@ai-search-portal/contracts";
 import { useState } from "react";
 import { Form, Link, useFetcher, useNavigation } from "react-router";
 
@@ -372,16 +373,28 @@ type ReviewActionData = {
   status?: AccessRequestLifecycleStatus;
 };
 
+function privacyApproveBlocked(
+  app: AccessApplicationContract,
+  authRole: AuthRole | null
+): boolean {
+  return (
+    Boolean(app.decision?.privacy_review_required) && authRole !== "admin"
+  );
+}
+
 function AccessReviewRequestCard({
   app,
   canReview,
+  reviewerAuthRole,
 }: {
   app: AccessApplicationContract;
   canReview: boolean;
+  reviewerAuthRole: AuthRole | null;
 }) {
   const { t } = useI18n();
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";
+  const approveBlocked = privacyApproveBlocked(app, reviewerAuthRole);
 
   return (
     <Panel data-testid="access-review-card" data-status={app.status}>
@@ -399,12 +412,23 @@ function AccessReviewRequestCard({
           <Badge variant="secondary">{app.status}</Badge>
         </div>
 
+        {approveBlocked ? (
+          <Callout tone="warning" role="status" data-testid="access-review-privacy-gate">
+            {t("access-review.privacyGate")}
+          </Callout>
+        ) : null}
+
         {canReview ? (
           <div className="flex flex-wrap items-center gap-stack-dense">
             <Form method="post" className="inline">
               <input type="hidden" name="requestId" value={app.id} />
               <input type="hidden" name="decision" value="approved" />
-              <Button type="submit" size="sm" disabled={busy}>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={busy || approveBlocked}
+                data-testid={`access-review-approve-${app.purpose}`}
+              >
                 {t("access-review.approve")}
               </Button>
             </Form>
@@ -465,6 +489,7 @@ export function AccessRequestReviewPanel({
   actionMessage,
   loading = false,
   canReviewAuth = true,
+  reviewerAuthRole = null,
 }: {
   pending: AccessApplicationContract[];
   sessionRole: GovernanceSessionRole;
@@ -472,6 +497,7 @@ export function AccessRequestReviewPanel({
   loading?: boolean;
   /** When false, signed-in principal lacks reviewer/admin auth (not sandbox persona). */
   canReviewAuth?: boolean;
+  reviewerAuthRole?: AuthRole | null;
 }) {
   const { t } = useI18n();
   const sandboxReview = sessionRole === "owner" || sessionRole === "admin";
@@ -556,7 +582,11 @@ export function AccessRequestReviewPanel({
         <ul className="space-y-stack">
           {pending.map((app) => (
             <li key={app.id}>
-              <AccessReviewRequestCard app={app} canReview={canReview} />
+              <AccessReviewRequestCard
+                app={app}
+                canReview={canReview}
+                reviewerAuthRole={reviewerAuthRole}
+              />
             </li>
           ))}
         </ul>
