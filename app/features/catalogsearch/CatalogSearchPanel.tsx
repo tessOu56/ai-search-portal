@@ -413,58 +413,15 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   );
 }
 
-export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
-  const { t } = useI18n();
-  const { pagination } = model;
-  const base = {
-    q: model.query,
-    type: model.activeType,
-    intent: model.intent,
-    material: model.activeMaterial,
-    standard: model.activeStandard,
-    productType: model.activeProductType,
-    auctionEligible: model.activeAuctionEligible,
-  };
-  const navigation = useNavigation();
-  const isLoading =
-    navigation.state === "loading" &&
-    navigation.location?.pathname === "/catalog-search";
-
-  const standardLabels = new Map(Object.entries(STANDARD_LABELS));
-
-  const assetRows = model.results.filter((row) => row.source !== "knowledge");
-
+function CatalogAssetMatchSection({
+  model,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
   return (
-    <Stack gap="md">
-      <ProductPageHeader
-        title={t("catalog-search.page.title")}
-        extra={
-          model.intent === "ai-fallback" ? (
-            <StatusChip status="warning">
-              {t("catalog.badge.fallback")}
-            </StatusChip>
-          ) : null
-        }
-        description={
-          <>
-            {model.phase === "hybrid"
-              ? t("catalog.page.leadHybrid")
-              : t("catalog.page.lead")}{" "}
-            <Link
-              to="/catalog-search/dictionary"
-              className="text-primary underline underline-offset-4"
-            >
-              {t("catalog.page.dictionaryLink")}
-            </Link>
-          </>
-        }
-      />
-      {model.facetWarning ? (
-        <Callout tone="warning" role="status">
-          {model.facetWarning}
-        </Callout>
-      ) : null}
-
+    <>
       {model.assetMatch?.status === "none" && model.query ? (
         <Callout
           tone="info"
@@ -523,6 +480,63 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
           </ul>
         </section>
       ) : null}
+    </>
+  );
+}
+
+export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
+  const { t } = useI18n();
+  const { pagination } = model;
+  const base = {
+    q: model.query,
+    type: model.activeType,
+    intent: model.intent,
+    material: model.activeMaterial,
+    standard: model.activeStandard,
+    productType: model.activeProductType,
+    auctionEligible: model.activeAuctionEligible,
+  };
+  const navigation = useNavigation();
+  const isLoading =
+    navigation.state === "loading" &&
+    navigation.location?.pathname === "/catalog-search";
+
+  const standardLabels = new Map(Object.entries(STANDARD_LABELS));
+
+  const assetRows = model.results.filter((row) => row.source !== "knowledge");
+
+  return (
+    <Stack gap="md">
+      <ProductPageHeader
+        title={t("catalog-search.page.title")}
+        extra={
+          model.intent === "ai-fallback" ? (
+            <StatusChip status="warning">
+              {t("catalog.badge.fallback")}
+            </StatusChip>
+          ) : null
+        }
+        description={
+          <>
+            {model.phase === "hybrid"
+              ? t("catalog.page.leadHybrid")
+              : t("catalog.page.lead")}{" "}
+            <Link
+              to="/catalog-search/dictionary"
+              className="text-primary underline underline-offset-4"
+            >
+              {t("catalog.page.dictionaryLink")}
+            </Link>
+          </>
+        }
+      />
+      {model.facetWarning ? (
+        <Callout tone="warning" role="status">
+          {model.facetWarning}
+        </Callout>
+      ) : null}
+
+      <CatalogAssetMatchSection model={model} t={t} />
 
       <div
         className="flex flex-col gap-space-8"

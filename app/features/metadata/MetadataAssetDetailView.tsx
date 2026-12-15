@@ -244,7 +244,6 @@ function AccessRequestCta({
   role,
   assetName,
   requestLabel,
-  viewPendingLabel,
   t,
 }: {
   matchingPending: AccessApplicationContract | null;
@@ -253,7 +252,6 @@ function AccessRequestCta({
   role: string;
   assetName: string;
   requestLabel: string;
-  viewPendingLabel: string;
   t: (key: string) => string;
 }) {
   if (matchingPending) {
@@ -306,6 +304,57 @@ function AccessRequestCta({
   );
 }
 
+function AccessPolicyVsRequestBlock({
+  policyDecision,
+  purpose,
+  role,
+  matchingPending,
+  existingApplication,
+  t,
+}: {
+  policyDecision: PolicyDecisionContract;
+  purpose: string;
+  role: string;
+  matchingPending: AccessApplicationContract | null;
+  existingApplication?: AccessApplicationContract | null;
+  t: (key: string) => string;
+}) {
+  return (
+    <div
+      className="mb-3 space-y-2 text-type-14"
+      data-testid="access-policy-vs-request"
+    >
+      <p className="text-muted-foreground">
+        <span className="font-medium text-foreground">
+          {t("metadata.access.policy.ruleLabel")}:
+        </span>{" "}
+        {policyDecision.need_approval
+          ? t("metadata.access.policy.rule.needsReview")
+          : policyDecision.allow
+            ? t("metadata.access.policy.rule.allow")
+            : t("metadata.access.policy.rule.deny")}
+        {policyDecision.reasons[0] ? ` — ${policyDecision.reasons[0]}` : ""}
+      </p>
+      <p className="text-muted-foreground">
+        <span className="font-medium text-foreground">
+          {t("metadata.access.request.yourRequest")}:
+        </span>{" "}
+        {matchingPending
+          ? t("metadata.access.request.statusPending", {
+              purpose,
+              date: new Date(matchingPending.updatedAt).toLocaleDateString(),
+            })
+          : existingApplication
+            ? t("metadata.access.request.statusNamed", {
+                purpose: existingApplication.purpose,
+                status: existingApplication.status,
+              })
+            : t("metadata.access.request.statusNone", { purpose, role })}
+      </p>
+    </div>
+  );
+}
+
 function AccessRequestPanel({
   policyDecision,
   role,
@@ -332,7 +381,6 @@ function AccessRequestPanel({
   const submitted = Boolean(effectiveResult?.ok);
   const phase = submitted ? "done" : showConfirm ? "confirm" : "cta";
   const requestLabel = t("metadata.access.request");
-  const viewPendingLabel = t("metadata.access.request.viewPending");
   const matchingPending =
     existingApplication && isPendingApprovalApplication(existingApplication)
       ? existingApplication
@@ -344,38 +392,14 @@ function AccessRequestPanel({
           {t("metadata.access.request.title")}
         </h2>
       </div>
-      <div
-        className="mb-3 space-y-2 text-type-14"
-        data-testid="access-policy-vs-request"
-      >
-        <p className="text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {t("metadata.access.policy.ruleLabel")}:
-          </span>{" "}
-          {policyDecision.need_approval
-            ? t("metadata.access.policy.rule.needsReview")
-            : policyDecision.allow
-              ? t("metadata.access.policy.rule.allow")
-              : t("metadata.access.policy.rule.deny")}
-          {policyDecision.reasons[0] ? ` — ${policyDecision.reasons[0]}` : ""}
-        </p>
-        <p className="text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {t("metadata.access.request.yourRequest")}:
-          </span>{" "}
-          {matchingPending
-            ? t("metadata.access.request.statusPending", {
-                purpose,
-                date: new Date(matchingPending.updatedAt).toLocaleDateString(),
-              })
-            : existingApplication
-              ? t("metadata.access.request.statusNamed", {
-                  purpose: existingApplication.purpose,
-                  status: existingApplication.status,
-                })
-              : t("metadata.access.request.statusNone", { purpose, role })}
-        </p>
-      </div>
+      <AccessPolicyVsRequestBlock
+        policyDecision={policyDecision}
+        purpose={purpose}
+        role={role}
+        matchingPending={matchingPending}
+        existingApplication={existingApplication}
+        t={t}
+      />
       <div className="space-y-4">
         <SubmitResultBanner result={effectiveResult} />
 
@@ -387,7 +411,6 @@ function AccessRequestPanel({
             role={role}
             assetName={assetName}
             requestLabel={requestLabel}
-            viewPendingLabel={viewPendingLabel}
             t={t}
           />
         ) : null}
