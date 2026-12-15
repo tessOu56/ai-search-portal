@@ -52,13 +52,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
   const seo = getSeoFromLoader(data);
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
-    robots: "noindex",
-  });
+  return [
+    ...buildSeoMeta({
+      title: seo.title,
+      description: seo.description,
+      canonical: seo.canonical,
+      locale: seo.locale,
+    }),
+    { name: "robots", content: "noindex" },
+  ];
 };
 
 export default function EmbedSearchRoute() {

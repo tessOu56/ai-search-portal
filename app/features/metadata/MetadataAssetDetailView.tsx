@@ -252,7 +252,7 @@ function AccessRequestCta({
   role: string;
   assetName: string;
   requestLabel: string;
-  t: (key: string) => string;
+  t: (key: string, vars?: Record<string, string>) => string;
 }) {
   if (matchingPending) {
     return (
@@ -317,7 +317,7 @@ function AccessPolicyVsRequestBlock({
   role: string;
   matchingPending: AccessApplicationContract | null;
   existingApplication?: AccessApplicationContract | null;
-  t: (key: string) => string;
+  t: (key: string, vars?: Record<string, string>) => string;
 }) {
   return (
     <div
