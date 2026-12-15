@@ -360,7 +360,9 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
           aria-label={t("catalog.search.aria")}
           className="flex-1"
         />
-        <Button type="submit">{t("catalog.search.submit")}</Button>
+        <Button type="submit" data-testid="catalog-search-submit">
+          {t("catalog.search.submit")}
+        </Button>
       </form>
     </Toolbar>
   );
@@ -376,16 +378,17 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   return (
     <div className="flex flex-col items-center gap-space-8 sm:flex-row">
       {hasFacets ? (
-        <Link
-          to={buildCatalogSearchUrl({
-            q: model.query,
-            type: model.activeType,
-            intent: model.intent,
-          })}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          {t("catalog.results.clearFacets")}
-        </Link>
+        <Button asChild variant="outline" size="sm" data-testid="catalog-search-clear">
+          <Link
+            to={buildCatalogSearchUrl({
+              q: model.query,
+              type: model.activeType,
+              intent: model.intent,
+            })}
+          >
+            {t("catalog.results.clearFacets")}
+          </Link>
+        </Button>
       ) : null}
       <Link
         to={buildMetadataSearchUrl({
