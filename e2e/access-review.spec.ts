@@ -1,6 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import {
+  openAccessConfirmOrAssertPending,
+  submitFreshPendingOnCustomers,
+} from "./access-helpers";
+import {
   E2E_ADMIN_TOKEN,
   E2E_REQUESTER_TOKEN,
   E2E_REVIEWER_TOKEN,
@@ -21,17 +25,7 @@ const AUDIT_API = "/api/audit?limit=20";
 
 async function submitPendingApproval(page: Page) {
   await signIn(page, E2E_REQUESTER_TOKEN);
-  await page.goto(`${PII_ASSET}?purpose=marketing&role=analyst`, {
-    waitUntil: WAIT_DOM,
-  });
-  await expect(page.getByText("need_approval: true")).toBeVisible({
-    timeout: 30_000,
-  });
-  await page.getByRole("link", { name: "Request access" }).click();
-  await expect(page).toHaveURL(/confirm=1/);
-  await page.getByRole("button", { name: "Confirm" }).click();
-  const status = page.getByRole("status");
-  await expect(status).toContainText(PENDING);
+  await submitFreshPendingOnCustomers(page);
 }
 
 test.describe("access review center (T-068)", () => {
@@ -52,11 +46,12 @@ test.describe("access review center (T-068)", () => {
     await expect(pageA.getByText("need_approval: true")).toBeVisible({
       timeout: 30_000,
     });
-    await pageA.getByRole("link", { name: "Request access" }).click();
-    await expect(pageA).toHaveURL(/confirm=1/);
-    await pageA.getByRole("button", { name: "Confirm" }).click();
-    const statusA = pageA.getByRole("status");
-    await expect(statusA).toContainText(PENDING);
+    const { alreadyPending } = await openAccessConfirmOrAssertPending(pageA);
+    if (!alreadyPending) {
+      await pageA.getByRole("button", { name: "Confirm" }).click();
+      const statusA = pageA.getByRole("status");
+      await expect(statusA).toContainText(PENDING);
+    }
     await contextA.close();
 
     // Context B: Reviewer opens review queue in a FRESH context

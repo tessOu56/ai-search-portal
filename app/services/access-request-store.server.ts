@@ -29,6 +29,10 @@ import {
   reviewActionForDecision,
 } from "@ai-search-portal/governance-domain";
 
+import {
+  type AccessApplicationContext,
+  findLatestMatchingAccessApplication,
+} from "~/shared/governance/access-application-match";
 import governanceApplicationsV1 from "~/test/datasets/v1/governance-applications.json";
 
 export type { AccessMutationFailure, AccessMutationResult };
@@ -83,12 +87,20 @@ export function listAccessApplications(filter?: {
 export function getLatestAccessApplicationForAsset(args: {
   assetId: string;
   requesterId: string;
+  purpose: AccessApplicationContract["purpose"];
+  role: AccessApplicationContract["role"];
 }): AccessApplicationContract | null {
   const rows = listAccessApplications({
     assetId: args.assetId,
     requesterId: args.requesterId,
   });
-  return rows[0] ?? null;
+  const context: AccessApplicationContext = {
+    assetId: args.assetId,
+    requesterId: args.requesterId,
+    purpose: args.purpose,
+    role: args.role,
+  };
+  return findLatestMatchingAccessApplication(rows, context);
 }
 
 export function getAccessApplication(

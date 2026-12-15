@@ -109,8 +109,18 @@ describe("access request mutations", () => {
     const latest = getLatestAccessApplicationForAsset({
       assetId: ASSET_CUSTOMERS,
       requesterId: STORE_REQUESTER,
+      purpose: "marketing",
+      role: "analyst",
     });
     expect(latest?.id).toBe(STORE_PENDING_ID);
+
+    const analyticsContext = getLatestAccessApplicationForAsset({
+      assetId: ASSET_CUSTOMERS,
+      requesterId: STORE_REQUESTER,
+      purpose: "analytics",
+      role: "analyst",
+    });
+    expect(analyticsContext).toBeNull();
 
     const reviewed = reviewAccessApplication({
       id: STORE_PENDING_ID,

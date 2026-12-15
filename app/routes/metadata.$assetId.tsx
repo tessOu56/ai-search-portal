@@ -119,12 +119,15 @@ function buildAiAccessRequestPayload(args: {
 function latestApplicationForViewer(
   request: Request,
   assetId: string,
+  purpose: "analytics" | "marketing" | "operations",
   role: "analyst" | "data_admin" | "engineer"
 ) {
   const principal = authenticateRequest(request);
   return getLatestAccessApplicationForAsset({
     assetId,
     requesterId: principal.ok ? principal.user.id : `requester:${role}`,
+    purpose,
+    role,
   });
 }
 
@@ -181,6 +184,7 @@ export function loader({ params, request }: LoaderFunctionArgs) {
   const existingApplication = latestApplicationForViewer(
     request,
     assetId,
+    effectivePurpose,
     role
   );
 
