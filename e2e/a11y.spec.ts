@@ -110,7 +110,7 @@ test.describe("axe-core a11y", () => {
   }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(
-      `/?q=${encodeURIComponent(
+      `/en?q=${encodeURIComponent(
         "Which datasets contain PII and what access do I need?"
       )}`,
       { waitUntil: WAIT }

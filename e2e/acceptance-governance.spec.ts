@@ -129,7 +129,7 @@ test.describe("acceptance: governance lifecycle", () => {
     }
 
     await signIn(page, E2E_REQUESTER_TOKEN);
-    await page.goto("/", { waitUntil: WAIT_DOM });
+    await page.goto("/en", { waitUntil: WAIT_DOM });
     expect(await countHomePending(page)).toBe(0);
     await expect(page.getByTestId("home-pending-count")).toContainText(
       /Pending requests:\s*0/i
