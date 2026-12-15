@@ -25,7 +25,7 @@ describe("chat observability helpers", () => {
 describe("buildLuiResponse no_result", () => {
   it("returns English no-result copy for unmatched English queries", () => {
     const response = buildLuiResponse("zz_no_catalog_match_xyzzy_99", {
-      packId: "enterprise-mau",
+      packId: "metalcraft-studio",
     });
     expect(response.outcome).toBe("no_result");
     expect(response.summary).toMatch(/No direct catalog match/i);
@@ -42,7 +42,7 @@ describe("streamChatInternalEvents request metadata", () => {
     for await (const part of streamChatInternalEvents({
       query: "zz_no_catalog_match_xyzzy_stream",
       requestId: "00000000-0000-4000-8000-000000000001",
-      packId: "enterprise-mau",
+      packId: "metalcraft-studio",
       emitMockToolStatus: false,
       includeRagSteps: false,
       executeItemsLookup: false,
@@ -75,7 +75,7 @@ describe("streamChatInternalEvents request metadata", () => {
     const events: Array<{ event: string; data: string }> = [];
     for await (const part of streamChatInternalEvents({
       query: "orders",
-      packId: "enterprise-mau",
+      packId: "metalcraft-studio",
       injectRetrievalDelayMs: 50,
       emitMockToolStatus: false,
       includeRagSteps: false,

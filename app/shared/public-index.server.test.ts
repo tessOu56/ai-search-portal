@@ -9,7 +9,7 @@ describe("listPublicIndexPages", () => {
     expect(paths).toContain("/");
     expect(paths).toContain("/catalog-search");
     expect(paths).toContain("/metadata");
-    expect(paths).toContain("/metadata/tbl-customers");
+    expect(paths).toContain("/metadata/tbl-customer-profile");
     expect(paths.some((path) => path.startsWith("/release-notes"))).toBe(true);
   });
 });

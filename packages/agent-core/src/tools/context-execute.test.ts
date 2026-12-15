@@ -37,7 +37,7 @@ describe("context pack agent tools", () => {
             id: METRIC_MAU,
             definition: "Count of unique members with at least one login",
             owner: "CRM Team",
-            sourceAssetId: "tbl-customers",
+            sourceAssetId: "tbl-customer-profile",
             upstreamJobIds: ["ods_login_event_etl"],
             downstreamDashboardIds: ["Executive Growth Dashboard"],
             qualityRules: ["login_time cannot be null"],

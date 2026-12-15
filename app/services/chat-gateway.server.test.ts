@@ -74,7 +74,7 @@ describe("pipeLocalAgentCoreToStableSse", () => {
     };
     expect(
       fin.nextActions?.some((action) =>
-        action.href.includes("/metadata/tbl-customers")
+        action.href.includes("/metadata/tbl-customer-profile")
       )
     ).toBe(true);
   });

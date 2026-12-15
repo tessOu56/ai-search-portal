@@ -325,6 +325,29 @@ export function requireAuthRole(
   };
 }
 
+export function assertCanApproveApplication(
+  user: Principal,
+  application: {
+    requesterId: string;
+    decision?: { privacy_review_required?: boolean };
+  }
+): AuthResult {
+  const reviewGate = assertCanReview(user, application);
+  if (!reviewGate.ok) return reviewGate;
+  if (
+    application.decision?.privacy_review_required &&
+    user.authRole !== "admin"
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Privacy-office reviewer required for this request",
+      code: "FORBIDDEN",
+    };
+  }
+  return reviewGate;
+}
+
 export function assertCanReview(
   user: Principal,
   application: { requesterId: string }

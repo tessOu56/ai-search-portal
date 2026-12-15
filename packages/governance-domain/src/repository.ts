@@ -156,6 +156,11 @@ export function createAccessRequestStore(
       : new Date(ms).toISOString();
   }
 
+  function accessExpiresAtForApproved(app: AccessApplicationContract): string {
+    const ttlDays = app.purpose === "marketing" ? 30 : 90;
+    return isoNow(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
+  }
+
   function mutateStatus(
     current: AccessApplicationContract,
     action: Parameters<typeof canTransition>[1],
@@ -231,7 +236,15 @@ export function createAccessRequestStore(
     }): AccessMutationResult {
       const current = repository.get(args.id);
       if (!current) return { ok: false, reason: "not_found" };
-      return mutateStatus(current, reviewActionForDecision(args.decision));
+      const patch =
+        args.decision === "approved"
+          ? { accessExpiresAt: accessExpiresAtForApproved(current) }
+          : undefined;
+      return mutateStatus(
+        current,
+        reviewActionForDecision(args.decision),
+        patch
+      );
     },
     cancel(args: { id: string }): AccessMutationResult {
       const current = repository.get(args.id);

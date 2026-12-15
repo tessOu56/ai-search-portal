@@ -59,7 +59,7 @@ function assetRequestHref(
   return `/metadata/${encodeURIComponent(assetId)}?${sp.toString()}`;
 }
 
-const ORDERS_PACK_ID = "enterprise-mau";
+const ORDERS_PACK_ID = "metalcraft-studio";
 
 function catalogKeywordHref(query: string, packId?: string): string {
   const sp = new URLSearchParams({ q: query, intent: "manual" });
@@ -197,10 +197,85 @@ function buildEcosystemLuiResponse(
   };
 }
 
+function isDataValueQuestion(query: string): boolean {
+  const q = query.toLowerCase();
+  return /how many orders|orders yesterday|訂單.*幾|昨天.*訂單|count.*orders/.test(
+    q
+  );
+}
+
+function isFictionalAssetId(query: string): boolean {
+  return /lunar_invoice_shadow_742/i.test(query.trim());
+}
+
 function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
   const ecosystem = detectEcosystemTopic(query);
   if (ecosystem) {
     return buildEcosystemLuiResponse(query, ecosystem);
+  }
+
+  if (isFictionalAssetId(query)) {
+    const scopeLabel = "public (anonymous catalog scope)";
+    return {
+      summary: `Not found in the current catalog: "${query.trim()}". Search scope: ${scopeLabel}.`,
+      answer: [
+        `There is no catalog asset with id "${query.trim()}". `,
+        "Related documentation below is suggested reading only — it does not count as grounding evidence for this asset id.",
+      ].join(""),
+      confidence: 0.85,
+      outcome: "no_result",
+      sources: [],
+      nextSteps: [
+        "Open catalog search with the same query and scope",
+        "Browse metadata assets for real order and invoice tables",
+      ],
+      nextActions: [
+        {
+          label: "Catalog search (scoped)",
+          href: `/catalog-search?q=${encodeURIComponent(query)}&pack=${encodeURIComponent(packId)}`,
+        },
+        {
+          label: "Daily orders metric definition",
+          href: `/metadata/met-daily-orders?pack=${encodeURIComponent(packId)}`,
+        },
+      ],
+    };
+  }
+
+  if (isDataValueQuestion(query)) {
+    return {
+      summary:
+        "This tool searches the Metalcraft catalog and policies — it does not query live warehouse row counts.",
+      answer: [
+        "For operational counts such as “orders yesterday”, open the metric definition (sample synthetic values) or request access to fact_orders / the operations dashboard. ",
+        "Label: sample workspace — numbers in metrics.json are illustrative only.",
+      ].join(""),
+      confidence: 0.9,
+      sources: uniqueByUrl([
+        {
+          title: "metric: daily orders (sample)",
+          url: `/api/context/metrics/met-daily-orders?pack=${encodeURIComponent(packId)}`,
+        },
+        {
+          title: "fact_orders table",
+          url: `/metadata/tbl-orders?pack=${encodeURIComponent(packId)}`,
+        },
+        {
+          title: "operations_control_tower dashboard",
+          url: `/metadata/dash-operations?pack=${encodeURIComponent(packId)}`,
+        },
+      ]),
+      nextSteps: [
+        "Read met-daily-orders definition and owner",
+        "Request access to fact_orders if you need row-level previews",
+      ],
+      nextActions: [
+        {
+          label: "Open daily orders metric",
+          href: `/metadata?pack=${encodeURIComponent(packId)}&q=daily+orders`,
+        },
+      ],
+    };
   }
 
   const topic = detectTopic(query);
@@ -212,23 +287,23 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       summary:
         "These catalog assets contain PII. Each needs an access request before use:",
       answer: [
-        "customer_profile — needs analyst access with marketing or analytics purpose (owner approval). ",
+        "dim_customer_profile — needs analyst access with marketing or analytics purpose (owner approval). ",
         "consent_log — needs privacy-office approval for marketing use. ",
-        "POST /api/customers/export — needs CRM owner approval (HITL for analyst marketing). ",
+        "POST /api/v2/customers/export — needs CRM owner approval (HITL for analyst marketing). ",
         "Open an asset to submit a request, then track it in My requests.",
       ].join(""),
       confidence: 0.88,
       sources: uniqueByUrl([
         {
-          title: "customer_profile",
-          url: `/metadata/tbl-customers?pack=${encodeURIComponent(piiPack)}`,
+          title: "dim_customer_profile",
+          url: `/metadata/tbl-customer-profile?pack=${encodeURIComponent(piiPack)}`,
         },
         {
           title: "consent_log",
           url: `/metadata/tbl-consent?pack=${encodeURIComponent(piiPack)}`,
         },
         {
-          title: "POST /api/customers/export",
+          title: "POST /api/v2/customers/export",
           url: `/metadata/api-customer-export?pack=${encodeURIComponent(piiPack)}`,
         },
       ]),
@@ -241,7 +316,7 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
         {
           label: "View customer_profile",
           href: assetRequestHref(
-            "tbl-customers",
+            "tbl-customer-profile",
             piiPack,
             "marketing",
             "analyst"
@@ -259,21 +334,21 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
     const lineagePack = ORDERS_PACK_ID;
     return {
       summary:
-        "customer_profile upstream assets from lineage (not field-level PII):",
+        "dim_customer_profile upstream assets from lineage (not field-level PII):",
       answer: [
-        "Upstream of customer_profile: analytics (database db-analytics). ",
-        "That database feeds customer_profile, consent_log, payment_events, and orders. ",
-        "Open customer_profile to inspect the lineage graph, or open analytics to see downstream tables.",
+        "Upstream of dim_customer_profile: analytics schema (sch-analytics). ",
+        "That mart feeds customer profile, consent_log, payment_events, and orders. ",
+        "Open dim_customer_profile to inspect the lineage graph, or open sch-analytics to see downstream tables.",
       ].join(""),
       confidence: 0.88,
       sources: uniqueByUrl([
         {
-          title: "customer_profile",
-          url: `/metadata/tbl-customers?pack=${encodeURIComponent(lineagePack)}`,
+          title: "dim_customer_profile",
+          url: `/metadata/tbl-customer-profile?pack=${encodeURIComponent(lineagePack)}`,
         },
         {
           title: "analytics",
-          url: `/metadata/db-analytics?pack=${encodeURIComponent(lineagePack)}`,
+          url: `/metadata/sch-analytics?pack=${encodeURIComponent(lineagePack)}`,
         },
       ]),
       nextSteps: [
@@ -284,7 +359,7 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       nextActions: [
         {
           label: "View customer_profile",
-          href: `/metadata/tbl-customers?pack=${encodeURIComponent(lineagePack)}`,
+          href: `/metadata/tbl-customer-profile?pack=${encodeURIComponent(lineagePack)}`,
         },
         {
           label: "View analytics database",
@@ -301,24 +376,24 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
       summary: "Here are the order-related APIs and datasets in the catalog:",
       answer: [
         "The catalog contains several order-related assets: ",
-        "GET /api/orders (the main orders API), ",
-        "the orders table (orders fact table), ",
-        "and orders_dashboard (BI dashboard for order metrics). ",
+        "GET /api/v2/orders (the main orders API), ",
+        "fact_orders (orders fact table), ",
+        "and operations_control_tower (BI dashboard for order metrics). ",
         "You can explore these in the catalog or request access from the metadata detail page.",
       ].join(""),
       confidence: 0.88,
       sources: uniqueByUrl([
         {
-          title: "GET /api/orders",
+          title: "GET /api/v2/orders",
           url: `/metadata/api-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
-          title: "orders table",
+          title: "fact_orders",
           url: `/metadata/tbl-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
-          title: "orders_dashboard",
-          url: `/metadata/dash-orders?pack=${encodeURIComponent(ordersPack)}`,
+          title: "operations_control_tower",
+          url: `/metadata/dash-operations?pack=${encodeURIComponent(ordersPack)}`,
         },
       ]),
       nextSteps: [

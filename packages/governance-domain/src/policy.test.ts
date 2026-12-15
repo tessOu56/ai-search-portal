@@ -39,6 +39,7 @@ describe("evaluateAccessPolicy", () => {
     expect(
       result.reasons.some((reason) => /marketing purpose on PII/i.test(reason))
     ).toBe(true);
+    expect(result.privacy_review_required).toBe(true);
   });
 
   it("allows engineer on internal data", () => {

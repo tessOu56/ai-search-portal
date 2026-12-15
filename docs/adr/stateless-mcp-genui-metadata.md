@@ -14,7 +14,7 @@
 3. **Static GenUI**：`metadata.lookup` agent tool → 結構化 catalog 結果。
 4. **Stateless MCP spike**：`POST /api/mcp/gateway`、`.well-known/mcp.json`；每次請求帶 `_meta`。
 5. **Policy-as-Code**：`specs/policies/access-request.rego` + `opa test`；runtime 預設 in-process fallback，`OPA_URL` 可切換 live OPA。
-6. **Data Contract**：`specs/datacontracts/customer-profile.yaml` 對齊 `tbl-customers` fixture。
+6. **Data Contract**：`specs/datacontracts/customer-profile.yaml` 對齊 `tbl-customer-profile` fixture。
 7. **Context packs**：可插拔領域 fixture 見 [context-pack-domain-binding.md](./context-pack-domain-binding.md)；預設 `enterprise-mau`。
 
 ## 分層

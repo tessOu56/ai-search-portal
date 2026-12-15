@@ -28,7 +28,7 @@ import {
   TEST_REVIEWER_TOKEN,
 } from "~/test/auth-fixtures";
 
-const ASSET_CUSTOMERS = "tbl-customers";
+const ASSET_CUSTOMERS = "tbl-customer-profile";
 
 describe("GET /api/metadata", () => {
   it("returns list shaped by listMetadataResponseSchema", async () => {
@@ -55,8 +55,8 @@ describe("GET /api/metadata/:assetId", () => {
     const res = await fetch(apiMetadataAsset(ASSET_CUSTOMERS));
     expect(res.ok).toBe(true);
     const parsed = getMetadataAssetResponseSchema.parse(await res.json());
-    expect(parsed.data.name).toBe("customer_profile");
-    expect(parsed.data.owner).toBe("crm-owner@example.com");
+    expect(parsed.data.name).toBe("dim_customer_profile");
+    expect(parsed.data.owner).toBe("crm-owner@metalcraft.demo");
     expect(parsed.data.classification).toBe("PII");
     expect(parsed.data.termsOfUse?.length).toBeGreaterThan(0);
     expect(parsed.data.columns?.some((c) => c.sensitive)).toBe(true);

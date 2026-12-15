@@ -119,7 +119,7 @@ describe("DashboardView", () => {
     );
     expect(browseLinks[2]).toHaveAttribute(
       "href",
-      "/catalog-search?q=orders&pack=enterprise-mau"
+      "/catalog-search?q=orders&pack=metalcraft-studio"
     );
     expect(
       screen.getByRole("link", { name: "Catalog search" })

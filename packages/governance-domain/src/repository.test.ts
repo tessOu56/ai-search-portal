@@ -10,7 +10,7 @@ const DECISION = {
   decision_id: "dec-repo-1",
   reasons: ["policy: analyst requires approval for PII datasets"],
 };
-const ASSET_CUSTOMERS = "tbl-customers";
+const ASSET_CUSTOMERS = "tbl-customer-profile";
 const REQUESTER = "requester:analyst";
 const PENDING = "pending_approval";
 const OWNER = "owner@example.com";
@@ -20,7 +20,7 @@ function createPendingStore() {
   store.create({
     id: "req-1",
     assetId: ASSET_CUSTOMERS,
-    assetName: "customer_profile",
+    assetName: "dim_customer_profile",
     purpose: "marketing",
     role: "analyst",
     requesterId: REQUESTER,
@@ -97,7 +97,7 @@ describe("createAccessRequestStore", () => {
     store.create({
       id: "draft-1",
       assetId: ASSET_CUSTOMERS,
-      assetName: "customer_profile",
+      assetName: "dim_customer_profile",
       purpose: "analytics",
       role: "analyst",
       requesterId: REQUESTER,
@@ -136,7 +136,7 @@ describe("createAccessRequestStore", () => {
     store.create({
       id: "seed-req-test-1",
       assetId: ASSET_CUSTOMERS,
-      assetName: "customer_profile",
+      assetName: "dim_customer_profile",
       purpose: "marketing",
       role: "analyst",
       requesterId: REQUESTER,
@@ -152,7 +152,7 @@ describe("createAccessRequestStore", () => {
     store.create({
       id: "user-req-test-1",
       assetId: ASSET_CUSTOMERS,
-      assetName: "customer_profile",
+      assetName: "dim_customer_profile",
       purpose: "analytics",
       role: "analyst",
       requesterId: REQUESTER,
@@ -184,7 +184,7 @@ describe("createAccessRequestStore", () => {
     storeA.create({
       id: "req-isolate-a",
       assetId: ASSET_CUSTOMERS,
-      assetName: "customer_profile",
+      assetName: "dim_customer_profile",
       purpose: "marketing",
       role: "analyst",
       requesterId: REQUESTER,

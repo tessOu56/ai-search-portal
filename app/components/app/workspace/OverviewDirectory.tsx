@@ -1,4 +1,9 @@
-import { Link, useLocation, useSearchParams } from "react-router";
+import {
+  Link,
+  useLocation,
+  useRouteLoaderData,
+  useSearchParams,
+} from "react-router";
 
 import { SideNav, SideNavItem, SideNavSection } from "~/components/ui/SideNav";
 import {
@@ -18,13 +23,21 @@ function DirectorySections({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
+  const root = useRouteLoaderData("root") as
+    { sessionAuthRole?: "requester" | "reviewer" | "admin" | null } | undefined;
+  const sessionAuthRole = root?.sessionAuthRole ?? null;
+  const showAccessReview =
+    sessionAuthRole === "reviewer" || sessionAuthRole === "admin";
 
   return (
     <div className="eds-surface-enter">
       {EXPERIENCE_NAV_SECTIONS.map((section) => {
-        const entries = EXPERIENCE_NAV.filter(
-          (entry) => entry.section === section.id
-        );
+        const entries = EXPERIENCE_NAV.filter((entry) => {
+          if (entry.labelKey === "nav.access-review" && !showAccessReview) {
+            return false;
+          }
+          return entry.section === section.id;
+        });
         if (entries.length === 0) return null;
         const hasCurrent = entries.some((entry) =>
           experienceNavIsActive(entry, pathname, searchParams)

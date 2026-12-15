@@ -32,7 +32,7 @@ const QUERIES = [
     question: "home.composer.suggest.3",
     browseKeyword: "orders",
     browseBase: "/catalog-search",
-    browsePack: "enterprise-mau",
+    browsePack: "metalcraft-studio",
   },
 ] as const;
 

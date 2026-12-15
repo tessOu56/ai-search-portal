@@ -11,7 +11,7 @@ import {
 } from "./access-application-match";
 
 const REQUESTER = "principal:requester";
-const CUSTOMERS = "tbl-customers";
+const CUSTOMERS = "tbl-customer-profile";
 
 const GOVERNANCE_SEED_APPLICATIONS: AccessApplicationContract[] =
   governanceApplicationsV1.map((row) => accessApplicationSchema.parse(row));

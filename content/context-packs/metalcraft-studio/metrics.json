@@ -87,5 +87,62 @@
       "unit": "TWD",
       "asOf": "2026-07-11T22:00:00+08:00"
     }
+  },
+  {
+    "id": "met-daily-orders",
+    "definition": "Count of distinct order_id with status not in (cancelled) per calendar day (Asia/Taipei). Sample synthetic values only.",
+    "owner": "Commerce Owner",
+    "reviewer": "data-platform@metalcraft.demo",
+    "sourceAssetId": "tbl-orders",
+    "upstreamJobIds": ["order_fact_ingest"],
+    "downstreamDashboardIds": [
+      "operations_control_tower",
+      "executive_kpi_board"
+    ],
+    "qualityRules": ["exclude cancelled", "timezone Asia/Taipei"],
+    "accessPolicy": "Internal metadata; query warehouse via approved access",
+    "recentChanges": [],
+    "valueType": "count",
+    "latestValue": {
+      "value": 128,
+      "unit": "orders",
+      "asOf": "2026-12-14T00:00:00+08:00"
+    }
+  },
+  {
+    "id": "met-gmv",
+    "definition": "Gross merchandise value — sum of order_amount before returns, TWD. Finance SSOT metric.",
+    "owner": "Finance Owner",
+    "reviewer": "finance-owner@metalcraft.demo",
+    "sourceAssetId": "tbl-orders",
+    "upstreamJobIds": ["order_fact_ingest"],
+    "downstreamDashboardIds": ["executive_kpi_board"],
+    "qualityRules": ["TWD currency", "exclude test studios"],
+    "accessPolicy": "Confidential dashboards require approval",
+    "recentChanges": [],
+    "valueType": "money",
+    "latestValue": {
+      "value": 420000,
+      "unit": "TWD",
+      "asOf": "2026-12-14T00:00:00+08:00"
+    }
+  },
+  {
+    "id": "met-active-collectors",
+    "definition": "Distinct customer_id with at least one completed order in the last 30 days.",
+    "owner": "CRM Owner",
+    "reviewer": "crm-owner@metalcraft.demo",
+    "sourceAssetId": "tbl-orders",
+    "upstreamJobIds": ["customer_360_rollup"],
+    "downstreamDashboardIds": ["crm_retention"],
+    "qualityRules": ["30-day rolling window"],
+    "accessPolicy": "PII-backed; marketing purpose needs privacy review",
+    "recentChanges": [],
+    "valueType": "count",
+    "latestValue": {
+      "value": 1840,
+      "unit": "customers",
+      "asOf": "2026-12-14T00:00:00+08:00"
+    }
   }
 ]

@@ -799,7 +799,7 @@ export interface operations {
     listMetadata: {
         parameters: {
             query?: {
-                /** @description Context pack id (default enterprise-mau) */
+                /** @description Context pack id (default metalcraft-studio) */
                 pack?: string;
                 q?: string;
                 type?: string;

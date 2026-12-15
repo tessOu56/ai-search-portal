@@ -185,7 +185,7 @@ paths:
           in: query
           schema:
             type: string
-          description: Context pack id (default enterprise-mau)
+          description: Context pack id (default metalcraft-studio)
         - name: q
           in: query
           schema:

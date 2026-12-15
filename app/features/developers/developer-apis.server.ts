@@ -39,7 +39,9 @@ const CATALOG: DeveloperApiDetail[] = [
         path: "/api/metadata",
         summary: "List assets visible in the demo pack",
         sandboxResponse: {
-          items: [{ id: "tbl-customers", name: "Customers", type: "table" }],
+          items: [
+            { id: "tbl-customer-profile", name: "Customers", type: "table" },
+          ],
           total: 1,
           _sandbox: true,
         },
@@ -50,7 +52,7 @@ const CATALOG: DeveloperApiDetail[] = [
         path: "/api/metadata/{assetId}",
         summary: "Asset detail with owner and classification",
         sandboxResponse: {
-          id: "tbl-customers",
+          id: "tbl-customer-profile",
           owner: "data-platform",
           classification: "internal",
           _sandbox: true,

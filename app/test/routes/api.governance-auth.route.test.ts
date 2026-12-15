@@ -38,7 +38,7 @@ function actionArgs(
 }
 
 const AUDIT_URL = `http://localhost${API_AUDIT}`;
-const ASSET_CUSTOMERS = "tbl-customers";
+const ASSET_CUSTOMERS = "tbl-customer-profile";
 const REQUESTER_ID = "principal:requester";
 const REVIEWER_ID = "principal:reviewer";
 const REQ_ANON = "req-auth-1";

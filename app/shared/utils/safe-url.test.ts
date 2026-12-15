@@ -7,8 +7,8 @@ describe("safeInternalRedirectPath", () => {
     expect(safeInternalRedirectPath("/catalog-search?q=pii")).toBe(
       "/catalog-search?q=pii"
     );
-    expect(safeInternalRedirectPath("/metadata/tbl-customers#faq")).toBe(
-      "/metadata/tbl-customers#faq"
+    expect(safeInternalRedirectPath("/metadata/tbl-customer-profile#faq")).toBe(
+      "/metadata/tbl-customer-profile#faq"
     );
   });
 
@@ -44,9 +44,11 @@ describe("safeInternalRedirectPath", () => {
 
 describe("classifySafeHref", () => {
   it("treats in-app paths as internal", () => {
-    expect(classifySafeHref("/metadata/tbl-customers")).toBe("internal");
+    expect(classifySafeHref("/metadata/tbl-customer-profile")).toBe("internal");
     expect(
-      classifySafeHref("/metadata/tbl-customers?purpose=marketing&role=analyst")
+      classifySafeHref(
+        "/metadata/tbl-customer-profile?purpose=marketing&role=analyst"
+      )
     ).toBe("internal");
   });
 

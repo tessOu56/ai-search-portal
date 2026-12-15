@@ -2,6 +2,7 @@ import type { LoaderFunctionArgs } from "react-router";
 
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
 import { listMetadataAssets } from "~/services/metadata.server";
+import { allowedClassificationsForRequest } from "~/services/query-scope.server";
 import { listMetadataResponseSchema } from "~/shared/contracts";
 
 export function loader({ request }: LoaderFunctionArgs) {
@@ -15,6 +16,7 @@ export function loader({ request }: LoaderFunctionArgs) {
     type,
     page: Number.isFinite(page) ? page : 1,
     packId,
+    scopeClassifications: allowedClassificationsForRequest(request),
   });
   const body = listMetadataResponseSchema.parse(result);
   return Response.json(body);

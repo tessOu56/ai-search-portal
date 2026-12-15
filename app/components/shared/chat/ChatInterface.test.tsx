@@ -170,14 +170,14 @@ describe("ChatInterface SSE lifecycle", () => {
           sources: [
             {
               title: "customer_profile",
-              url: "/metadata/tbl-customers",
+              url: "/metadata/tbl-customer-profile",
             },
           ],
           nextSteps: ["Request access"],
           nextActions: [
             {
               label: "Open the asset",
-              href: "/metadata/tbl-customers?purpose=marketing&role=analyst",
+              href: "/metadata/tbl-customer-profile?purpose=marketing&role=analyst",
             },
           ],
         })
@@ -196,7 +196,7 @@ describe("ChatInterface SSE lifecycle", () => {
     expect(onAgentModeChange).toHaveBeenCalledWith("offline_fixture");
     expect(screen.getByTestId("chat-next-action")).toHaveAttribute(
       "href",
-      "/metadata/tbl-customers?purpose=marketing&role=analyst"
+      "/metadata/tbl-customer-profile?purpose=marketing&role=analyst"
     );
   });
 

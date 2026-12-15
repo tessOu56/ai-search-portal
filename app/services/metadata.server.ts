@@ -24,6 +24,8 @@ export type ListMetadataParams = {
   type?: string;
   page?: number;
   packId?: string;
+  /** When set, hide assets outside the active query scope (e.g. anonymous → public only). */
+  scopeClassifications?: readonly string[];
 };
 
 export type ListMetadataResult = {
@@ -87,6 +89,10 @@ export function listMetadataAssets(
   const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
 
   let rows = loadAssetsForPack(packId);
+  if (params.scopeClassifications?.length) {
+    const allowed = new Set(params.scopeClassifications);
+    rows = rows.filter((row) => allowed.has(row.classification));
+  }
   if (q.length > 0) {
     rows = rows.filter((row) => {
       const hay =

@@ -6,7 +6,7 @@ import {
   listContextPacksResponseSchema,
 } from "~/shared/contracts";
 
-const PACK_ENTERPRISE_MAU = "enterprise-mau";
+const PACK_ENTERPRISE_MAU = "metalcraft-studio";
 
 describe("GET /api/context/packs — MSW mock", () => {
   it("returns pack manifests", async () => {
@@ -26,9 +26,9 @@ describe("GET /api/context/packs — MSW mock", () => {
 });
 
 describe("GET /api/context/metrics — MSW mock", () => {
-  it("returns MAU metric for enterprise-mau pack", async () => {
+  it("returns daily orders metric for metalcraft-studio pack", async () => {
     const res = await fetch(
-      `/api/context/metrics/metric-monthly-active-users?pack=${PACK_ENTERPRISE_MAU}`
+      `/api/context/metrics/met-daily-orders?pack=${PACK_ENTERPRISE_MAU}`
     );
     expect(res.ok).toBe(true);
     const body: unknown = await res.json();
@@ -37,7 +37,7 @@ describe("GET /api/context/metrics — MSW mock", () => {
     );
     expect(metric.success).toBe(true);
     if (metric.success) {
-      expect(metric.data.sourceAssetId).toBe("tbl-customers");
+      expect(metric.data.sourceAssetId).toBe("tbl-orders");
     }
   });
 
@@ -78,7 +78,7 @@ describe("GET /api/context/bindings — agri pack", () => {
 });
 
 describe("context pack manifests", () => {
-  it("parses enterprise-mau pack.json shape", () => {
+  it("parses metalcraft-studio pack.json shape", () => {
     const manifest = contextPackManifestSchema.parse({
       id: PACK_ENTERPRISE_MAU,
       name: "Enterprise analytics",

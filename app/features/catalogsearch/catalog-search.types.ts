@@ -36,6 +36,8 @@ export type CatalogApiRow = {
 
 export type CatalogSearchIntent = "ai-fallback" | "manual";
 
+export type CatalogAssetMatchStatus = "exact" | "partial" | "none";
+
 export type CatalogSearchViewModel = {
   phase: CatalogSearchPhase;
   query: string;
@@ -71,4 +73,11 @@ export type CatalogSearchViewModel = {
     catalog: number;
     knowledge: number;
   };
+  assetMatch?: {
+    status: CatalogAssetMatchStatus;
+    exactAssetId: string | null;
+  };
+  /** Knowledge/doc suggestions — not counted as catalog grounding evidence. */
+  relatedSuggestions?: CatalogApiRow[];
+  scopeClassifications?: string[];
 };

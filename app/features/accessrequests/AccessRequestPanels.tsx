@@ -342,7 +342,7 @@ export function MyApisPanel({
             description={t("my-apis.empty.desc")}
             action={
               <Button asChild>
-                <Link to="/metadata/tbl-customers">
+                <Link to="/metadata/tbl-customer-profile">
                   {t("my-apis.empty.action")}
                 </Link>
               </Button>
@@ -464,14 +464,18 @@ export function AccessRequestReviewPanel({
   sessionRole,
   actionMessage,
   loading = false,
+  canReviewAuth = true,
 }: {
   pending: AccessApplicationContract[];
   sessionRole: GovernanceSessionRole;
   actionMessage?: ReviewActionData;
   loading?: boolean;
+  /** When false, signed-in principal lacks reviewer/admin auth (not sandbox persona). */
+  canReviewAuth?: boolean;
 }) {
   const { t } = useI18n();
-  const canReview = sessionRole === "owner" || sessionRole === "admin";
+  const sandboxReview = sessionRole === "owner" || sessionRole === "admin";
+  const canReview = canReviewAuth && sandboxReview;
   const approvedRequestId =
     actionMessage?.ok && actionMessage.status === "approved"
       ? actionMessage.requestId
@@ -507,7 +511,15 @@ export function AccessRequestReviewPanel({
         </div>
       ) : null}
 
-      {!canReview ? (
+      {!canReviewAuth ? (
+        <Callout
+          tone="warning"
+          role="status"
+          data-testid="access-review-denied"
+        >
+          {t("access-review.noPermission")}
+        </Callout>
+      ) : !sandboxReview ? (
         <p className="text-sm text-muted-foreground" role="status">
           {t("access-review.switch")}{" "}
           <Link

@@ -5,6 +5,8 @@ import { Button } from "~/components/ui/Button";
 import { useI18n } from "~/shared/i18n/context";
 
 import { OverviewDirectory } from "./OverviewDirectory";
+import { QueryScopeBar } from "./QueryScopeBar";
+import { SampleWorkspaceBanner } from "./SampleWorkspaceBanner";
 import { WorkspaceFooter } from "./WorkspaceFooter";
 import {
   useWorkspaceSession,
@@ -47,6 +49,8 @@ function AppChromeFrame({ children }: { children: ReactNode }) {
           ) : null
         }
       />
+      <SampleWorkspaceBanner />
+      <QueryScopeBar />
       {mode === "overview" ? (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row md:items-stretch">
           <OverviewDirectory

@@ -263,7 +263,7 @@ function AccessRequestCta({
           to={myApisHighlightHref(matchingPending.id)}
           data-testid="access-view-pending-request"
         >
-          {viewPendingLabel}
+          {t("metadata.access.request.submittedPending", { purpose })}
         </Link>
       </Button>
     );
@@ -271,12 +271,14 @@ function AccessRequestCta({
   if (canRequest) {
     return (
       <Button asChild>
-        <Link to={buildConfirmHref(purpose, role, true)}>{requestLabel}</Link>
+        <Link to={buildConfirmHref(purpose, role, true)}>
+          {t("metadata.access.request.ctaPurpose", { purpose })}
+        </Link>
       </Button>
     );
   }
   const allowedComboHref = buildConfirmHref("analytics", "data_admin", false);
-  const catalogHref = `/catalog-search?q=${encodeURIComponent(assetName)}&pack=enterprise-mau`;
+  const catalogHref = `/catalog-search?q=${encodeURIComponent(assetName)}&pack=metalcraft-studio`;
   return (
     <div className="space-y-space-8" data-testid="access-denied-next">
       <Button type="button" disabled>
@@ -341,8 +343,37 @@ function AccessRequestPanel({
         <h2 className="text-type-16 font-semibold text-foreground">
           {t("metadata.access.request.title")}
         </h2>
-        <p className="text-type-14 text-muted-foreground">
-          {t("metadata.access.request.meta", { role, purpose })}
+      </div>
+      <div
+        className="mb-3 space-y-2 text-type-14"
+        data-testid="access-policy-vs-request"
+      >
+        <p className="text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {t("metadata.access.policy.ruleLabel")}:
+          </span>{" "}
+          {policyDecision.need_approval
+            ? t("metadata.access.policy.rule.needsReview")
+            : policyDecision.allow
+              ? t("metadata.access.policy.rule.allow")
+              : t("metadata.access.policy.rule.deny")}
+          {policyDecision.reasons[0] ? ` — ${policyDecision.reasons[0]}` : ""}
+        </p>
+        <p className="text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {t("metadata.access.request.yourRequest")}:
+          </span>{" "}
+          {matchingPending
+            ? t("metadata.access.request.statusPending", {
+                purpose,
+                date: new Date(matchingPending.updatedAt).toLocaleDateString(),
+              })
+            : existingApplication
+              ? t("metadata.access.request.statusNamed", {
+                  purpose: existingApplication.purpose,
+                  status: existingApplication.status,
+                })
+              : t("metadata.access.request.statusNone", { purpose, role })}
         </p>
       </div>
       <div className="space-y-4">

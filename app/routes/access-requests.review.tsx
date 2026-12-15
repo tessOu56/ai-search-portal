@@ -22,7 +22,11 @@ import {
   reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import { appendAuditEvent } from "~/services/audit-log.server";
-import { assertCanReview, authenticateRequest } from "~/services/auth.server";
+import {
+  assertCanApproveApplication,
+  authenticateRequest,
+  requireAuthRole,
+} from "~/services/auth.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
 import {
   type GovernanceSessionRole,
@@ -75,6 +79,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   await expireStaleAccessApplicationsAsync(undefined, undefined, context);
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
+  const auth = authenticateRequest(request);
   const pending = await listAccessApplicationsAsync(
     { pendingOnly: true },
     context
@@ -82,9 +87,13 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const canonical = getCanonicalUrl(request);
+  const canReview = auth.ok
+    ? requireAuthRole(auth.user, ["reviewer", "admin"]).ok
+    : false;
   return data({
     sessionRole,
     pending,
+    canReview,
     title: t(translations, ACCESS_REVIEW_TITLE_KEY),
     description: t(translations, ACCESS_REVIEW_DESCRIPTION_KEY),
     canonical,
@@ -152,7 +161,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
   const current = await getAccessApplicationAsync(requestId, context);
   if (current) {
-    const reviewGate = assertCanReview(auth.user, current);
+    const reviewGate = assertCanApproveApplication(auth.user, current);
     if (!reviewGate.ok) return reviewFail(reviewGate.error, reviewGate.status);
   }
 
@@ -189,7 +198,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
 export default function AccessRequestsReviewRoute() {
   const { t } = useI18n();
-  const { sessionRole, pending } = useLoaderData<typeof loader>();
+  const { sessionRole, pending, canReview } = useLoaderData<typeof loader>();
   const actionMessage = useActionData<typeof action>();
   const navigation = useNavigation();
   const loading =
@@ -201,6 +210,7 @@ export default function AccessRequestsReviewRoute() {
       <AccessRequestReviewPanel
         pending={pending}
         sessionRole={sessionRole}
+        canReviewAuth={canReview}
         actionMessage={actionMessage}
         loading={loading}
       />

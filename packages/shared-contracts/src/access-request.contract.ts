@@ -59,6 +59,8 @@ export const policyDecisionSchema = z.object({
   need_approval: z.boolean(),
   mask_fields: z.array(z.string()),
   require_audit: z.boolean(),
+  /** Marketing + PII requests need privacy-office reviewer (in addition to owner). */
+  privacy_review_required: z.boolean().optional(),
   decision_id: z.string(),
   reasons: z.array(z.string()),
 });
@@ -111,6 +113,8 @@ export const accessApplicationSchema = z.object({
   updatedAt: z.string(),
   decision: policyDecisionSchema.optional(),
   termsAccepted: z.array(z.string()).optional(),
+  /** Set when status becomes approved; synthetic workspaces use fixed TTLs. */
+  accessExpiresAt: z.string().datetime().optional(),
 });
 
 export type AccessApplicationContract = z.infer<typeof accessApplicationSchema>;

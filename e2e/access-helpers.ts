@@ -22,9 +22,12 @@ export async function openAccessConfirmOrAssertPending(
 }
 
 export async function submitPendingMarketingOnCustomers(page: Page) {
-  await page.goto("/metadata/tbl-customers?purpose=marketing&role=analyst", {
-    waitUntil: "domcontentloaded",
-  });
+  await page.goto(
+    "/metadata/tbl-customer-profile?purpose=marketing&role=analyst",
+    {
+      waitUntil: "domcontentloaded",
+    }
+  );
   await expect(page.getByText("need_approval: true")).toBeVisible({
     timeout: 30_000,
   });
@@ -39,9 +42,12 @@ export async function submitPendingMarketingOnCustomers(page: Page) {
 
 /** Submits a fresh pending row (operations avoids seed marketing pending collision). */
 export async function submitFreshPendingOnCustomers(page: Page) {
-  await page.goto("/metadata/tbl-customers?purpose=operations&role=analyst", {
-    waitUntil: "domcontentloaded",
-  });
+  await page.goto(
+    "/metadata/tbl-customer-profile?purpose=operations&role=analyst",
+    {
+      waitUntil: "domcontentloaded",
+    }
+  );
   await expect(page.getByText("need_approval: true")).toBeVisible({
     timeout: 30_000,
   });

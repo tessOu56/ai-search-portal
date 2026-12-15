@@ -61,7 +61,7 @@ function nextMockRequestId(): string {
  * applications in access-request-store.server.ts (MSW-only fixture; the real
  * audit-log.server.ts intentionally starts empty, see spec review §3).
  */
-const ASSET_CUSTOMERS = "tbl-customers";
+const ASSET_CUSTOMERS = "tbl-customer-profile";
 
 const MOCK_AUDIT_EVENTS = [
   {

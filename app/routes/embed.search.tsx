@@ -1,0 +1,71 @@
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
+import { useLoaderData } from "react-router";
+
+import { CatalogSearchPanel } from "~/features/catalogsearch";
+import { getCatalogSearchViewModel } from "~/features/catalogsearch/catalog-search.server";
+import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
+import { parsePackIdFromRequest } from "~/services/context-pack.server";
+import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
+import { getLocale, getTranslations } from "~/shared/i18n";
+import { t } from "~/shared/i18n/server";
+import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { parseIndustryFacetsFromSearchParams } from "~/shared/utils/industry-facets-url.server";
+
+/** Lightweight embed surface — no app chrome; safe for iframe from storefront / events. */
+export async function loader({ request }: LoaderFunctionArgs) {
+  const url = new URL(request.url);
+  const query = url.searchParams.get("q") ?? "";
+  const type = url.searchParams.get("type") ?? undefined;
+  const { material, standard, productType, auctionEligible, facetWarning } =
+    parseIndustryFacetsFromSearchParams(url.searchParams);
+  const page = Number(url.searchParams.get("page") ?? "1");
+  const intentParam = url.searchParams.get("intent");
+  const intent: CatalogSearchIntent | undefined =
+    intentParam === "ai-fallback" || intentParam === "manual"
+      ? intentParam
+      : undefined;
+  const packId = parsePackIdFromRequest(request);
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
+  const canonical = getCanonicalUrl(request);
+  const title = t(translations, "embed.search.title");
+  const description = t(translations, "embed.search.description");
+  return {
+    title,
+    description,
+    canonical,
+    locale: locale.replace("-", "_"),
+    model: getCatalogSearchViewModel(query, {
+      type,
+      page: Number.isFinite(page) ? page : 1,
+      packId,
+      intent,
+      material,
+      standard,
+      productType,
+      auctionEligible,
+      facetWarning,
+      scopeClassifications: resolveScopeClassificationsFromRequest(request),
+    }),
+  };
+}
+
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  const seo = getSeoFromLoader(data);
+  return buildSeoMeta({
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    locale: seo.locale,
+    robots: "noindex",
+  });
+};
+
+export default function EmbedSearchRoute() {
+  const { model } = useLoaderData<typeof loader>();
+  return (
+    <main className="min-h-dvh bg-background p-space-16">
+      <CatalogSearchPanel model={model} />
+    </main>
+  );
+}

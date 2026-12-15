@@ -63,7 +63,7 @@ test.describe("mobile / tablet layout", () => {
     page,
   }, testInfo) => {
     await prepEn(page);
-    await page.goto("/catalog-search?q=orders&pack=enterprise-mau");
+    await page.goto("/catalog-search?q=orders&pack=metalcraft-studio");
     await page.waitForLoadState("networkidle");
 
     const table = page.locator("table").first();

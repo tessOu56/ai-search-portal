@@ -7,8 +7,8 @@ import {
   resolveMetadataLineage,
 } from "./metadata.server";
 
-const PACK = "enterprise-mau";
-const CUSTOMERS = "tbl-customers";
+const PACK = "metalcraft-studio";
+const CUSTOMERS = "tbl-customer-profile";
 
 describe("listMetadataAssets", () => {
   it("paginates the default pack and clamps overflow pages", () => {
@@ -44,7 +44,7 @@ describe("listMetadataAssets", () => {
 describe("getMetadataAsset", () => {
   it("returns the PII customer profile with sensitive columns", () => {
     const asset = getMetadataAsset(CUSTOMERS, PACK);
-    expect(asset?.name).toBe("customer_profile");
+    expect(asset?.name).toBe("dim_customer_profile");
     expect(asset?.classification).toBe("PII");
     expect(asset?.columns?.some((column) => column.sensitive)).toBe(true);
   });
@@ -61,16 +61,11 @@ describe("resolveMetadataLineage", () => {
     if (!lineage) return;
 
     expect(lineage.asset.id).toBe(CUSTOMERS);
-    expect(lineage.upstream.some((row) => row.id === "db-analytics")).toBe(
+    expect(lineage.downstream.some((row) => row.id === "tbl-consent")).toBe(
       true
     );
     expect(lineage.downstream.length).toBeGreaterThan(0);
     expect(lineage.nodes.some((node) => node.id === CUSTOMERS)).toBe(true);
-    expect(
-      lineage.edges.some(
-        (edge) => edge.source === "db-analytics" && edge.target === CUSTOMERS
-      )
-    ).toBe(true);
     expect(lineage.cycleError).toBeNull();
     expect(lineage.dependencyOrder.map((node) => node.id)).toContain(CUSTOMERS);
   });

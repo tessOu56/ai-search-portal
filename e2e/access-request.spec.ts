@@ -14,11 +14,11 @@ import { E2E_ADMIN_TOKEN, E2E_REQUESTER_TOKEN, signIn } from "./auth";
  *   plus the audit side effect flag — never against full sentence copy.
  *
  * Fixtures (content/context-packs/enterprise-mau/assets.json):
- * - tbl-customers  classification=PII
+ * - tbl-customer-profile  classification=PII
  * - dash-orders    classification=confidential (require_audit)
  */
 
-const PII_ASSET = "/metadata/tbl-customers";
+const PII_ASSET = "/metadata/tbl-customer-profile";
 const CONFIRM = "Confirm";
 const REVIEW_AI_REQUEST = "Review AI request";
 const CONFIRM_AI_REQUEST = "Confirm AI request";

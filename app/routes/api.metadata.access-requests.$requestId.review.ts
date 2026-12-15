@@ -6,7 +6,10 @@ import {
   reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import { appendAuditEvent } from "~/services/audit-log.server";
-import { assertCanReview, authFailureResponse } from "~/services/auth.server";
+import {
+  assertCanApproveApplication,
+  authFailureResponse,
+} from "~/services/auth.server";
 import {
   jsonBodyErrorResponse,
   readJsonBody,
@@ -70,7 +73,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  const reviewGate = assertCanReview(auth.user, current);
+  const reviewGate = assertCanApproveApplication(auth.user, current);
   if (!reviewGate.ok) return authFailureResponse(reviewGate);
 
   const updated =

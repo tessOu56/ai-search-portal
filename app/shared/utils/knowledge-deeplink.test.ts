@@ -11,14 +11,14 @@ describe("buildKnowledgeChunkHref", () => {
         id: "term-mau",
         title: "MAU",
         kind: "glossary",
-        refs: ["tbl-customers", "dash-orders"],
+        refs: ["tbl-customer-profile", "dash-orders"],
       },
-      "enterprise-mau"
+      "metalcraft-studio"
     );
     expect(href).toContain("/metadata?");
     expect(href).toContain("q=MAU");
-    expect(href).toContain("pack=enterprise-mau");
-    expect(href).not.toContain("tbl-customers");
+    expect(href).toContain("pack=metalcraft-studio");
+    expect(href).not.toContain("tbl-customer-profile");
   });
 
   it("non-glossary chunks with asset refs link to the asset", () => {
