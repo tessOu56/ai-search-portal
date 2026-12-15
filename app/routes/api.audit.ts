@@ -1,6 +1,6 @@
 import type { LoaderFunctionArgs } from "react-router";
 
-import { listAuditEvents } from "~/services/audit-log.server";
+import { listAuditEventsAsync } from "~/services/audit-log.server";
 import {
   rejectIfRateLimited,
   requirePrincipal,
@@ -8,7 +8,7 @@ import {
 import { listAuditEventsResponseSchema } from "~/shared/contracts";
 
 /** GET /api/audit?limit=50 — admin-only audit query. */
-export function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: LoaderFunctionArgs) {
   const limited = rejectIfRateLimited(request, "audit");
   if (limited) return limited;
 
@@ -19,6 +19,8 @@ export function loader({ request }: LoaderFunctionArgs) {
   const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
   const limit = Number.isNaN(rawLimit) ? 50 : rawLimit;
 
-  const body = listAuditEventsResponseSchema.parse(listAuditEvents(limit));
+  const body = listAuditEventsResponseSchema.parse(
+    await listAuditEventsAsync(limit, context)
+  );
   return Response.json(body);
 }

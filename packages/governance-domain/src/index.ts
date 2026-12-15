@@ -1,5 +1,6 @@
 export {
   type AuditEvent,
+  type AuditEventRow,
   D1AccessRequestRepository,
   D1AuditLog,
   type D1Database,

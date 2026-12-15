@@ -4,7 +4,7 @@ import {
   cancelAccessApplicationAsync,
   getAccessApplicationAsync,
 } from "~/services/access-request-store.server";
-import { appendAuditEvent } from "~/services/audit-log.server";
+import { appendAuditEventAsync } from "~/services/audit-log.server";
 import {
   assertCanMutateOwn,
   authFailureResponse,
@@ -84,16 +84,19 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  appendAuditEvent({
-    action: "access_request.cancel",
-    actor: { role: auth.user.opaRole, id: auth.user.id },
-    resource: { type: "metadata_asset", id: updated.data.assetId },
-    decisionId: updated.data.decision?.decision_id ?? `cancel:${requestId}`,
-    requestId: updated.data.id,
-    outcome: "cancelled",
-    requireAudit: true,
-    reasons: [parsed.data.reason ?? "requester_cancelled"],
-  });
+  await appendAuditEventAsync(
+    {
+      action: "access_request.cancel",
+      actor: { role: auth.user.opaRole, id: auth.user.id },
+      resource: { type: "metadata_asset", id: updated.data.assetId },
+      decisionId: updated.data.decision?.decision_id ?? `cancel:${requestId}`,
+      requestId: updated.data.id,
+      outcome: "cancelled",
+      requireAudit: true,
+      reasons: [parsed.data.reason ?? "requester_cancelled"],
+    },
+    context
+  );
 
   return Response.json(
     cancelAccessResponseSchema.parse({ data: updated.data })

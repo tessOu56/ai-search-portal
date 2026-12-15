@@ -5,7 +5,7 @@ import {
   getAccessApplicationAsync,
   reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
-import { appendAuditEvent } from "~/services/audit-log.server";
+import { appendAuditEventAsync } from "~/services/audit-log.server";
 import {
   assertCanApproveApplication,
   authFailureResponse,
@@ -116,16 +116,19 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     updated.data.decision?.decision_id ?? `review:${requestId}`;
   const outcome = reviewOutcome(parsed.data.decision);
 
-  appendAuditEvent({
-    action: reviewAuditAction(parsed.data.decision),
-    actor: { role: auth.user.opaRole, id: auth.user.id },
-    resource: { type: "metadata_asset", id: updated.data.assetId },
-    decisionId,
-    requestId: updated.data.id,
-    outcome,
-    requireAudit: true,
-    reasons: [`review:${parsed.data.decision}`],
-  });
+  await appendAuditEventAsync(
+    {
+      action: reviewAuditAction(parsed.data.decision),
+      actor: { role: auth.user.opaRole, id: auth.user.id },
+      resource: { type: "metadata_asset", id: updated.data.assetId },
+      decisionId,
+      requestId: updated.data.id,
+      outcome,
+      requireAudit: true,
+      reasons: [`review:${parsed.data.decision}`],
+    },
+    context
+  );
 
   const body = reviewAccessResponseSchema.parse({ data: updated.data });
   return Response.json(body);

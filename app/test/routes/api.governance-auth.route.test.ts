@@ -85,16 +85,16 @@ describe("governance + audit route auth", () => {
     resetAccessApplicationStore();
   });
 
-  it("GET /api/audit is 401 without credentials and 403 for non-admins", () => {
-    const anon = auditLoader(loaderArgs(AUDIT_URL));
+  it("GET /api/audit is 401 without credentials and 403 for non-admins", async () => {
+    const anon = await auditLoader(loaderArgs(AUDIT_URL));
     expect(anon.status).toBe(401);
 
-    const requester = auditLoader(
+    const requester = await auditLoader(
       loaderArgs(AUDIT_URL, authHeaders(TEST_REQUESTER_TOKEN))
     );
     expect(requester.status).toBe(403);
 
-    const admin = auditLoader(
+    const admin = await auditLoader(
       loaderArgs(AUDIT_URL, authHeaders(TEST_ADMIN_TOKEN))
     );
     expect(admin.status).toBe(200);
