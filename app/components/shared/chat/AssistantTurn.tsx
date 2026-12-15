@@ -44,6 +44,8 @@ export type AssistantTurnProps = {
   nextSteps?: string[];
   nextActions?: AssistantNextAction[];
   query?: string;
+  requestId?: string;
+  outcome?: "answered" | "no_result" | "timeout";
   showContinue?: boolean;
   error?: string | null;
   fallbackReason?: import("./AiFallbackPanel").AiFallbackReason;
@@ -415,6 +417,8 @@ export function AssistantTurn({
   nextSteps = [],
   nextActions = [],
   query = "",
+  requestId,
+  outcome,
   showContinue = false,
   error = null,
   fallbackReason,
@@ -435,8 +439,14 @@ export function AssistantTurn({
   return (
     <article
       data-testid="assistant-turn"
+      data-chat-outcome={outcome}
       className="w-full max-w-3xl space-y-space-16"
     >
+      {requestId ? (
+        <span className="sr-only" data-testid="chat-request-id">
+          {requestId}
+        </span>
+      ) : null}
       <EvidenceHeader summary={summary} confidence={confidence} />
       <StreamBody content={content} isStreaming={isStreaming} />
       {error ? (

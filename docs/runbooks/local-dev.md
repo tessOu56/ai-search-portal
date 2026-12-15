@@ -62,6 +62,8 @@
 ## Automated acceptance (E2E)
 
 - **Full Playwright suite**（CI 同款）：`pnpm run test:e2e`
+- **AI search regressions**（orders / no-result / PII / lineage）：`pnpm run test:e2e:ai-search`
+- **Timeout degradation**（dev server 需注入延遲）：`pnpm run test:e2e:ai-search:timeout`
 - **Governance + responsive + English copy smoke**（可重跑驗收子集）：`pnpm run test:e2e:acceptance`
   - `e2e/acceptance-governance.spec.ts` — 申請→審核→狀態、首頁 pending 與 My requests 一致、零 pending 仍有歷史
   - `e2e/acceptance-responsive-a11y.spec.ts` — 390 / 768 / 820 / 320 / desktop 縮放、鍵盤導覽

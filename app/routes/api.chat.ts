@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { chatQueryParamsSchema } from "@ai-search-portal/contracts";
 import type { LoaderFunctionArgs } from "react-router";
 import { eventStream } from "remix-utils/sse/server";
@@ -37,6 +39,7 @@ export function loader({ request }: LoaderFunctionArgs) {
   }
 
   const traceId = getTraceIdFromRequest(request);
+  const requestId = randomUUID();
   const agentBaseUrl = resolveAgentRuntimeUrl();
   // Homepage samples map to Enterprise analytics assets, not agri glossary.
   const enterpriseQuery =
@@ -50,6 +53,14 @@ export function loader({ request }: LoaderFunctionArgs) {
   return eventStream(request.signal, (send, close) => {
     void (async () => {
       try {
+        console.warn(
+          JSON.stringify({
+            type: "chat.request",
+            requestId,
+            traceId,
+            queryLength: parsed.data.q.length,
+          })
+        );
         const stableSend = (args: { event: string; data: string }) => {
           send({ event: args.event, data: args.data });
         };
@@ -69,6 +80,7 @@ export function loader({ request }: LoaderFunctionArgs) {
             query: parsed.data.q,
             sessionId: parsed.data.sessionId,
             traceId,
+            requestId,
             packId,
             send: stableSend,
           });
