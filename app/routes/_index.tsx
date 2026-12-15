@@ -11,22 +11,17 @@ import { HomeIntro } from "~/components/app/home/HomeIntro";
 import { HomeLanding } from "~/components/app/home/HomeLanding";
 import { WorkspaceChatView } from "~/components/app/workspace/WorkspaceChatView";
 import { WorkspaceFooter } from "~/components/app/workspace/WorkspaceFooter";
+import { buildMarketingSeo } from "~/features/home/home-seo.server";
 import { HOME_FONT_PRELOADS } from "~/lib/fonts";
 import { ASK_HOME_RESET_EVENT } from "~/lib/workspace-mode";
 import { listAccessApplicationsAsync } from "~/services/access-request-store.server";
 import { authenticateRequest } from "~/services/auth.server";
 import { listMetadataAssets } from "~/services/metadata.server";
-import { getLocale, getTranslations } from "~/shared/i18n";
+import { getLocale } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
-import { t } from "~/shared/i18n/server";
-import {
-  buildJsonLdWebPage,
-  buildJsonLdWebSite,
-  buildSeoMeta,
-  getCanonicalUrl,
-  getOrigin,
-  getSeoFromLoader,
-} from "~/shared/seo";
+import { isEnglishMarketingPath } from "~/shared/locale-path";
+import { buildSeoMeta, getSeoFromLoader } from "~/shared/seo";
+import { SITE_NAME } from "~/shared/site-brand";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
 
 const DashboardView = lazy(async () => {
@@ -49,17 +44,12 @@ function RouteFallback({ label }: { label: string }) {
 
 export const loader = async ({ request, context }: LoaderFunctionArgs) => {
   const locale = await getLocale(request);
-  const translations = getTranslations(locale);
-  const origin = getOrigin(request);
-  const canonical = getCanonicalUrl(request);
-  const title = t(translations, "app.title");
-  const description = t(translations, "app.description");
-  const ogLocale = locale.replace("-", "_");
-  const image = `${origin}/og-image.png`;
-  const structuredData = [
-    buildJsonLdWebSite(origin, title, description),
-    buildJsonLdWebPage(canonical, title, description, { inLanguage: locale }),
-  ];
+  const pathname = new URL(request.url).pathname;
+  const marketingPath = isEnglishMarketingPath(pathname) ? "/en" : "/";
+  const marketing = buildMarketingSeo(request, {
+    locale,
+    pathname: marketingPath,
+  });
   const auth = authenticateRequest(request);
   let pendingCount = 0;
   let pendingKind: "mine" | "queue" | "none" = "none";
@@ -92,12 +82,7 @@ export const loader = async ({ request, context }: LoaderFunctionArgs) => {
       classification: asset.classification,
     }));
   return {
-    title,
-    description,
-    canonical,
-    image,
-    locale: ogLocale,
-    structuredData,
+    ...marketing,
     pendingCount,
     pendingKind,
     suggestedAssets,
@@ -111,7 +96,10 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
     description: seo.description,
     canonical: seo.canonical,
     image: seo.image,
+    imageAlt: `${SITE_NAME} — ${seo.description}`,
     locale: seo.locale,
+    localeAlternates: seo.localeAlternates ?? [],
+    hreflang: seo.hreflang ?? [],
     type: "website",
   });
   const jsonLdTags = seo.structuredData.map((obj) => ({

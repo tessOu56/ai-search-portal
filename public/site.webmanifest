@@ -1,0 +1,29 @@
+{
+  "name": "AI Search Portal",
+  "short_name": "AI Portal",
+  "description": "AI-assisted data catalog search with permissions, APIs, and human-reviewed access.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#3a2a18",
+  "theme_color": "#6b9e4e",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

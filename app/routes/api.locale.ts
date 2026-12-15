@@ -1,8 +1,12 @@
 import type { ActionFunctionArgs } from "react-router";
 import { redirect } from "react-router";
 
-import { localeCookie } from "~/shared/i18n";
-import { safeInternalRedirectPath } from "~/shared/utils/safe-url";
+import { type Locale, localeCookie } from "~/shared/i18n";
+import { localizedMarketingPath } from "~/shared/locale-path";
+import {
+  safeInternalRedirectPath,
+  tryParseRelativeAppPath,
+} from "~/shared/utils/safe-url";
 
 const SUPPORTED = ["zh-TW", "en"] as const;
 
@@ -15,13 +19,22 @@ export async function action({ request }: ActionFunctionArgs) {
   const nextRaw = form.get("next");
   const nextUrl =
     typeof nextRaw === "string" ? nextRaw : request.headers.get("Referer");
-  const path = safeInternalRedirectPath(nextUrl, new URL(request.url).origin);
+  const origin = new URL(request.url).origin;
+  const trimmedNext = typeof nextRaw === "string" ? nextRaw.trim() : "";
+  const explicitPath = trimmedNext
+    ? tryParseRelativeAppPath(trimmedNext)
+    : null;
+  const path = explicitPath ?? safeInternalRedirectPath(nextUrl, origin);
+  const localeValue = locale as Locale;
 
   if (
     typeof locale === "string" &&
     SUPPORTED.includes(locale as (typeof SUPPORTED)[number])
   ) {
-    return redirect(path, {
+    const redirectPath = explicitPath
+      ? localizedMarketingPath(path, localeValue)
+      : path;
+    return redirect(redirectPath, {
       headers: {
         "Set-Cookie": await localeCookie.serialize(locale),
       },

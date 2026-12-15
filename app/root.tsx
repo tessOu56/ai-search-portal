@@ -19,12 +19,14 @@ import { authenticateRequest } from "~/services/auth.server";
 import { isDemoLoginEnabled } from "~/services/demo-login.server";
 import { getLocale, getTranslations, type Locale } from "~/shared/i18n";
 import { I18nProvider } from "~/shared/i18n/context";
+import { WEB_MANIFEST_PATH } from "~/shared/site-brand";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
 import fontFacesHref from "~/styles/fontfaces.css?url";
 
 import appPackage from "../package.json";
 
 export const links: LinksFunction = () => [
+  { rel: "manifest", href: WEB_MANIFEST_PATH },
   { rel: "icon", href: "/favicon.ico", sizes: "any" },
   { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
   { rel: "icon", href: "/favicon-16.png", type: "image/png", sizes: "16x16" },

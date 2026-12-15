@@ -26,6 +26,10 @@ function toAppPath(url: URL): string | null {
   return path;
 }
 
+export function tryParseRelativeAppPath(candidate: string): string | null {
+  return parseRelativeAppPath(candidate);
+}
+
 function parseRelativeAppPath(candidate: string): string | null {
   if (!candidate.startsWith("/") || candidate.startsWith("//")) return null;
   try {

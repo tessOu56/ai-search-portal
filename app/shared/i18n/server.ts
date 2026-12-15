@@ -1,5 +1,7 @@
 import { createCookie } from "react-router";
 
+import { localeForMarketingPath } from "~/shared/locale-path";
+
 const LOCALE_COOKIE = "locale";
 const DEFAULT_LOCALE = "zh-TW";
 const SUPPORTED_LOCALES = ["zh-TW", "en"] as const;
@@ -13,9 +15,16 @@ export const localeCookie = createCookie(LOCALE_COOKIE, {
   secure: import.meta.env.PROD,
 });
 
-type RequestLike = { headers: { get(name: string): string | null } };
+type RequestLike = {
+  headers: { get(name: string): string | null };
+  url?: string;
+};
 
 export async function getLocale(request: RequestLike): Promise<Locale> {
+  if (request.url) {
+    const fromPath = localeForMarketingPath(new URL(request.url).pathname);
+    if (fromPath) return fromPath;
+  }
   const cookieHeader = request.headers.get("Cookie");
   const cookie: unknown = await localeCookie.parse(cookieHeader);
   if (

@@ -64,7 +64,7 @@ vi.mock("~/shared/i18n/context", () => ({
   useI18n: () => ({
     t: (key: string, vars?: Record<string, string>) => {
       const labels = new Map<string, string>([
-        ["footer.copyright", `© ${vars?.year ?? "2026"} Portal`],
+        ["footer.copyright", `© ${vars?.year ?? "2026"} AI Search Portal`],
         ["footer.version", `v${vars?.version ?? "1.0.0"}`],
         ["footer.vitals", "Web Vitals"],
         ["footer.synthetic", "Demo data"],

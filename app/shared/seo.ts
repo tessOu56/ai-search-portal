@@ -1,9 +1,21 @@
+import type { HreflangEntry } from "~/shared/locale-path";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  SITE_AUTHOR,
+  SITE_NAME,
+} from "~/shared/site-brand";
+
 export type SeoMetaInput = {
   title: string;
   description: string;
   canonical: string;
   image?: string;
+  imageAlt?: string;
   locale?: string;
+  localeAlternates?: string[];
+  hreflang?: HreflangEntry[];
+  siteName?: string;
   type?: "website" | "article";
 };
 
@@ -14,11 +26,13 @@ export type SeoLoaderData = {
   canonical: string;
   image?: string;
   locale: string;
+  localeAlternates?: string[];
+  hreflang?: HreflangEntry[];
   structuredData: Record<string, unknown>[];
 };
 
 const DEFAULT_SEO: SeoLoaderData = {
-  title: "Portal",
+  title: SITE_NAME,
   description: "用一句話問資料目錄、權限與 API",
   canonical: "",
   locale: "zh_TW",
@@ -36,10 +50,25 @@ function toStructuredData(
   );
 }
 
+function stringField(raw: unknown, fallback: string): string {
+  return typeof raw === "string" ? raw : fallback;
+}
+
+function parseHreflang(raw: unknown): HreflangEntry[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.filter(
+    (x): x is HreflangEntry =>
+      typeof x === "object" &&
+      x !== null &&
+      typeof (x as HreflangEntry).href === "string" &&
+      typeof (x as HreflangEntry).hrefLang === "string"
+  );
+}
+
 /**
  * 從 loader data 取出 SEO 欄位並補預設值，供 meta 使用，避免在 route 內做型別斷言。
  */
-// eslint-disable-next-line complexity -- data shape branches for title/description/canonical/locale/image/structuredData
+// eslint-disable-next-line complexity -- optional image/localeAlternates/hreflang branches
 export function getSeoFromLoader(
   data: unknown,
   defaults: Partial<SeoLoaderData> = {}
@@ -49,28 +78,28 @@ export function getSeoFromLoader(
   if (!d) return { ...DEFAULT_SEO, ...defaults };
   const imageVal =
     typeof d.image === "string" ? d.image : (defaults.image ?? undefined);
+  const localeAlternates = Array.isArray(d.localeAlternates)
+    ? d.localeAlternates.filter((x): x is string => typeof x === "string")
+    : undefined;
+  const hreflang = parseHreflang(d.hreflang);
   return {
-    title:
-      typeof d.title === "string"
-        ? d.title
-        : (defaults.title ?? DEFAULT_SEO.title),
-    description:
-      typeof d.description === "string"
-        ? d.description
-        : (defaults.description ?? DEFAULT_SEO.description),
-    canonical:
-      typeof d.canonical === "string"
-        ? d.canonical
-        : (defaults.canonical ?? DEFAULT_SEO.canonical),
+    title: stringField(d.title, defaults.title ?? DEFAULT_SEO.title),
+    description: stringField(
+      d.description,
+      defaults.description ?? DEFAULT_SEO.description
+    ),
+    canonical: stringField(
+      d.canonical,
+      defaults.canonical ?? DEFAULT_SEO.canonical
+    ),
     ...(imageVal !== undefined && { image: imageVal }),
-    locale:
-      typeof d.locale === "string"
-        ? d.locale
-        : (defaults.locale ?? DEFAULT_SEO.locale),
+    locale: stringField(d.locale, defaults.locale ?? DEFAULT_SEO.locale),
     structuredData: toStructuredData(
       d.structuredData,
       defaults.structuredData ?? DEFAULT_SEO.structuredData
     ),
+    ...(localeAlternates && { localeAlternates }),
+    ...(hreflang && { hreflang }),
   };
 }
 
@@ -80,7 +109,7 @@ export type MetaDescriptor =
   | { title: string }
   | { name: string; content: string }
   | { property: string; content: string }
-  | { tagName: "link"; rel: string; href: string }
+  | { tagName: "link"; rel: string; href: string; hrefLang?: string }
   | { "script:ld+json": Record<string, unknown> };
 
 /**
@@ -112,29 +141,62 @@ export function buildSeoMeta(input: SeoMetaInput): MetaDescriptor[] {
     description,
     canonical,
     image,
+    imageAlt,
     locale = "zh_TW",
+    localeAlternates = [],
+    hreflang = [],
+    siteName = SITE_NAME,
     type = "website",
   } = input;
+  const ogLocale = locale.replace("-", "_");
   const tags: MetaDescriptor[] = [
     { title },
     { name: "description", content: description },
     { tagName: "link", rel: "canonical", href: canonical },
     { property: "og:type", content: type },
+    { property: "og:site_name", content: siteName },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:url", content: canonical },
-    { property: "og:locale", content: locale.replace("-", "_") },
+    { property: "og:locale", content: ogLocale },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ];
+  for (const alt of localeAlternates) {
+    tags.push({
+      property: "og:locale:alternate",
+      content: alt.replace("-", "_"),
+    });
+  }
+  for (const link of hreflang) {
+    tags.push({
+      tagName: "link",
+      rel: "alternate",
+      href: link.href,
+      hrefLang: link.hrefLang,
+    });
+  }
   if (image) {
+    const alt = imageAlt ?? `${siteName} — ${description}`;
     tags.push(
       { property: "og:image", content: image },
-      { name: "twitter:image", content: image }
+      { property: "og:image:width", content: String(OG_IMAGE_WIDTH) },
+      { property: "og:image:height", content: String(OG_IMAGE_HEIGHT) },
+      { property: "og:image:alt", content: alt },
+      { name: "twitter:image", content: image },
+      { name: "twitter:image:alt", content: alt }
     );
   }
   return tags;
+}
+
+function authorPerson(): Record<string, unknown> {
+  return {
+    "@type": "Person",
+    name: SITE_AUTHOR.name,
+    sameAs: [SITE_AUTHOR.linkedIn, SITE_AUTHOR.github],
+  };
 }
 
 /**
@@ -143,14 +205,16 @@ export function buildSeoMeta(input: SeoMetaInput): MetaDescriptor[] {
 export function buildJsonLdWebSite(
   origin: string,
   name: string,
-  description: string
+  description: string,
+  options?: { inLanguage?: string | string[] }
 ): Record<string, unknown> {
-  return {
+  const site: Record<string, unknown> = {
     "@context": SCHEMA_ORG_CONTEXT,
     "@type": "WebSite",
     name,
     description,
     url: origin,
+    author: authorPerson(),
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -160,6 +224,36 @@ export function buildJsonLdWebSite(
       "query-input": "required name=search_term_string",
     },
   };
+  if (options?.inLanguage) site.inLanguage = options.inLanguage;
+  return site;
+}
+
+/**
+ * Schema.org WebApplication — product-level structured data for the portal.
+ */
+export function buildJsonLdWebApplication(
+  origin: string,
+  name: string,
+  description: string,
+  options?: { inLanguage?: string | string[] }
+): Record<string, unknown> {
+  const app: Record<string, unknown> = {
+    "@context": SCHEMA_ORG_CONTEXT,
+    "@type": "WebApplication",
+    name,
+    description,
+    url: origin,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    author: authorPerson(),
+  };
+  if (options?.inLanguage) app.inLanguage = options.inLanguage;
+  return app;
+}
+
+/** Absolute Open Graph image URL for the current deployment origin. */
+export function getDefaultOgImageUrl(origin: string): string {
+  return new URL("/og-image.png", `${origin}/`).toString();
 }
 
 /**

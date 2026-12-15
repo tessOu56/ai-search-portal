@@ -117,11 +117,11 @@ Rules = always-on；Skills = 任務型。衝突時 **AGENTS.md > AGENT_CAPABILIT
 
 ## 7. Agent 協作實作階段（本 repo）
 
-| 階段 | 內容                                       | 出口條件                                        |
-| ---- | ------------------------------------------ | ----------------------------------------------- |
-| AC-0 | 本檔 + 三 skills + hooks                   | ✅ 檔案就緒                                     |
+| 階段 | 內容                                       | 出口條件                                             |
+| ---- | ------------------------------------------ | ---------------------------------------------------- |
+| AC-0 | 本檔 + 三 skills + hooks                   | ✅ 檔案就緒                                          |
 | AC-1 | 手動驗證一輪 sessionStart + pr-gate prompt | 新 session 看見 README／local-dev 指標；跑過 pr-gate |
-| AC-2 | 契約變更慣例寫入 CONTRIBUTING 或 PR 範本   | AGENTS 已連結本檔；PR 描述可貼 §4 prompt        |
+| AC-2 | 契約變更慣例寫入 CONTRIBUTING 或 PR 範本   | AGENTS 已連結本檔；PR 描述可貼 §4 prompt             |
 
 ---
 

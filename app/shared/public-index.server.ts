@@ -1,5 +1,6 @@
 import { listAllMetadataSummaries } from "~/services/metadata.server";
 import { getReleaseNotes } from "~/shared/release-notes.server";
+import { SEO_TAGLINE_EN, SEO_TAGLINE_ZH, SITE_NAME } from "~/shared/site-brand";
 
 export type PublicIndexPage = {
   path: string;
@@ -22,12 +23,31 @@ export function listPublicIndexPages(): PublicIndexPage[] {
   const staticPages: PublicIndexPage[] = [
     {
       path: "/",
-      title: "Portal",
-      titleZh: "Portal",
-      description:
-        "Ask a data catalog about access, APIs, and sources. LUI-guided answers with next steps.",
-      descriptionZh:
-        "用一句話問資料目錄、權限與 API。LUI 引導可信解答與下一步。",
+      title: SITE_NAME,
+      titleZh: SITE_NAME,
+      description: SEO_TAGLINE_EN,
+      descriptionZh: SEO_TAGLINE_ZH,
+    },
+    {
+      path: "/en",
+      title: SITE_NAME,
+      titleZh: SITE_NAME,
+      description: SEO_TAGLINE_EN,
+      descriptionZh: SEO_TAGLINE_ZH,
+    },
+    {
+      path: "/about",
+      title: `About · ${SITE_NAME}`,
+      titleZh: `關於 · ${SITE_NAME}`,
+      description: SEO_TAGLINE_EN,
+      descriptionZh: SEO_TAGLINE_ZH,
+    },
+    {
+      path: "/en/about",
+      title: `About · ${SITE_NAME}`,
+      titleZh: `關於 · ${SITE_NAME}`,
+      description: SEO_TAGLINE_EN,
+      descriptionZh: SEO_TAGLINE_ZH,
     },
     {
       path: "/developers",
