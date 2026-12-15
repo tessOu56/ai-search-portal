@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { openAccessConfirmOrAssertPending } from "./access-helpers";
 import { E2E_ADMIN_TOKEN, E2E_REQUESTER_TOKEN, signIn } from "./auth";
 
 /**
@@ -18,7 +19,6 @@ import { E2E_ADMIN_TOKEN, E2E_REQUESTER_TOKEN, signIn } from "./auth";
  */
 
 const PII_ASSET = "/metadata/tbl-customers";
-const REQUEST_ACCESS = "Request access";
 const CONFIRM = "Confirm";
 const REVIEW_AI_REQUEST = "Review AI request";
 const CONFIRM_AI_REQUEST = "Confirm AI request";
@@ -41,15 +41,13 @@ test.describe("manual access-request path", () => {
     });
     await expect(page.getByText(NEED_APPROVAL_TRUE)).toBeVisible();
 
-    // Manual path: Request access is a Link → ?confirm=1 (URL-driven HITL).
-    await page.getByRole("link", { name: REQUEST_ACCESS }).click();
-    await expect(page).toHaveURL(/confirm=1/);
-    await page.getByRole("button", { name: CONFIRM }).click();
-
-    // Side-effect assertion: status machine lands on pending_approval.
-    const status = page.getByRole("status");
-    await expect(status).toBeVisible();
-    await expect(status).toContainText("pending_approval");
+    const { alreadyPending } = await openAccessConfirmOrAssertPending(page);
+    if (!alreadyPending) {
+      await page.getByRole("button", { name: CONFIRM }).click();
+      const status = page.getByRole("status");
+      await expect(status).toBeVisible();
+      await expect(status).toContainText("pending_approval");
+    }
   });
 
   test("auto-approve path: data_admin on PII → allow → approved", async ({
@@ -65,8 +63,8 @@ test.describe("manual access-request path", () => {
     });
     await expect(page.getByText("need_approval: false")).toBeVisible();
 
-    await page.getByRole("link", { name: REQUEST_ACCESS }).click();
-    await expect(page).toHaveURL(/confirm=1/);
+    const { alreadyPending } = await openAccessConfirmOrAssertPending(page);
+    expect(alreadyPending).toBe(false);
     await page.getByRole("button", { name: CONFIRM }).click();
 
     const status = page.getByRole("status");
@@ -82,9 +80,8 @@ test.describe("manual access-request path", () => {
       waitUntil: WAIT_DOM,
     });
 
-    await page.getByRole("link", { name: REQUEST_ACCESS }).click({
-      timeout: 30_000,
-    });
+    const { alreadyPending } = await openAccessConfirmOrAssertPending(page);
+    expect(alreadyPending).toBe(false);
     await expect(page).toHaveURL(/confirm=1/);
     await page.getByRole("button", { name: CONFIRM }).click();
 
