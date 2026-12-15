@@ -1,6 +1,6 @@
 # Agent 協作 — ai-search-portal
 
-> 產品 how-to：[PROJECT-PLAN.md](./PROJECT-PLAN.md)（not phase SSOT）  
+> 產品 how-to：[docs/runbooks/local-dev.md](./runbooks/local-dev.md) · [README.md](./README.md)（not planning SSOT）
 > 能力邊界：[AGENT_CAPABILITIES.md](../AGENT_CAPABILITIES.md)  
 > 公開敘述：[PUBLIC-NARRATIVE.md](./PUBLIC-NARRATIVE.md)  
 > Live journey：[RESUME-DEMO.md](./RESUME-DEMO.md)  
@@ -11,7 +11,7 @@
 ## 1. 進入順序（每次 session）
 
 1. [AGENTS.md](../AGENTS.md)
-2. [RESUME-DEMO.md](./RESUME-DEMO.md) — 保護 Journey C；[PROJECT-PLAN.md](./PROJECT-PLAN.md) 只當 how-to
+2. [RESUME-DEMO.md](./RESUME-DEMO.md) — 保護 Journey C；[runbooks/local-dev.md](./runbooks/local-dev.md) — setup／pr-gate
 3. [platform-inbox/CURRENT.md](./platform-inbox/CURRENT.md) — P0／P1 ticket（**local-only / gitignored**；若無則跳過）
 4. 任務相關：`specs/`、`docs/architecture/ai-product/`
 5. 載入 skill（見 §2）— 僅在任務匹配時
@@ -37,7 +37,7 @@
 | `sessionStart`         | `.cursor/hooks/session-context.ps1`       | 注入當前 repo、RESUME-DEMO／how-to 連結     |
 | `beforeShellExecution` | `.cursor/hooks/guard-destructive-git.ps1` | 阻擋 `git push --force`、`git reset --hard` |
 
-驗證：新開 agent chat，確認 context 提及 `docs/PROJECT-PLAN.md`；嘗試 `git reset --hard` 應被擋（測試後勿真的執行破壞指令）。
+驗證：新開 agent chat，確認 context 提及 `docs/README.md`／`local-dev`；嘗試 `git reset --hard` 應被擋（測試後勿真的執行破壞指令）。
 
 ---
 
@@ -120,7 +120,7 @@ Rules = always-on；Skills = 任務型。衝突時 **AGENTS.md > AGENT_CAPABILIT
 | 階段 | 內容                                       | 出口條件                                        |
 | ---- | ------------------------------------------ | ----------------------------------------------- |
 | AC-0 | 本檔 + 三 skills + hooks                   | ✅ 檔案就緒                                     |
-| AC-1 | 手動驗證一輪 sessionStart + pr-gate prompt | 新 session 看見 PROJECT-PLAN 指標；跑過 pr-gate |
+| AC-1 | 手動驗證一輪 sessionStart + pr-gate prompt | 新 session 看見 README／local-dev 指標；跑過 pr-gate |
 | AC-2 | 契約變更慣例寫入 CONTRIBUTING 或 PR 範本   | AGENTS 已連結本檔；PR 描述可貼 §4 prompt        |
 
 ---

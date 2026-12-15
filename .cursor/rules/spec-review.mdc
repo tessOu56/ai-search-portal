@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Spec review（執行層）
 
-**Canonical**：[docs/spec-review.md](docs/spec-review.md)（portal 落地）與 develop-md `ai-skills/spec-review/SKILL.md`（跨 repo workflow）。本規則不重複定義流程。
+**Canonical**：[docs/spec-review.md](docs/spec-review.md)（portal 落地）。封存參考：`platform-command/archive/develop-md/ai-skills/spec-review/`（frozen，非 SSOT）。本規則不重複定義流程。
 
 ## MUST
 

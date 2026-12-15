@@ -4,7 +4,7 @@
 
 本文件為 **feature / ticket 開工前**的規格審查標準，與 [code-review-spec.md](code-review-spec.md)（**階段後**規格對齊）互補、不重複。目的：先確認 spec 完整、無 drift、影響面清楚，再動程式碼。適用對象：**開發者**與 **AI（Coding / Review Agent）**。
 
-Canonical workflow（工具無關、跨 repo）：[develop-md/ai-skills/spec-review/SKILL.md](https://github.com/tessOu56/develop-md/blob/main/ai-skills/spec-review/SKILL.md)。本文件只定義 portal 內的落地細節。
+Workflow SSOT：本文件 + [code-review/spec-reviews/README.md](../code-review/spec-reviews/README.md)。歷史模板已封存於 platform-command `archive/develop-md/ai-skills/spec-review/`（frozen，非 active link）。
 
 ---
 
@@ -26,7 +26,7 @@ Canonical workflow（工具無關、跨 repo）：[develop-md/ai-skills/spec-rev
 
 ## 3. 產出與存放
 
-- 報告依 [develop-md 模板](https://github.com/tessOu56/develop-md/blob/main/ai-skills/spec-review/templates/spec-review-report.md) 填寫，存 [code-review/spec-reviews/](../code-review/spec-reviews/)，檔名 `YYYY-MM-DD-<slug>.md`。
+- 報告格式見 [code-review/spec-reviews/README.md](../code-review/spec-reviews/README.md)，存 [code-review/spec-reviews/](../code-review/spec-reviews/)，檔名 `YYYY-MM-DD-<slug>.md`。
 - 報告 §8（spec impact 摘要）於 PR 時貼入 PR template 對應欄位。
 - 審查發現的既存問題若不在本 feature 範圍：登錄 `code-review/issues.md`（CR-xxx），不順手改。
 
@@ -36,5 +36,5 @@ Canonical workflow（工具無關、跨 repo）：[develop-md/ai-skills/spec-rev
 | ------------------------- | ---------------- | ---------------------------------------------------- |
 | **Spec review（本文件）** | 開工前           | code-review/spec-reviews/                            |
 | Code review               | 階段後 / PR 前   | [code-review-spec.md](code-review-spec.md) ＋ CR-xxx |
-| Architecture review       | 季度 / wave 收尾 | develop-md `reports/architecture-reviews/`           |
+| Architecture review       | 季度 / wave 收尾 | platform-command `library/`／`planning/`（private） |
 | PR 守門                   | 每個 PR          | `.github/pull_request_template.md` spec impact 欄    |
