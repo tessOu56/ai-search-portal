@@ -1,6 +1,7 @@
 import { inferIndustryFacetsFromText } from "@ai-search-portal/contracts";
 import { Link, useLocation, useRouteLoaderData } from "react-router";
 
+import { ChatRequestIdCopy } from "~/components/shared/chat/ChatRequestIdCopy";
 import { Button } from "~/components/ui/Button";
 import { Panel } from "~/components/ui/Panel";
 import { Stack } from "~/components/ui/Stack";
@@ -22,6 +23,10 @@ export type AiFallbackPanelProps = {
   types?: string[];
   /** Why the manual path opened — adjusts copy only; URLs stay the same. */
   reason?: AiFallbackReason;
+  /** Correlates this degraded path with server logs when support is involved. */
+  requestId?: string;
+  /** Re-run the same query on the AI path (timeout / transient errors). */
+  onRetry?: () => void;
 };
 
 const REASON_TITLE: Record<AiFallbackReason, string> = {
@@ -60,6 +65,8 @@ export function AiFallbackPanel({
   query,
   types = ["API", "Dataset"],
   reason = "error",
+  requestId,
+  onRetry,
 }: AiFallbackPanelProps) {
   const { t } = useI18n();
   const location = useLocation();
@@ -91,7 +98,20 @@ export function AiFallbackPanel({
           <p className="max-w-2xl text-type-14 text-muted-foreground">
             {t(REASON_DESCRIPTION[reason])}
           </p>
+          {requestId ? <ChatRequestIdCopy requestId={requestId} /> : null}
         </header>
+        {onRetry && reason === "timeout" ? (
+          <div>
+            <Button
+              type="button"
+              size="sm"
+              data-testid="chat-retry-ai"
+              onClick={onRetry}
+            >
+              {t("chat.retry")}
+            </Button>
+          </div>
+        ) : null}
         {reason === "unauthenticated" && loginHref ? (
           <div>
             <Button asChild size="sm">

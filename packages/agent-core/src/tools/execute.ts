@@ -61,7 +61,8 @@ function matchItems(
 
 /** GET Items API and keyword-filter list (in-memory; no search endpoint yet). */
 export async function executeItemsLookup(
-  query: string
+  query: string,
+  context?: { requestId?: string }
 ): Promise<ItemsLookupResult> {
   const url = itemsApiUrl();
   const timeoutMs = Number.parseInt(
@@ -71,9 +72,13 @@ export async function executeItemsLookup(
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), timeoutMs);
   try {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (context?.requestId) {
+      headers["X-Request-Id"] = context.requestId;
+    }
     const res = await fetch(url, {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers,
       signal: ac.signal,
     });
     if (!res.ok) {
@@ -160,7 +165,8 @@ function matchMetadata(
 
 /** GET Metadata API and keyword-filter list. */
 export async function executeMetadataLookup(
-  query: string
+  query: string,
+  context?: { requestId?: string }
 ): Promise<MetadataLookupResult> {
   const url = new URL(metadataApiUrl());
   url.searchParams.set("q", query.trim());
@@ -171,9 +177,13 @@ export async function executeMetadataLookup(
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), timeoutMs);
   try {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (context?.requestId) {
+      headers["X-Request-Id"] = context.requestId;
+    }
     const res = await fetch(url.toString(), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers,
       signal: ac.signal,
     });
     if (!res.ok) {

@@ -49,6 +49,7 @@ export type AssistantTurnProps = {
   showContinue?: boolean;
   error?: string | null;
   fallbackReason?: import("./AiFallbackPanel").AiFallbackReason;
+  onRetry?: () => void;
 };
 
 const LOW_CONFIDENCE_THRESHOLD = 0.45;
@@ -148,10 +149,14 @@ function TurnError({
   query,
   error,
   reason = "error",
+  requestId,
+  onRetry,
 }: {
   query: string;
   error: string;
   reason?: import("./AiFallbackPanel").AiFallbackReason;
+  requestId?: string;
+  onRetry?: () => void;
 }) {
   const { t } = useI18n();
   const fallbackReason =
@@ -162,7 +167,11 @@ function TurnError({
     // Single prompt with an in-panel login CTA (avoid yellow bar + panel duplicate).
     return (
       <div data-testid="chat-login-required">
-        <FallbackPanel query={query} reason="unauthenticated" />
+        <FallbackPanel
+          query={query}
+          reason="unauthenticated"
+          requestId={requestId}
+        />
       </div>
     );
   }
@@ -175,7 +184,12 @@ function TurnError({
         <AlertTitle>{t("chat.error.title")}</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
-      <FallbackPanel query={query} reason={fallbackReason ?? "error"} />
+      <FallbackPanel
+        query={query}
+        reason={fallbackReason ?? "error"}
+        requestId={requestId}
+        onRetry={onRetry}
+      />
     </>
   );
 }
@@ -422,6 +436,7 @@ export function AssistantTurn({
   showContinue = false,
   error = null,
   fallbackReason,
+  onRetry,
 }: AssistantTurnProps) {
   const hasNextActions = Boolean(nextActions && nextActions.length > 0);
   // Fixture nextActions already own primary/secondary CTAs — avoid duplicate catalog chips.
@@ -442,7 +457,7 @@ export function AssistantTurn({
       data-chat-outcome={outcome}
       className="w-full max-w-3xl space-y-space-16"
     >
-      {requestId ? (
+      {requestId && outcome === "answered" ? (
         <span className="sr-only" data-testid="chat-request-id">
           {requestId}
         </span>
@@ -456,10 +471,17 @@ export function AssistantTurn({
           reason={
             fallbackReason ?? inferFallbackReason(error, confidence) ?? "error"
           }
+          requestId={requestId}
+          onRetry={onRetry}
         />
       ) : null}
       {!error && resolvedFallback ? (
-        <FallbackPanel query={query} reason={resolvedFallback} />
+        <FallbackPanel
+          query={query}
+          reason={resolvedFallback}
+          requestId={requestId}
+          onRetry={onRetry}
+        />
       ) : null}
       {!isStreaming ? (
         <NextSteps steps={nextSteps} actions={nextActions} />

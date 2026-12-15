@@ -6,7 +6,9 @@ import {
 
 import {
   createChatRequestId,
+  logChatRequestComplete,
   readChatInjectDelayMs,
+  readChatInjectRetrievalDelayMs,
   sleepMs,
 } from "./chat-observability.js";
 import {
@@ -45,13 +47,14 @@ function toolStatusPart(tool: string, status: string): SseEventPart | null {
 }
 
 async function* emitItemsLookupEvents(
-  query: string
+  query: string,
+  requestId?: string
 ): AsyncGenerator<SseEventPart> {
   const started = toolStatusPart("items.lookup", "started");
   if (started) {
     yield started;
   }
-  const result = await executeItemsLookup(query);
+  const result = await executeItemsLookup(query, { requestId });
   const done = toolStatusPart(
     "items.lookup",
     result.ok ? "completed" : "failed"
@@ -62,13 +65,14 @@ async function* emitItemsLookupEvents(
 }
 
 async function* emitMetadataLookupEvents(
-  query: string
+  query: string,
+  requestId?: string
 ): AsyncGenerator<SseEventPart> {
   const started = toolStatusPart("metadata.lookup", "started");
   if (started) {
     yield started;
   }
-  const result = await executeMetadataLookup(query);
+  const result = await executeMetadataLookup(query, { requestId });
   const done = toolStatusPart(
     "metadata.lookup",
     result.ok ? "completed" : "failed"
@@ -87,6 +91,8 @@ export async function* streamChatInternalEvents(args: {
   requestId?: string;
   /** Override env AGENT_CHAT_INJECT_DELAY_MS (tests). */
   injectDelayMs?: number;
+  /** Override env AGENT_CHAT_INJECT_RETRIEVAL_DELAY_MS (tests). */
+  injectRetrievalDelayMs?: number;
   /** Active context pack for pack-aware local RAG */
   packId?: string;
   /** Phase 3：是否發出 rag.search tool_status */
@@ -112,6 +118,9 @@ export async function* streamChatInternalEvents(args: {
   } = args;
   const requestId = args.requestId ?? createChatRequestId();
   const injectDelayMs = args.injectDelayMs ?? readChatInjectDelayMs();
+  const injectRetrievalDelayMs =
+    args.injectRetrievalDelayMs ?? readChatInjectRetrievalDelayMs();
+  const streamStarted = performance.now();
 
   const traceSession = beginChatTrace({ traceId, query });
 
@@ -131,6 +140,9 @@ export async function* streamChatInternalEvents(args: {
   }
 
   const retrievalStarted = performance.now();
+  if (injectRetrievalDelayMs > 0) {
+    await sleepMs(injectRetrievalDelayMs);
+  }
   const rag = runLocalRag(query, { packId, ...retrieveOptions });
   const fixture = buildLuiResponse(query, {
     ragHits: rag.hits,
@@ -149,11 +161,10 @@ export async function* streamChatInternalEvents(args: {
     : null;
   const response = llm?.response ?? fixture;
   const agentMode = llm ? agentModeLabel(llmMode) : "offline_fixture";
-  const modelMs = Math.round(performance.now() - modelStarted);
-
   if (injectDelayMs > 0) {
     await sleepMs(injectDelayMs);
   }
+  const modelMs = Math.round(performance.now() - modelStarted);
 
   const postStarted = performance.now();
   const outcome = response.outcome ?? "answered";
@@ -178,11 +189,11 @@ export async function* streamChatInternalEvents(args: {
   };
 
   if (runItemsLookup) {
-    yield* emitItemsLookupEvents(query);
+    yield* emitItemsLookupEvents(query, requestId);
   }
 
   if (runMetadataLookup) {
-    yield* emitMetadataLookupEvents(query);
+    yield* emitMetadataLookupEvents(query, requestId);
   }
 
   if (emitMockToolStatus) {
@@ -246,6 +257,13 @@ export async function* streamChatInternalEvents(args: {
     requestId,
     stageTimingsMs: metaPayload.stageTimingsMs,
     outcome,
+  });
+  logChatRequestComplete({
+    requestId,
+    traceId,
+    outcome,
+    stageTimingsMs,
+    totalMs: Math.round(performance.now() - streamStarted),
   });
   yield { event: "internal.done", data: "{}" };
 }

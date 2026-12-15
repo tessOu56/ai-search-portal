@@ -42,4 +42,14 @@ describe("api.chat loader — query contract", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toContain("text/event-stream");
   });
+
+  it("echoes client requestId on the SSE response", () => {
+    const requestId = "00000000-0000-4000-8000-0000000000aa";
+    const response = call(
+      `http://localhost/api/chat?q=orders&requestId=${requestId}`,
+      authHeaders(TEST_REQUESTER_TOKEN)
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-request-id")).toBe(requestId);
+  });
 });

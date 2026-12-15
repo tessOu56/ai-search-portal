@@ -93,6 +93,8 @@ test.describe("AI search timeout degradation", () => {
     const takeover = page.getByTestId("ai-fallback-takeover");
     await expect(takeover).toHaveAttribute("href", /intent=ai-fallback/);
     await expect(page.getByRole("alert")).toContainText(/timed out/i);
+    await expect(page.getByTestId("chat-request-id-visible")).toBeVisible();
+    await expect(page.getByTestId("chat-retry-ai")).toBeVisible();
     await expect(page.getByTestId(ASSISTANT_TURN)).not.toHaveAttribute(
       "data-chat-outcome",
       "no_result"
