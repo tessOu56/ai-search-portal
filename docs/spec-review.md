@@ -36,5 +36,5 @@ Workflow SSOT：本文件 + [code-review/spec-reviews/README.md](../code-review/
 | ------------------------- | ---------------- | ---------------------------------------------------- |
 | **Spec review（本文件）** | 開工前           | code-review/spec-reviews/                            |
 | Code review               | 階段後 / PR 前   | [code-review-spec.md](code-review-spec.md) ＋ CR-xxx |
-| Architecture review       | 季度 / wave 收尾 | platform-command `library/`／`planning/`（private） |
+| Architecture review       | 季度 / wave 收尾 | platform-command `library/`／`planning/`（private）  |
 | PR 守門                   | 每個 PR          | `.github/pull_request_template.md` spec impact 欄    |

@@ -11,6 +11,7 @@ import {
   loginPath,
 } from "~/shared/api/paths";
 import { useI18n } from "~/shared/i18n/context";
+import { SITE_AUTHOR } from "~/shared/site-brand";
 
 type RootData = {
   locale: string;
@@ -45,6 +46,26 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
     <footer className="border-t border-border py-space-16" role="contentinfo">
       <Container className="flex flex-wrap items-center justify-center gap-space-16 text-center text-type-12 text-muted-foreground md:text-type-14">
         <p>{t("footer.copyright", { year })}</p>
+        <p>
+          {t("footer.built_by")}{" "}
+          <a
+            href={SITE_AUTHOR.linkedIn}
+            className="text-primary underline underline-offset-4"
+            rel="me noopener noreferrer"
+            target="_blank"
+          >
+            {t("footer.built_by_name")}
+          </a>
+          {" · "}
+          <a
+            href={SITE_AUTHOR.github}
+            className="text-primary underline underline-offset-4"
+            rel="me noopener noreferrer"
+            target="_blank"
+          >
+            GitHub
+          </a>
+        </p>
         <p>
           <Link
             to="/release-notes"

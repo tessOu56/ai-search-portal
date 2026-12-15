@@ -19,7 +19,7 @@ test.describe("homepage round-2 UX", () => {
 
   test("requester pending count matches My requests", async ({ page }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
-    await page.goto("/", { waitUntil: WAIT_DOM });
+    await page.goto("/en", { waitUntil: WAIT_DOM });
     const pending = page.getByTestId("home-pending-count");
     await expect(pending).toBeVisible();
     await expect(pending).toContainText(/Pending requests:\s*\d+/i);
@@ -41,7 +41,7 @@ test.describe("homepage round-2 UX", () => {
 
   test("reviewer sees review queue label", async ({ page }) => {
     await signIn(page, E2E_REVIEWER_TOKEN);
-    await page.goto("/", { waitUntil: WAIT_DOM });
+    await page.goto("/en", { waitUntil: WAIT_DOM });
     const pending = page.getByTestId("home-pending-count");
     await expect(pending).toBeVisible();
     await expect(pending).toContainText(/Review queue:\s*\d+/i);

@@ -29,7 +29,7 @@ test.describe("mobile / tablet layout", () => {
 
   test("home tap targets and first screen", async ({ page }, testInfo) => {
     await prepEn(page);
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
 
     const send = page.locator('button[type="submit"][data-star-hot]').first();
@@ -94,7 +94,7 @@ test.describe("mobile / tablet layout", () => {
       "Directory toggle is mobile-only"
     );
     await prepEn(page);
-    await page.goto("/?view=dashboard");
+    await page.goto("/en?view=dashboard");
     const directory = page.getByRole("button", { name: /directory/i });
     await expect(directory).toBeVisible();
     const box = await directory.boundingBox();

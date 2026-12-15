@@ -2,6 +2,7 @@ import type { LoaderFunctionArgs } from "react-router";
 
 import { listPublicIndexPages } from "~/shared/public-index.server";
 import { getOrigin } from "~/shared/seo";
+import { SEO_TAGLINE_EN, SITE_AUTHOR, SITE_NAME } from "~/shared/site-brand";
 
 /**
  * GET /llms.txt — public path list for assistants.
@@ -11,14 +12,23 @@ export function loader({ request }: LoaderFunctionArgs) {
   const origin = getOrigin(request);
   const pages = listPublicIndexPages();
   const lines = [
-    "# Portal",
+    `# ${SITE_NAME}`,
     "",
-    "> AI-accelerated data catalog and access governance (public showcase).",
+    `> ${SEO_TAGLINE_EN}`,
     "> Chat replies are labelled mock fixtures. Do not treat SSE answers as indexed content.",
     "",
     `Site: ${origin}`,
+    `Author: ${SITE_AUTHOR.name} (${SITE_AUTHOR.linkedIn}, ${SITE_AUTHOR.github})`,
     `Sitemap: ${origin}/sitemap.xml`,
     `Index: ${origin}/api/site-meta`,
+    `Manifest: ${origin}/site.webmanifest`,
+    `Open Graph image: ${origin}/og-image.png`,
+    "",
+    "## Locales",
+    `- zh-TW (default): ${origin}/`,
+    `- English home: ${origin}/en`,
+    `- About (zh-TW): ${origin}/about`,
+    `- About (English): ${origin}/en/about`,
     "",
     "## Pages",
     ...pages.map((page) => `- ${origin}${page.path} — ${page.title}`),

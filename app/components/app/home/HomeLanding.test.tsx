@@ -56,7 +56,7 @@ vi.mock("~/shared/i18n/context", () => ({
     locale: "en",
     t: (key: string, vars?: Record<string, string>) => {
       const labels = new Map<string, string>([
-        ["app.title", "Portal"],
+        ["app.title", "AI Search Portal"],
         ["home.title", "Find data you can trust"],
         ["home.tagline", "Ask, then act with sources."],
         ["home.composer.label", "Ask a question"],

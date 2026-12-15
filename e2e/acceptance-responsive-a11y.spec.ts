@@ -56,7 +56,7 @@ for (const vp of VIEWPORTS) {
       page,
     }) => {
       await prepEn(page);
-      await page.goto("/");
+      await page.goto("/en");
       await expect(
         page.getByRole("heading", { level: 1 }).first()
       ).toBeVisible();
@@ -94,7 +94,7 @@ test.describe("acceptance: desktop 200% reflow", () => {
     page,
   }) => {
     await prepEn(page);
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.getByTestId("home-cta-tour")).toBeVisible();
     const send = page.locator('button[type="submit"][data-star-hot]').first();
     const box = await send.boundingBox();

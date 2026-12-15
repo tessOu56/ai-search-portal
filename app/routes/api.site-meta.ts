@@ -1,7 +1,15 @@
 import type { LoaderFunctionArgs } from "react-router";
 
 import { listPublicIndexPages } from "~/shared/public-index.server";
-import { getOrigin } from "~/shared/seo";
+import { getDefaultOgImageUrl, getOrigin } from "~/shared/seo";
+import {
+  OG_IMAGE_PATH,
+  SEO_TAGLINE_EN,
+  SEO_TAGLINE_ZH,
+  SITE_AUTHOR,
+  SITE_NAME,
+  WEB_MANIFEST_PATH,
+} from "~/shared/site-brand";
 
 /**
  * GET /api/site-meta
@@ -13,16 +21,28 @@ export function loader({ request }: LoaderFunctionArgs) {
   const pages = listPublicIndexPages();
 
   const site = {
-    name: "Portal",
-    nameZh: "Portal",
-    description:
-      "Ask a data catalog about access, APIs, and sources. LUI-guided answers with next steps.",
-    descriptionZh: "用一句話問資料目錄、權限與 API。LUI 引導可信解答與下一步。",
+    name: SITE_NAME,
+    nameZh: SITE_NAME,
+    description: SEO_TAGLINE_EN,
+    descriptionZh: SEO_TAGLINE_ZH,
     url: origin,
+    author: {
+      name: SITE_AUTHOR.name,
+      sameAs: [SITE_AUTHOR.linkedIn, SITE_AUTHOR.github],
+    },
+    openGraphImage: getDefaultOgImageUrl(origin),
+    manifest: `${origin}${WEB_MANIFEST_PATH}`,
     sitemap: `${origin}/sitemap.xml`,
     robots: `${origin}/robots.txt`,
     llms: `${origin}/llms.txt`,
+    ogImagePath: OG_IMAGE_PATH,
     locale: ["zh-TW", "en"] as const,
+    routes: {
+      homeZh: `${origin}/`,
+      homeEn: `${origin}/en`,
+      aboutZh: `${origin}/about`,
+      aboutEn: `${origin}/en/about`,
+    },
   };
 
   return Response.json(
