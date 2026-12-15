@@ -19,5 +19,5 @@ export default defineConfig({
     actionTimeout: 45_000,
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  outputDir: "/opt/cursor/artifacts/playwright-live-test-results",
+  outputDir: "/tmp/playwright-live-test-results",
 });

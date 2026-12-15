@@ -218,6 +218,7 @@ test.describe("live Metalcraft tester scenarios", () => {
       if ((await opsCard.count()) > 0) {
         await opsCard
           .getByTestId("access-review-approve-operations")
+          .first()
           .click();
       } else {
         await demoLogin(revPage, "admin");
@@ -297,6 +298,23 @@ test.describe("live Metalcraft tester scenarios", () => {
 
   test("(audit) governance audit trail surface", async ({ page }) => {
     const shots: string[] = [];
+    await demoLogin(page, "reviewer");
+    await page.goto("/access-requests/review?sessionRole=owner", {
+      waitUntil: "domcontentloaded",
+    });
+    await waitForHydration(page);
+    const opsCard = page
+      .getByTestId("access-review-card")
+      .filter({ hasText: /operations|營運/i })
+      .first();
+    if ((await opsCard.count()) > 0) {
+      await opsCard.getByTestId("access-review-approve-operations").click();
+      await expect(page.getByRole("status").first()).toContainText(
+        /approved|核准/i,
+        { timeout: 30_000 }
+      );
+    }
+
     await demoLogin(page, "admin");
     await page.goto("/access-requests/audit", {
       waitUntil: "domcontentloaded",

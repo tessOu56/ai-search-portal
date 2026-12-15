@@ -4,7 +4,7 @@ import {
   getAccessApplicationAsync,
   submitDraftAccessApplicationAsync,
 } from "~/services/access-request-store.server";
-import { appendAuditEvent } from "~/services/audit-log.server";
+import { appendAuditEventAsync } from "~/services/audit-log.server";
 import {
   assertCanMutateOwn,
   authFailureResponse,
@@ -89,16 +89,19 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  appendAuditEvent({
-    action: "access_request.submit",
-    actor: { role: auth.user.opaRole, id: auth.user.id },
-    resource: { type: "metadata_asset", id: updated.data.assetId },
-    decisionId: decision.decision_id,
-    requestId: updated.data.id,
-    outcome: "pending_approval",
-    requireAudit: decision.require_audit,
-    reasons: [...decision.reasons, "draft_submit"],
-  });
+  await appendAuditEventAsync(
+    {
+      action: "access_request.submit",
+      actor: { role: auth.user.opaRole, id: auth.user.id },
+      resource: { type: "metadata_asset", id: updated.data.assetId },
+      decisionId: decision.decision_id,
+      requestId: updated.data.id,
+      outcome: "pending_approval",
+      requireAudit: decision.require_audit,
+      reasons: [...decision.reasons, "draft_submit"],
+    },
+    context
+  );
 
   const body = submitAccessResponseSchema.parse({
     data: {

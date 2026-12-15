@@ -289,6 +289,57 @@ export interface AuditEvent {
 export class D1AuditLog {
   constructor(private readonly db: D1Database) {}
 
+  async appendPersisted(event: {
+    id: string;
+    at: string;
+    action: string;
+    actor: { role: string; id?: string };
+    resource: { type: string; id: string };
+    decisionId: string;
+    requestId?: string;
+    outcome: string;
+    requireAudit: boolean;
+    reasons: string[];
+  }): Promise<void> {
+    await this.db
+      .prepare(
+        `INSERT INTO audit_events (
+          id, action, actor_role, actor_id, resource_type, resource_id,
+          decision_id, request_id, outcome, require_audit, reasons_json, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        event.id,
+        event.action,
+        event.actor.role,
+        event.actor.id ?? null,
+        event.resource.type,
+        event.resource.id,
+        event.decisionId,
+        event.requestId ?? null,
+        event.outcome,
+        event.requireAudit ? 1 : 0,
+        JSON.stringify(event.reasons),
+        event.at
+      )
+      .run();
+  }
+
+  async count(): Promise<number> {
+    const row = await this.db
+      .prepare("SELECT COUNT(*) AS total FROM audit_events")
+      .first<{ total: number }>();
+    return row?.total ?? 0;
+  }
+
+  async listRows(limit = 100): Promise<AuditEventRow[]> {
+    const result = await this.db
+      .prepare("SELECT * FROM audit_events ORDER BY created_at DESC LIMIT ?")
+      .bind(limit)
+      .all<AuditEventRow>();
+    return result.results;
+  }
+
   async append(event: AuditEvent): Promise<void> {
     const id = crypto.randomUUID();
     await this.db

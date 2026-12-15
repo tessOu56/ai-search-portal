@@ -5,7 +5,7 @@ import { ProductPageShell } from "~/components/shared/product/ProductPageShell";
 import { Button } from "~/components/ui/Button";
 import { Callout } from "~/components/ui/Callout";
 import { AuditTrailPanel } from "~/features/accessrequests/AuditTrailPanel";
-import { listAuditEvents } from "~/services/audit-log.server";
+import { listAuditEventsAsync } from "~/services/audit-log.server";
 import {
   authenticateRequest,
   requireAuthRole,
@@ -16,7 +16,7 @@ import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
 import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: LoaderFunctionArgs) {
   const auth = authenticateRequest(request);
   if (!auth.ok) {
     return data(
@@ -48,7 +48,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
   const limit = Number.isNaN(rawLimit) ? 50 : rawLimit;
-  const body = listAuditEventsResponseSchema.parse(listAuditEvents(limit));
+  const body = listAuditEventsResponseSchema.parse(
+    await listAuditEventsAsync(limit, context)
+  );
 
   return data({
     denied: false as const,

@@ -21,7 +21,7 @@ import {
   listAccessApplicationsAsync,
   reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
-import { appendAuditEvent } from "~/services/audit-log.server";
+import { appendAuditEventAsync } from "~/services/audit-log.server";
 import {
   assertCanApproveApplication,
   authenticateRequest,
@@ -175,16 +175,19 @@ export async function action({ request, context }: ActionFunctionArgs) {
     );
   }
 
-  appendAuditEvent({
-    action: auditActionFor(parsed.data.decision),
-    actor: { role: auth.user.opaRole, id: auth.user.id },
-    resource: { type: "metadata_asset", id: updated.data.assetId },
-    decisionId: updated.data.decision?.decision_id ?? `review:${requestId}`,
-    requestId: updated.data.id,
-    outcome: reviewOutcome(parsed.data.decision),
-    requireAudit: true,
-    reasons: [`review:${parsed.data.decision}`],
-  });
+  await appendAuditEventAsync(
+    {
+      action: auditActionFor(parsed.data.decision),
+      actor: { role: auth.user.opaRole, id: auth.user.id },
+      resource: { type: "metadata_asset", id: updated.data.assetId },
+      decisionId: updated.data.decision?.decision_id ?? `review:${requestId}`,
+      requestId: updated.data.id,
+      outcome: reviewOutcome(parsed.data.decision),
+      requireAudit: true,
+      reasons: [`review:${parsed.data.decision}`],
+    },
+    context
+  );
 
   const edited = parsed.data.decision === "edited";
   return data({
