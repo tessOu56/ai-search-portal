@@ -21,7 +21,7 @@ import { Skeleton } from "~/components/ui/Skeleton";
 import { MetadataAssetDetailView } from "~/features/metadata";
 import {
   evaluateMetadataAccess,
-  submitMetadataAccessRequest,
+  submitMetadataAccessRequestAsync,
 } from "~/services/access-policy.server";
 import { getLatestAccessApplicationForAsset } from "~/services/access-request-store.server";
 import { authenticateRequest } from "~/services/auth.server";
@@ -270,7 +270,7 @@ function actionError(message: string, httpStatus: number) {
   );
 }
 
-export async function action({ params, request }: ActionFunctionArgs) {
+export async function action({ params, request, context }: ActionFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) {
     return actionError("Too many requests", 429);
@@ -292,6 +292,7 @@ export async function action({ params, request }: ActionFunctionArgs) {
   }
 
   const purpose = form.get("purpose");
+  const roleRaw = form.get("role");
   const approved = form.get("approved") === "true";
   const asDraft = form.get("asDraft") === "true";
 
@@ -303,17 +304,25 @@ export async function action({ params, request }: ActionFunctionArgs) {
     return actionError("Invalid purpose", 400);
   }
 
+  const role =
+    roleRaw === "analyst" || roleRaw === "data_admin" || roleRaw === "engineer"
+      ? roleRaw
+      : auth.user.opaRole;
+
   const packId = parsePackIdFromRequest(request);
 
-  const result = submitMetadataAccessRequest({
-    assetId,
-    purpose,
-    role: auth.user.opaRole,
-    requesterId: auth.user.id,
-    approved: asDraft ? false : approved,
-    asDraft,
-    packId,
-  });
+  const result = await submitMetadataAccessRequestAsync(
+    {
+      assetId,
+      purpose,
+      role,
+      requesterId: auth.user.id,
+      approved: asDraft ? false : approved,
+      asDraft,
+      packId,
+    },
+    context
+  );
 
   if (!result.ok) {
     return actionError(result.error, result.status);

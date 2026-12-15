@@ -58,6 +58,15 @@
 - **Local RAG**（in-memory docs）：`AGENT_RAG_MODE=local` 再啟動 dev；retrieve 會命中 `packages/agent-core/src/rag/local-store.ts` 內建文件。
 - **Items tool**：另開 `pnpm run dev:api`（port 3001），設定 `AGENT_EXECUTE_TOOLS=1` 或 `ITEMS_API_URL=http://127.0.0.1:3001/api/v1/items`；chat 串流會執行 `items.lookup`。
 - **Offline eval**：`pnpm run test:labs`、`pnpm run eval:offline` → `reports/eval-YYYY-MM-DD.json`（見 `labs/eval-runner/`）。
+
+## Automated acceptance (E2E)
+
+- **Full Playwright suite**（CI 同款）：`pnpm run test:e2e`
+- **Governance + responsive + English copy smoke**（可重跑驗收子集）：`pnpm run test:e2e:acceptance`
+  - `e2e/acceptance-governance.spec.ts` — 申請→審核→狀態、首頁 pending 與 My requests 一致、零 pending 仍有歷史
+  - `e2e/acceptance-responsive-a11y.spec.ts` — 390 / 768 / 820 / 320 / desktop 縮放、鍵盤導覽
+  - `e2e/i18n-content.spec.ts` — 英文頁殘留中文等回歸
+- 需 Node **24.22+** 與 `pnpm install`；Playwright 會自動啟動 `pnpm dev`（見 `playwright.config.ts`）。
 - **Langfuse（可選）**：`pnpm run observability:up` → 在 UI 建立 project keys → `.env.local` 設 `LANGFUSE_*` → `pnpm run observability:smoke` 或一般 chat。見 `labs/observability/README.md`。
 - **Catalog search**：`/catalog-search` — product shell + SDK DataTable.
 - **Motion probe（可選）**：Better Design `motion_probe`（devDependency `@moddingflow/better-design` v1.8.0）。先 `pnpm run dev`，另開終端執行 `pnpm run motion:probe`（預設 `http://localhost:5173`，量測 catalog **Search** 與 **Clear industry filters**；含一輪 `--reduced-motion`）。需 Node ≥22 與 Chrome/Chromium（未設 `CHROME_PATH` 時沿用 Playwright 瀏覽器路徑）。
