@@ -60,6 +60,7 @@
 - **Offline eval**：`pnpm run test:labs`、`pnpm run eval:offline` → `reports/eval-YYYY-MM-DD.json`（見 `labs/eval-runner/`）。
 - **Langfuse（可選）**：`pnpm run observability:up` → 在 UI 建立 project keys → `.env.local` 設 `LANGFUSE_*` → `pnpm run observability:smoke` 或一般 chat。見 `labs/observability/README.md`。
 - **Catalog search**：`/catalog-search` — product shell + SDK DataTable.
+- **Motion probe（可選）**：Better Design `motion_probe`（devDependency `@moddingflow/better-design` v1.8.0）。先 `pnpm run dev`，另開終端執行 `pnpm run motion:probe`（預設 `http://localhost:5173`，量測 catalog **Search** 與 **Clear industry filters**；含一輪 `--reduced-motion`）。需 Node ≥22 與 Chrome/Chromium（未設 `CHROME_PATH` 時沿用 Playwright 瀏覽器路徑）。
 - 架構決策見 [ai-product](../architecture/ai-product/README.md)。
 
 ## 相關文件
