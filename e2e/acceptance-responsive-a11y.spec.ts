@@ -62,7 +62,7 @@ for (const vp of VIEWPORTS) {
       ).toBeVisible();
       await assertNoHorizontalPageScroll(page);
 
-      await page.goto("/catalog-search?q=orders&pack=enterprise-mau");
+      await page.goto("/catalog-search?q=orders&pack=metalcraft-studio");
       await expect(page.locator("table").first()).toBeVisible({
         timeout: 20_000,
       });

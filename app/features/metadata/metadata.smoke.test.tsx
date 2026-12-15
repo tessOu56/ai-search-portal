@@ -49,10 +49,10 @@ describe("metadata catalog", () => {
       <MetadataSearchPanel
         model={{
           query: "customer",
-          activePackId: "enterprise-mau",
+          activePackId: "metalcraft-studio",
           packs: [
             {
-              id: "enterprise-mau",
+              id: "metalcraft-studio",
               name: "Enterprise analytics",
               description: "MAU demo pack",
               defaultLocale: "en",

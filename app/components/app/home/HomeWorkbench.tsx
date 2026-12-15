@@ -25,11 +25,11 @@ const TOUR_STEPS = [
   },
   {
     key: "home.tour.step2",
-    href: "/metadata/api-orders?pack=enterprise-mau",
+    href: "/metadata/api-orders?pack=metalcraft-studio",
   },
   {
     key: "home.tour.step3",
-    href: "/metadata/tbl-customers?purpose=analytics&role=analyst",
+    href: "/metadata/tbl-customer-profile?purpose=analytics&role=analyst",
   },
 ] as const;
 

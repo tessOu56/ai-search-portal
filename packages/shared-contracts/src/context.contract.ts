@@ -89,4 +89,4 @@ export const getContextBindingsResponseSchema = z.object({
   data: z.array(resolvedDomainBindingSchema),
 });
 
-export const DEFAULT_CONTEXT_PACK_ID = "enterprise-mau";
+export const DEFAULT_CONTEXT_PACK_ID = "metalcraft-studio";

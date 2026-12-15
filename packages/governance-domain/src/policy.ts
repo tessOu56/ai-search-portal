@@ -17,6 +17,7 @@ export type PolicyEvaluationResult = {
   need_approval: boolean;
   mask_fields: string[];
   require_audit: boolean;
+  privacy_review_required?: boolean;
   reasons: string[];
 };
 
@@ -54,9 +55,14 @@ export function evaluateAccessPolicy(
     reasons.push("policy: analyst requires approval for PII datasets");
   }
 
+  let privacy_review_required = false;
   if (purpose === "marketing" && classification === "PII") {
     need_approval = true;
+    privacy_review_required = true;
     reasons.push("policy: marketing purpose on PII requires approval");
+    reasons.push(
+      "policy: marketing purpose on PII requires privacy-office reviewer"
+    );
   }
 
   if (require_audit) {
@@ -72,6 +78,7 @@ export function evaluateAccessPolicy(
     need_approval,
     mask_fields,
     require_audit,
+    ...(privacy_review_required ? { privacy_review_required } : {}),
     reasons,
   };
 }

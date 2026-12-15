@@ -413,6 +413,77 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   );
 }
 
+function CatalogAssetMatchSection({
+  model,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  return (
+    <>
+      {model.assetMatch?.status === "none" && model.query ? (
+        <Callout
+          tone="info"
+          role="status"
+          data-testid="catalog-asset-not-found"
+        >
+          {t("catalog.match.notFound", {
+            query: model.query,
+            scope: (model.scopeClassifications ?? ["public"]).join(", "),
+          })}
+        </Callout>
+      ) : null}
+      {model.assetMatch?.status === "exact" ? (
+        <p
+          className="text-type-14 text-muted-foreground"
+          data-testid="catalog-asset-match-exact"
+        >
+          {t("catalog.match.exact", { query: model.query })}
+        </p>
+      ) : null}
+      {model.assetMatch?.status === "partial" && model.query ? (
+        <p
+          className="text-type-14 text-muted-foreground"
+          data-testid="catalog-asset-match-partial"
+        >
+          {t("catalog.match.partial", { query: model.query })}
+        </p>
+      ) : null}
+      {(model.relatedSuggestions?.length ?? 0) > 0 ? (
+        <section
+          className="space-y-space-8"
+          data-testid="catalog-related-suggestions"
+          aria-label={t("catalog.match.relatedTitle")}
+        >
+          <h2 className="text-type-16 font-semibold text-foreground">
+            {t("catalog.match.relatedTitle")}
+          </h2>
+          <p className="text-type-14 text-muted-foreground">
+            {t("catalog.match.relatedHint")}
+          </p>
+          <ul className="list-disc space-y-space-4 pl-space-16 text-type-14">
+            {model.relatedSuggestions?.map((row) => (
+              <li key={row.id}>
+                {row.detailHref ? (
+                  <Link
+                    to={row.detailHref}
+                    className={PRODUCT_TABLE_LINK_CLASS}
+                  >
+                    {row.name}
+                  </Link>
+                ) : (
+                  row.name
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
 export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
   const { t } = useI18n();
   const { pagination } = model;
@@ -464,6 +535,8 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
           {model.facetWarning}
         </Callout>
       ) : null}
+
+      <CatalogAssetMatchSection model={model} t={t} />
 
       <div
         className="flex flex-col gap-space-8"

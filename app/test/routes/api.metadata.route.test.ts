@@ -9,15 +9,21 @@ import {
   listMetadataResponseSchema,
   metadataLineageResponseSchema,
 } from "~/shared/contracts";
+import { TEST_ADMIN_TOKEN } from "~/test/auth-fixtures";
 
-const CUSTOMERS = "tbl-customers";
+const CUSTOMERS = "tbl-customer-profile";
 
 function asLoader(
   url: string,
-  params: Record<string, string> = {}
+  params: Record<string, string> = {},
+  options?: { authToken?: string }
 ): LoaderFunctionArgs {
+  const headers = new Headers();
+  if (options?.authToken) {
+    headers.set("Authorization", `Bearer ${options.authToken}`);
+  }
   return {
-    request: new Request(url),
+    request: new Request(url, { headers }),
     params,
     context: {},
   } as unknown as LoaderFunctionArgs;
@@ -34,11 +40,11 @@ describe("GET /api/metadata", () => {
     const listed = listMetadataResponseSchema.parse(
       await (
         await asResponse(
-          listLoader(asLoader("http://localhost/api/metadata?q=customer"))
+          listLoader(asLoader("http://localhost/api/metadata?q=dictionary"))
         )
       ).json()
     );
-    expect(listed.data.some((row) => row.id === CUSTOMERS)).toBe(true);
+    expect(listed.data.some((row) => row.id === "api-dictionary")).toBe(true);
 
     const tables = listMetadataResponseSchema.parse(
       await (
@@ -55,9 +61,11 @@ describe("GET /api/metadata/:assetId", () => {
   it("returns the customer_profile asset", async () => {
     const response = await asResponse(
       assetLoader(
-        asLoader(`http://localhost/api/metadata/${CUSTOMERS}`, {
-          assetId: CUSTOMERS,
-        })
+        asLoader(
+          `http://localhost/api/metadata/${CUSTOMERS}`,
+          { assetId: CUSTOMERS },
+          { authToken: TEST_ADMIN_TOKEN }
+        )
       )
     );
     expect(response.status).toBe(200);
@@ -88,15 +96,17 @@ describe("GET /api/metadata/:assetId/lineage", () => {
   it("returns upstream/downstream for customer_profile", async () => {
     const response = await asResponse(
       lineageLoader(
-        asLoader(`http://localhost/api/metadata/${CUSTOMERS}/lineage`, {
-          assetId: CUSTOMERS,
-        })
+        asLoader(
+          `http://localhost/api/metadata/${CUSTOMERS}/lineage`,
+          { assetId: CUSTOMERS },
+          { authToken: TEST_ADMIN_TOKEN }
+        )
       )
     );
     expect(response.status).toBe(200);
     const body = metadataLineageResponseSchema.parse(await response.json());
     expect(body.data.assetId).toBe(CUSTOMERS);
-    expect(body.data.upstream.some((row) => row.id === "db-analytics")).toBe(
+    expect(body.data.downstream.some((row) => row.id === "tbl-consent")).toBe(
       true
     );
     expect(body.data.downstream.length).toBeGreaterThan(0);

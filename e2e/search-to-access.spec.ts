@@ -15,7 +15,7 @@ test.describe("search to access request", () => {
     await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto("/catalog-search?q=customer", { waitUntil: WAIT_DOM });
     await page.getByRole("link", { name: /customer_profile/i }).click();
-    await expect(page).toHaveURL(/\/metadata\/tbl-customers/);
+    await expect(page).toHaveURL(/\/metadata\/tbl-customer-profile/);
 
     await expect(page.getByText("need_approval: true")).toBeVisible({
       timeout: 30_000,

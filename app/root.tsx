@@ -41,12 +41,35 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const version =
     typeof appPackage.version === "string" ? appPackage.version : "0.0.0";
   const demoLoginEnabled = isDemoLoginEnabled();
+  const auth = authenticateRequest(request);
   let sessionAuthRole: "requester" | "reviewer" | "admin" | null = null;
-  if (demoLoginEnabled) {
-    const auth = authenticateRequest(request);
-    if (auth.ok) sessionAuthRole = auth.user.authRole;
-  }
-  return { locale, translations, version, demoLoginEnabled, sessionAuthRole };
+  if (auth.ok) sessionAuthRole = auth.user.authRole;
+  const queryScope = auth.ok
+    ? {
+        mode: "signed_in" as const,
+        authRole: auth.user.authRole,
+        opaRole: auth.user.opaRole,
+        allowedClassifications: [
+          "public",
+          "internal",
+          "PII",
+          "confidential",
+        ] as const,
+      }
+    : {
+        mode: "anonymous" as const,
+        authRole: null,
+        opaRole: null,
+        allowedClassifications: ["public"] as const,
+      };
+  return {
+    locale,
+    translations,
+    version,
+    demoLoginEnabled,
+    sessionAuthRole,
+    queryScope,
+  };
 }
 
 type RootData = {

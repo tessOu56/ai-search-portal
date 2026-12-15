@@ -17,7 +17,7 @@ import {
   TEST_REVIEWER_TOKEN,
 } from "~/test/auth-fixtures";
 
-const CUSTOMERS = "tbl-customers";
+const CUSTOMERS = "tbl-customer-profile";
 const REQUESTER = { authorization: bearer(TEST_REQUESTER_TOKEN) };
 const REVIEWER = { authorization: bearer(TEST_REVIEWER_TOKEN) };
 

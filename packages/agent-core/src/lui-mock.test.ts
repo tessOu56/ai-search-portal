@@ -56,9 +56,9 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.sources.some((s) => s.url.includes("/metadata"))).toBe(
       true
     );
-    expect(response.sources.some((s) => s.url.includes("tbl-customers"))).toBe(
-      true
-    );
+    expect(
+      response.sources.some((s) => s.url.includes("tbl-customer-profile"))
+    ).toBe(true);
     // Continue CTAs live in UI buttons — not duplicated in sources
     expect(
       response.sources.every(
@@ -71,7 +71,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
       true
     );
     expect(
-      response.nextActions?.some((a) => a.href.includes("tbl-customers"))
+      response.nextActions?.some((a) => a.href.includes("tbl-customer-profile"))
     ).toBe(true);
     expect(
       response.nextActions?.some((a) =>
@@ -124,7 +124,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     // Summary is now English because the fixture returns actual catalog results
     expect(response.summary).toMatch(/order-related|APIs|datasets|catalog/i);
     expect(
-      response.sources.every((s) => s.url.includes("enterprise-mau"))
+      response.sources.every((s) => s.url.includes("metalcraft-studio"))
     ).toBe(true);
     expect(response.nextActions?.[0]?.label).toMatch(/View orders API/i);
     expect(response.nextActions?.[1]?.label).toMatch(/See all orders data/i);
@@ -132,7 +132,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
       response.nextActions?.some(
         (a) =>
           a.href.includes("/catalog-search?q=orders") &&
-          a.href.includes("pack=enterprise-mau")
+          a.href.includes("pack=metalcraft-studio")
       )
     ).toBe(true);
   });
@@ -148,10 +148,10 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.answer).toMatch(/consent_log/);
     expect(response.answer).toMatch(/access|approval/i);
     expect(response.nextActions?.[0]?.href).toMatch(
-      /\/metadata\/tbl-customers/
+      /\/metadata\/tbl-customer-profile/
     );
     expect(
-      response.sources.every((s) => s.url.includes("enterprise-mau"))
+      response.sources.every((s) => s.url.includes("metalcraft-studio"))
     ).toBe(true);
   });
 
@@ -164,7 +164,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.answer).not.toMatch(/email|phone|SSOT|DoD/i);
     expect(response.answer).toMatch(/analytics|db-analytics/i);
     expect(response.nextActions?.[0]?.href).toMatch(
-      /\/metadata\/tbl-customers/
+      /\/metadata\/tbl-customer-profile/
     );
     expect(
       response.nextActions?.some((a) =>
@@ -190,9 +190,11 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
         ],
       }
     );
-    expect(response.answer).toMatch(/GET \/api\/orders|orders table/);
+    expect(response.answer).toMatch(
+      /GET \/api\/v2\/orders|fact_orders|operations_control_tower/
+    );
     expect(response.answer).not.toMatch(/Golden dataset|zh glossary/);
-    expect(response.sources[0]?.url).toContain("enterprise-mau");
+    expect(response.sources[0]?.url).toContain("metalcraft-studio");
   });
 
   it("keeps food queries on loader dishes/recipes without fake REST", () => {

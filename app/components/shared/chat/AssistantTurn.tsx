@@ -95,7 +95,7 @@ const SOURCE_LINK_CLASS =
   "break-words text-primary underline underline-offset-4 decoration-primary/70 hover:decoration-primary";
 const KEY_SOURCES_TITLE = "chat.sources.title";
 const DEFAULT_REQUEST_HREF =
-  "/metadata/tbl-customers?purpose=marketing&role=analyst";
+  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst";
 
 function EvidenceHeader({
   summary,
@@ -384,7 +384,7 @@ function ContinueFacets({ query }: { query: string }) {
   const keywordQuery = {
     q: keyword,
     intent: "manual" as const,
-    ...(keyword === "orders" ? { pack: "enterprise-mau" } : {}),
+    ...(keyword === "orders" ? { pack: "metalcraft-studio" } : {}),
   };
 
   return (

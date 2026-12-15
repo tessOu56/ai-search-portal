@@ -1,211 +1,10 @@
 [
   {
-    "id": "db-metalcraft",
-    "name": "studio_ops",
-    "description": "Studio operations database: materials, products, sessions, orders, auctions",
-    "assetType": "Database",
-    "owner": "studio-data@example.com",
-    "department": "Data Platform",
-    "tags": ["production", "metalcraft"],
-    "classification": "internal",
-    "updatedAt": "2026-07-01T09:00:00.000Z",
-    "fqn": "studio_ops",
-    "columns": [],
-    "upstreamIds": [],
-    "downstreamIds": [
-      "dim-material",
-      "tbl-material-cost",
-      "tbl-product",
-      "tbl-experience-session",
-      "tbl-auction-bid"
-    ],
-    "datasetId": "studio-ops",
-    "packId": "metalcraft-studio",
-    "facets": { "domain": "metalcraft", "completeness": "complete" }
-  },
-  {
-    "id": "dim-studio",
-    "name": "dim_studio",
-    "description": "Studio master data: 青銅作坊（台北大安）、鎚光工作室（新北淡水）",
-    "assetType": "Table",
-    "owner": "studio-data@example.com",
-    "department": "Data Platform",
-    "tags": ["dimension", "studio"],
-    "classification": "public",
-    "updatedAt": "2026-07-02T10:00:00.000Z",
-    "fqn": "studio_ops.public.dim_studio",
-    "columns": [
-      { "name": "studio_id", "dataType": "varchar", "tags": ["key"] },
-      { "name": "studio_name", "dataType": "varchar" },
-      {
-        "name": "region_code",
-        "dataType": "varchar",
-        "description": "TPE | NTP | TYC | TXG | KHH"
-      },
-      { "name": "city", "dataType": "varchar" },
-      { "name": "district", "dataType": "varchar" }
-    ],
-    "upstreamIds": [],
-    "downstreamIds": ["tbl-experience-session", "tbl-rental-slot"],
-    "datasetId": "studio",
-    "packId": "metalcraft-studio",
-    "facets": {
-      "domain": "metalcraft",
-      "region": { "code": "TW-TPE", "label": "台北", "level": "city" },
-      "completeness": "complete"
-    }
-  },
-  {
-    "id": "dim-material",
-    "name": "dim_material",
-    "description": "Raw material master: 925 銀板、紅銅片、黃銅線，含純度與供應商 — the origin end of the material-to-experience chain",
-    "assetType": "Table",
-    "owner": "workshop-owner@example.com",
-    "department": "Workshop Operations",
-    "tags": ["dimension", "material", "raw"],
-    "classification": "internal",
-    "updatedAt": "2026-07-03T09:00:00.000Z",
-    "fqn": "studio_ops.public.dim_material",
-    "columns": [
-      { "name": "material_id", "dataType": "varchar", "tags": ["key"] },
-      {
-        "name": "material_name",
-        "dataType": "varchar",
-        "description": "e.g. 925 銀板 10×10cm"
-      },
-      {
-        "name": "purity",
-        "dataType": "varchar",
-        "description": "e.g. 925 | C1100"
-      },
-      { "name": "supplier", "dataType": "varchar" },
-      { "name": "stock_qty", "dataType": "int", "unit": "sheet" }
-    ],
-    "upstreamIds": ["db-metalcraft"],
-    "downstreamIds": ["tbl-material-cost", "tbl-product"],
-    "datasetId": "material",
-    "packId": "metalcraft-studio",
-    "facets": { "domain": "metalcraft", "completeness": "complete" }
-  },
-  {
-    "id": "tbl-material-cost",
-    "name": "fact_material_cost",
-    "description": "Material purchase cost by supplier and date; silver spot-linked pricing",
-    "assetType": "Table",
-    "owner": "workshop-owner@example.com",
-    "department": "Workshop Operations",
-    "tags": ["fact", "cost"],
-    "classification": "confidential",
-    "updatedAt": "2026-07-10T08:00:00.000Z",
-    "fqn": "studio_ops.public.fact_material_cost",
-    "columns": [
-      { "name": "purchase_id", "dataType": "varchar", "tags": ["key"] },
-      { "name": "material_id", "dataType": "varchar" },
-      {
-        "name": "unit_cost",
-        "dataType": "decimal",
-        "description": "Purchase cost per gram",
-        "sensitive": true,
-        "unit": "TWD/g"
-      },
-      { "name": "quantity_g", "dataType": "decimal", "unit": "g" },
-      { "name": "purchased_at", "dataType": "timestamp" }
-    ],
-    "upstreamIds": ["db-metalcraft", "dim-material"],
-    "downstreamIds": ["dash-studio-margin"],
-    "datasetId": "material-cost",
-    "packId": "metalcraft-studio",
-    "metricIds": ["metric-silver-cost"],
-    "facets": {
-      "domain": "metalcraft",
-      "pricing": { "amount": 32.5, "currency": "TWD", "per": "g" },
-      "region": { "code": "TW-TPE", "label": "台北", "level": "city" },
-      "completeness": "complete"
-    }
-  },
-  {
-    "id": "tbl-product",
-    "name": "dim_product",
-    "description": "Finished goods and offerings across all five types: experience / physical / material / tool / venue_rental（對齊 metalcraft-platform ProductType）",
-    "assetType": "Table",
-    "owner": "studio-data@example.com",
-    "department": "Data Platform",
-    "tags": ["dimension", "product"],
-    "classification": "internal",
-    "updatedAt": "2026-07-08T10:00:00.000Z",
-    "fqn": "studio_ops.public.dim_product",
-    "columns": [
-      { "name": "product_id", "dataType": "varchar", "tags": ["key"] },
-      {
-        "name": "product_type",
-        "dataType": "varchar",
-        "description": "experience | physical | material | tool | venue_rental"
-      },
-      { "name": "price", "dataType": "decimal", "unit": "TWD" },
-      { "name": "stock", "dataType": "int" },
-      { "name": "auction_eligible", "dataType": "boolean" },
-      {
-        "name": "material_id",
-        "dataType": "varchar",
-        "description": "Primary raw material"
-      }
-    ],
-    "upstreamIds": ["dim-material"],
-    "downstreamIds": ["api-booking", "tbl-auction-bid", "dash-studio-margin"],
-    "datasetId": "product",
-    "packId": "metalcraft-studio",
-    "metricIds": ["metric-product-leadtime"],
-    "facets": {
-      "domain": "metalcraft",
-      "pricing": { "amount": 4200, "currency": "TWD", "per": "unit" },
-      "completeness": "complete"
-    }
-  },
-  {
-    "id": "tbl-experience-session",
-    "name": "fact_experience_session",
-    "description": "Experience course sessions（銀戒鍛造體驗）with capacity, bookings, and schedule",
-    "assetType": "Table",
-    "owner": "studio-data@example.com",
-    "department": "Data Platform",
-    "tags": ["fact", "experience", "booking"],
-    "classification": "internal",
-    "updatedAt": "2026-07-12T09:00:00.000Z",
-    "fqn": "studio_ops.public.fact_experience_session",
-    "columns": [
-      { "name": "session_id", "dataType": "varchar", "tags": ["key"] },
-      { "name": "product_id", "dataType": "varchar" },
-      { "name": "studio_id", "dataType": "varchar" },
-      { "name": "start_time", "dataType": "timestamp" },
-      { "name": "end_time", "dataType": "timestamp" },
-      { "name": "capacity", "dataType": "int", "unit": "seat" },
-      { "name": "booked", "dataType": "int", "unit": "seat" },
-      { "name": "price", "dataType": "decimal", "unit": "TWD/session" }
-    ],
-    "upstreamIds": ["dim-studio", "db-metalcraft"],
-    "downstreamIds": ["api-booking"],
-    "datasetId": "experience-session",
-    "packId": "metalcraft-studio",
-    "metricIds": ["metric-session-utilization"],
-    "facets": {
-      "domain": "metalcraft",
-      "pricing": { "amount": 2800, "currency": "TWD", "per": "session" },
-      "region": { "code": "TW-TPE", "label": "台北大安", "level": "district" },
-      "timeWindow": {
-        "start": "2026-07-18T14:00:00+08:00",
-        "end": "2026-07-18T17:00:00+08:00",
-        "timezone": "Asia/Taipei",
-        "recurrence": "weekly:SAT"
-      },
-      "completeness": "complete"
-    }
-  },
-  {
     "id": "api-booking",
     "name": "POST /api/bookings",
     "description": "Booking API for experience sessions and venue rental slots",
     "assetType": "API",
-    "owner": "api-team@example.com",
+    "owner": "api-team@metalcraft.demo",
     "department": "Platform Engineering",
     "tags": ["rest", "booking"],
     "classification": "internal",
@@ -216,128 +15,84 @@
     "downstreamIds": [],
     "datasetId": "booking-api",
     "packId": "metalcraft-studio",
-    "facets": { "domain": "metalcraft" }
-  },
-  {
-    "id": "tbl-auction-bid",
-    "name": "fact_auction_bid",
-    "description": "Bid records for one-off pieces（孤品拍賣, e.g. 潮汐銅手鐲）with reserve and increment rules",
-    "assetType": "Table",
-    "owner": "auction-owner@example.com",
-    "department": "Auction Operations",
-    "tags": ["fact", "auction"],
-    "classification": "internal",
-    "updatedAt": "2026-07-11T21:00:00.000Z",
-    "fqn": "studio_ops.public.fact_auction_bid",
-    "columns": [
-      { "name": "bid_id", "dataType": "varchar", "tags": ["key"] },
-      { "name": "lot_id", "dataType": "varchar" },
-      { "name": "bid_amount", "dataType": "decimal", "unit": "TWD" },
-      { "name": "bid_at", "dataType": "timestamp" }
-    ],
-    "upstreamIds": ["tbl-product", "db-metalcraft"],
-    "downstreamIds": ["dash-studio-margin"],
-    "datasetId": "auction-bid",
-    "packId": "metalcraft-studio",
-    "metricIds": ["metric-auction-premium"],
     "facets": {
-      "domain": "metalcraft",
-      "pricing": { "amount": 12000, "currency": "TWD", "per": "unit" },
-      "timeWindow": {
-        "start": "2026-07-20T20:00:00+08:00",
-        "end": "2026-07-27T22:00:00+08:00",
-        "timezone": "Asia/Taipei"
-      },
-      "completeness": "complete"
+      "domain": "metalcraft"
     }
   },
   {
-    "id": "tbl-customer-profile",
-    "name": "dim_customer_profile",
-    "description": "Customer profiles from booking and checkout flows — contains direct identifiers and payment references",
-    "assetType": "Table",
-    "owner": "crm-owner@example.com",
+    "id": "api-customer-export",
+    "name": "POST /api/v2/customers/export",
+    "description": "Bulk customer export — always requires owner + privacy HITL",
+    "assetType": "API",
+    "owner": "crm-owner@metalcraft.demo",
     "department": "CRM & Growth",
-    "tags": ["PII", "customer"],
+    "tags": ["rest", "export", "PII"],
     "classification": "PII",
-    "updatedAt": "2026-07-12T18:00:00.000Z",
-    "fqn": "studio_ops.public.dim_customer_profile",
-    "columns": [
-      { "name": "customer_id", "dataType": "varchar", "tags": ["key"] },
-      { "name": "email", "dataType": "varchar", "sensitive": true },
-      { "name": "phone", "dataType": "varchar", "sensitive": true },
-      {
-        "name": "line_uid",
-        "dataType": "varchar",
-        "sensitive": true,
-        "description": "LINE OA user id"
-      },
-      { "name": "preferred_region", "dataType": "varchar" }
-    ],
+    "updatedAt": "2026-12-09T11:00:00.000Z",
+    "fqn": "api.v2.customers.export",
+    "columns": [],
+    "upstreamIds": ["tbl-customer-profile", "tbl-consent"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "api-dictionary",
+    "name": "GET /dictionary/search",
+    "description": "Glossary and metric definitions search (public metadata)",
+    "assetType": "API",
+    "owner": "data-platform@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["catalog", "public"],
+    "classification": "public",
+    "updatedAt": "2026-12-01T12:00:00.000Z",
+    "fqn": "api.dictionary.search",
+    "columns": [],
     "upstreamIds": [],
     "downstreamIds": [],
-    "datasetId": "customer-profile",
-    "packId": "metalcraft-studio",
-    "facets": { "domain": "metalcraft", "completeness": "complete" }
-  },
-  {
-    "id": "dash-studio-margin",
-    "name": "studio_margin_dashboard",
-    "description": "Margin dashboard: material cost vs product price vs auction premium by studio",
-    "assetType": "Dashboard",
-    "owner": "bi-team@example.com",
-    "department": "Business Intelligence",
-    "tags": ["bi", "margin"],
-    "classification": "confidential",
-    "updatedAt": "2026-07-13T08:00:00.000Z",
-    "fqn": "bi.dashboards.studio_margin",
-    "columns": [],
-    "upstreamIds": ["tbl-material-cost", "tbl-product", "tbl-auction-bid"],
-    "downstreamIds": [],
-    "datasetId": "studio-margin-dashboard",
-    "packId": "metalcraft-studio",
-    "facets": { "domain": "metalcraft" }
-  },
-  {
-    "id": "tbl-rental-slot",
-    "name": "fact_rental_slot",
-    "description": "（資料待補）場地租借時段表：鍛造台半日租，欄位定義與利用率統計尚未建齊，先以此占位供搜尋",
-    "assetType": "Table",
-    "owner": "studio-data@example.com",
-    "department": "Data Platform",
-    "tags": ["fact", "venue_rental", "wip"],
-    "classification": "internal",
-    "updatedAt": "2026-07-05T00:00:00.000Z",
-    "fqn": "studio_ops.public.fact_rental_slot",
-    "upstreamIds": ["dim-studio"],
-    "downstreamIds": [],
     "packId": "metalcraft-studio",
     "facets": {
-      "domain": "metalcraft",
-      "pricing": { "amount": 1500, "currency": "TWD", "per": "half_day" },
-      "region": { "code": "TW-NTP", "label": "新北淡水", "level": "district" },
-      "completeness": "partial"
+      "domain": "metalcraft"
     }
   },
   {
-    "id": "api-material-quote",
-    "name": "GET /api/materials/{id}/quote",
-    "description": "Live material quote API: current silver/copper purchase reference price by gram",
+    "id": "api-events-public",
+    "name": "GET /api/v2/events",
+    "description": "Public exhibition and talk listings",
     "assetType": "API",
-    "owner": "api-team@example.com",
-    "department": "Platform Engineering",
-    "tags": ["rest", "cost"],
-    "classification": "internal",
-    "updatedAt": "2026-07-13T09:30:00.000Z",
-    "fqn": "api.materials.quote",
+    "owner": "events-owner@metalcraft.demo",
+    "department": "Events",
+    "tags": ["rest", "public"],
+    "classification": "public",
+    "updatedAt": "2026-12-12T10:00:00.000Z",
+    "fqn": "api.v2.events",
     "columns": [],
-    "upstreamIds": ["tbl-material-cost"],
+    "upstreamIds": ["tbl-event"],
     "downstreamIds": [],
-    "datasetId": "material-quote-api",
     "packId": "metalcraft-studio",
     "facets": {
-      "domain": "metalcraft",
-      "pricing": { "amount": 32.5, "currency": "TWD", "per": "g" }
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "api-inventory",
+    "name": "GET /api/v2/inventory",
+    "description": "Stock lookup for studio operations",
+    "assetType": "API",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Operations",
+    "tags": ["rest", "inventory"],
+    "classification": "internal",
+    "updatedAt": "2026-12-05T12:00:00.000Z",
+    "fqn": "api.v2.inventory",
+    "columns": [],
+    "upstreamIds": ["tbl-inventory"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
     }
   },
   {
@@ -345,7 +100,7 @@
     "name": "GET /api/materials/legacy-quote",
     "description": "DEPRECATED: legacy per-unit material quote endpoint from the pre-2026 pricing model. Superseded by api-material-quote (per-gram, spot-linked). Scheduled for sunset — do not build new integrations against this.",
     "assetType": "API",
-    "owner": "api-team@example.com",
+    "owner": "api-team@metalcraft.demo",
     "department": "Platform Engineering",
     "tags": ["rest", "cost", "deprecated", "legacy"],
     "classification": "internal",
@@ -362,6 +117,371 @@
     }
   },
   {
+    "id": "api-material-quote",
+    "name": "GET /api/materials/{id}/quote",
+    "description": "Live material quote API: current silver/copper purchase reference price by gram",
+    "assetType": "API",
+    "owner": "api-team@metalcraft.demo",
+    "department": "Platform Engineering",
+    "tags": ["rest", "cost"],
+    "classification": "internal",
+    "updatedAt": "2026-07-13T09:30:00.000Z",
+    "fqn": "api.materials.quote",
+    "columns": [],
+    "upstreamIds": ["tbl-material-cost"],
+    "downstreamIds": [],
+    "datasetId": "material-quote-api",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "pricing": {
+        "amount": 32.5,
+        "currency": "TWD",
+        "per": "g"
+      }
+    }
+  },
+  {
+    "id": "api-orders",
+    "name": "GET /api/v2/orders",
+    "description": "List orders API for operations integrations",
+    "assetType": "API",
+    "owner": "api-team@metalcraft.demo",
+    "department": "Platform Engineering",
+    "tags": ["rest", "orders"],
+    "classification": "internal",
+    "updatedAt": "2026-12-10T12:00:00.000Z",
+    "fqn": "api.v2.orders",
+    "columns": [],
+    "upstreamIds": ["tbl-orders"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "api-products-public",
+    "name": "GET /api/v2/products",
+    "description": "Public Plinth catalog — works and experiences without PII",
+    "assetType": "API",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["rest", "public"],
+    "classification": "public",
+    "updatedAt": "2026-12-08T08:00:00.000Z",
+    "fqn": "api.v2.products",
+    "columns": [],
+    "upstreamIds": ["tbl-product"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-access-review",
+    "name": "access_review_queue",
+    "description": "Governance queue and recertification due dates (illustrative)",
+    "assetType": "Dashboard",
+    "owner": "data-platform@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["governance", "confidential"],
+    "classification": "confidential",
+    "updatedAt": "2026-12-14T08:00:00.000Z",
+    "fqn": "bi.dashboards.access_review_queue",
+    "columns": [],
+    "upstreamIds": [],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-crm",
+    "name": "crm_retention",
+    "description": "Collector retention cohorts (PII-backed; approval required)",
+    "assetType": "Dashboard",
+    "owner": "crm-owner@metalcraft.demo",
+    "department": "CRM & Growth",
+    "tags": ["bi", "PII"],
+    "classification": "PII",
+    "updatedAt": "2026-12-09T18:00:00.000Z",
+    "fqn": "bi.dashboards.crm_retention",
+    "columns": [],
+    "upstreamIds": ["tbl-customer-profile", "tbl-orders"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-cs",
+    "name": "support_backlog",
+    "description": "Customer service backlog and SLA",
+    "assetType": "Dashboard",
+    "owner": "crm-owner@metalcraft.demo",
+    "department": "Customer Service",
+    "tags": ["bi", "support"],
+    "classification": "internal",
+    "updatedAt": "2026-12-09T20:00:00.000Z",
+    "fqn": "bi.dashboards.support_backlog",
+    "columns": [],
+    "upstreamIds": ["tbl-support-tickets"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-executive",
+    "name": "executive_kpi_board",
+    "description": "GMV, margin, and studio performance — confidential",
+    "assetType": "Dashboard",
+    "owner": "bi-team@metalcraft.demo",
+    "department": "Business Intelligence",
+    "tags": ["bi", "executive"],
+    "classification": "confidential",
+    "updatedAt": "2026-12-13T09:00:00.000Z",
+    "fqn": "bi.dashboards.executive_kpi_board",
+    "columns": [],
+    "upstreamIds": ["mv-daily-orders", "dash-studio-margin"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-finance",
+    "name": "finance_revenue_close",
+    "description": "Net revenue and payment fees — confidential executive view",
+    "assetType": "Dashboard",
+    "owner": "finance-owner@metalcraft.demo",
+    "department": "Finance",
+    "tags": ["bi", "confidential"],
+    "classification": "confidential",
+    "updatedAt": "2026-12-11T17:00:00.000Z",
+    "fqn": "bi.dashboards.finance_revenue_close",
+    "columns": [],
+    "upstreamIds": ["tbl-payments"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-marketing",
+    "name": "marketing_performance",
+    "description": "Campaign ROI and Plinth launch funnel",
+    "assetType": "Dashboard",
+    "owner": "marketing-analytics@metalcraft.demo",
+    "department": "Marketing Analytics",
+    "tags": ["bi", "marketing"],
+    "classification": "internal",
+    "updatedAt": "2026-12-07T16:00:00.000Z",
+    "fqn": "bi.dashboards.marketing_performance",
+    "columns": [],
+    "upstreamIds": ["tbl-campaigns", "tbl-web-events"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-operations",
+    "name": "operations_control_tower",
+    "description": "Fulfillment, sessions, and event capacity SLAs",
+    "assetType": "Dashboard",
+    "owner": "events-owner@metalcraft.demo",
+    "department": "Operations",
+    "tags": ["bi", "ops"],
+    "classification": "internal",
+    "updatedAt": "2026-12-13T08:00:00.000Z",
+    "fqn": "bi.dashboards.operations_control_tower",
+    "columns": [],
+    "upstreamIds": [
+      "tbl-order-items",
+      "tbl-event-registration",
+      "mv-daily-orders",
+      "tbl-inventory"
+    ],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dash-studio-margin",
+    "name": "studio_margin_dashboard",
+    "description": "Margin dashboard: material cost vs product price vs auction premium by studio",
+    "assetType": "Dashboard",
+    "owner": "bi-team@metalcraft.demo",
+    "department": "Business Intelligence",
+    "tags": ["bi", "margin"],
+    "classification": "confidential",
+    "updatedAt": "2026-07-13T08:00:00.000Z",
+    "fqn": "bi.dashboards.studio_margin",
+    "columns": [],
+    "upstreamIds": ["tbl-material-cost", "tbl-product", "tbl-auction-bid"],
+    "downstreamIds": [],
+    "datasetId": "studio-margin-dashboard",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "db-metalcraft",
+    "name": "studio_ops",
+    "description": "Studio operations database: materials, products, sessions, orders, auctions",
+    "assetType": "Database",
+    "owner": "studio-data@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["production", "metalcraft"],
+    "classification": "internal",
+    "updatedAt": "2026-07-01T09:00:00.000Z",
+    "fqn": "studio_ops",
+    "columns": [],
+    "upstreamIds": [],
+    "downstreamIds": [
+      "dim-material",
+      "tbl-material-cost",
+      "tbl-product",
+      "tbl-experience-session",
+      "tbl-auction-bid",
+      "sch-analytics",
+      "tbl-orders",
+      "tbl-event"
+    ],
+    "datasetId": "studio-ops",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "db-metalcraft-raw",
+    "name": "metalcraft_raw",
+    "description": "Landing zone for partner feeds, storefront webhooks, and event registrations",
+    "assetType": "Database",
+    "owner": "data-platform@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["landing", "metalcraft"],
+    "classification": "internal",
+    "updatedAt": "2026-12-01T08:00:00.000Z",
+    "fqn": "metalcraft_raw",
+    "columns": [],
+    "upstreamIds": [],
+    "downstreamIds": ["sch-staging"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "dim-material",
+    "name": "dim_material",
+    "description": "Raw material master: 925 銀板、紅銅片、黃銅線，含純度與供應商 — the origin end of the material-to-experience chain",
+    "assetType": "Table",
+    "owner": "workshop-owner@metalcraft.demo",
+    "department": "Workshop Operations",
+    "tags": ["dimension", "material", "raw"],
+    "classification": "internal",
+    "updatedAt": "2026-07-03T09:00:00.000Z",
+    "fqn": "studio_ops.public.dim_material",
+    "columns": [
+      {
+        "name": "material_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "material_name",
+        "dataType": "varchar",
+        "description": "e.g. 925 銀板 10×10cm"
+      },
+      {
+        "name": "purity",
+        "dataType": "varchar",
+        "description": "e.g. 925 | C1100"
+      },
+      {
+        "name": "supplier",
+        "dataType": "varchar"
+      },
+      {
+        "name": "stock_qty",
+        "dataType": "int",
+        "unit": "sheet"
+      }
+    ],
+    "upstreamIds": ["db-metalcraft"],
+    "downstreamIds": ["tbl-material-cost", "tbl-product"],
+    "datasetId": "material",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "dim-studio",
+    "name": "dim_studio",
+    "description": "Studio master data: 青銅作坊（台北大安）、鎚光工作室（新北淡水）",
+    "assetType": "Table",
+    "owner": "studio-data@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["dimension", "studio"],
+    "classification": "public",
+    "updatedAt": "2026-07-02T10:00:00.000Z",
+    "fqn": "studio_ops.public.dim_studio",
+    "columns": [
+      {
+        "name": "studio_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "studio_name",
+        "dataType": "varchar"
+      },
+      {
+        "name": "region_code",
+        "dataType": "varchar",
+        "description": "TPE | NTP | TYC | TXG | KHH"
+      },
+      {
+        "name": "city",
+        "dataType": "varchar"
+      },
+      {
+        "name": "district",
+        "dataType": "varchar"
+      }
+    ],
+    "upstreamIds": [],
+    "downstreamIds": ["tbl-experience-session", "tbl-rental-slot"],
+    "datasetId": "studio",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "region": {
+        "code": "TW-TPE",
+        "label": "台北",
+        "level": "city"
+      },
+      "completeness": "complete"
+    }
+  },
+  {
     "id": "dim-vendor-directory",
     "name": "dim_vendor_directory",
     "description": "SCENARIO: missing owner — approved metal-vendor directory. Ownership transferred out of Workshop Operations during the 2026-06 org change and was never reassigned; owner field is intentionally blank so the governance UI must degrade gracefully (Unassigned badge, admin-escalation review path) instead of crashing.",
@@ -372,9 +492,19 @@
     "updatedAt": "2026-06-30T00:00:00.000Z",
     "fqn": "studio_ops.public.dim_vendor_directory",
     "columns": [
-      { "name": "vendor_id", "dataType": "varchar", "tags": ["key"] },
-      { "name": "vendor_name", "dataType": "varchar" },
-      { "name": "material_specialty", "dataType": "varchar" }
+      {
+        "name": "vendor_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "vendor_name",
+        "dataType": "varchar"
+      },
+      {
+        "name": "material_specialty",
+        "dataType": "varchar"
+      }
     ],
     "upstreamIds": [],
     "downstreamIds": ["dim-material"],
@@ -383,6 +513,832 @@
     "facets": {
       "domain": "metalcraft",
       "completeness": "partial"
+    }
+  },
+  {
+    "id": "mv-daily-orders",
+    "name": "mv_daily_order_summary",
+    "description": "Daily order rollups for operations and executive KPIs",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["mart", "rollup"],
+    "classification": "internal",
+    "updatedAt": "2026-12-13T00:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.mv_daily_order_summary",
+    "columns": [
+      {
+        "name": "order_date",
+        "dataType": "date",
+        "tags": ["key"]
+      },
+      {
+        "name": "orders",
+        "dataType": "int"
+      },
+      {
+        "name": "gmv",
+        "dataType": "decimal",
+        "unit": "TWD"
+      }
+    ],
+    "upstreamIds": ["tbl-orders"],
+    "downstreamIds": ["dash-executive", "dash-operations"],
+    "packId": "metalcraft-studio",
+    "metricIds": ["met-daily-orders", "met-gmv"],
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "sch-analytics",
+    "name": "analytics",
+    "description": "Curated marts: orders, customers, events, marketing attribution",
+    "assetType": "Database",
+    "owner": "data-platform@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["mart", "analytics"],
+    "classification": "internal",
+    "updatedAt": "2026-12-02T08:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics",
+    "columns": [],
+    "upstreamIds": ["sch-staging", "db-metalcraft"],
+    "downstreamIds": [
+      "tbl-orders",
+      "tbl-customer-profile",
+      "tbl-event",
+      "mv-daily-orders"
+    ],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "sch-staging",
+    "name": "staging",
+    "description": "dbt staging models before curated analytics marts",
+    "assetType": "Database",
+    "owner": "data-platform@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["dbt", "staging"],
+    "classification": "internal",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "fqn": "metalcraft_dw.staging",
+    "columns": [],
+    "upstreamIds": ["db-metalcraft-raw"],
+    "downstreamIds": ["sch-analytics"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "tbl-auction-bid",
+    "name": "fact_auction_bid",
+    "description": "Bid records for one-off pieces（孤品拍賣, e.g. 潮汐銅手鐲）with reserve and increment rules",
+    "assetType": "Table",
+    "owner": "auction-owner@metalcraft.demo",
+    "department": "Auction Operations",
+    "tags": ["fact", "auction"],
+    "classification": "internal",
+    "updatedAt": "2026-07-11T21:00:00.000Z",
+    "fqn": "studio_ops.public.fact_auction_bid",
+    "columns": [
+      {
+        "name": "bid_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "lot_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "bid_amount",
+        "dataType": "decimal",
+        "unit": "TWD"
+      },
+      {
+        "name": "bid_at",
+        "dataType": "timestamp"
+      }
+    ],
+    "upstreamIds": ["tbl-product", "db-metalcraft"],
+    "downstreamIds": ["dash-studio-margin"],
+    "datasetId": "auction-bid",
+    "packId": "metalcraft-studio",
+    "metricIds": ["metric-auction-premium"],
+    "facets": {
+      "domain": "metalcraft",
+      "pricing": {
+        "amount": 12000,
+        "currency": "TWD",
+        "per": "unit"
+      },
+      "timeWindow": {
+        "start": "2026-07-20T20:00:00+08:00",
+        "end": "2026-07-27T22:00:00+08:00",
+        "timezone": "Asia/Taipei"
+      },
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-campaigns",
+    "name": "marketing_campaigns",
+    "description": "Campaign spend and channel performance for Plinth launches",
+    "assetType": "Table",
+    "owner": "marketing-analytics@metalcraft.demo",
+    "department": "Marketing Analytics",
+    "tags": ["campaigns"],
+    "classification": "internal",
+    "updatedAt": "2026-12-06T09:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.marketing_campaigns",
+    "columns": [
+      {
+        "name": "campaign_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "channel",
+        "dataType": "varchar"
+      },
+      {
+        "name": "spend",
+        "dataType": "decimal",
+        "unit": "TWD"
+      },
+      {
+        "name": "start_date",
+        "dataType": "date"
+      }
+    ],
+    "upstreamIds": ["tbl-web-events"],
+    "downstreamIds": ["dash-marketing"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "tbl-consent",
+    "name": "consent_log",
+    "description": "Marketing consent events with synthetic subject identifiers (PDPA purpose 040 / 148)",
+    "assetType": "Table",
+    "owner": "privacy-office@metalcraft.demo",
+    "department": "Privacy Office",
+    "tags": ["PII", "consent", "marketing"],
+    "classification": "PII",
+    "updatedAt": "2026-12-08T09:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.consent_log",
+    "columns": [
+      {
+        "name": "consent_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "customer_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "channel",
+        "dataType": "varchar"
+      },
+      {
+        "name": "granted_at",
+        "dataType": "timestamp"
+      },
+      {
+        "name": "purpose_code",
+        "dataType": "varchar",
+        "description": "PDPA registry hint e.g. 040"
+      }
+    ],
+    "upstreamIds": ["tbl-customer-profile"],
+    "downstreamIds": ["api-customer-export"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-customer-profile",
+    "name": "dim_customer_profile",
+    "description": "Customer profiles from booking and checkout flows — contains direct identifiers and payment references",
+    "assetType": "Table",
+    "owner": "crm-owner@metalcraft.demo",
+    "department": "CRM & Growth",
+    "tags": ["PII", "customer"],
+    "classification": "PII",
+    "termsOfUse": ["analytics", "operations", "marketing_requires_approval"],
+    "updatedAt": "2026-07-12T18:00:00.000Z",
+    "fqn": "studio_ops.public.dim_customer_profile",
+    "columns": [
+      {
+        "name": "customer_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "email",
+        "dataType": "varchar",
+        "sensitive": true
+      },
+      {
+        "name": "phone",
+        "dataType": "varchar",
+        "sensitive": true
+      },
+      {
+        "name": "line_uid",
+        "dataType": "varchar",
+        "sensitive": true,
+        "description": "LINE OA user id"
+      },
+      {
+        "name": "preferred_region",
+        "dataType": "varchar"
+      }
+    ],
+    "upstreamIds": [],
+    "downstreamIds": [
+      "tbl-consent",
+      "tbl-support-tickets",
+      "tbl-event-registration",
+      "dash-crm",
+      "api-customer-export"
+    ],
+    "datasetId": "customer-profile",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-event",
+    "name": "dim_exhibition_event",
+    "description": "Metalcraft-owned exhibitions, talks, and partner studio showcases (nx event-platform SSOT mirror)",
+    "assetType": "Table",
+    "owner": "events-owner@metalcraft.demo",
+    "department": "Events",
+    "tags": ["events", "exhibition"],
+    "classification": "public",
+    "updatedAt": "2026-12-12T08:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.dim_exhibition_event",
+    "columns": [
+      {
+        "name": "event_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "title",
+        "dataType": "varchar"
+      },
+      {
+        "name": "venue",
+        "dataType": "varchar"
+      },
+      {
+        "name": "starts_at",
+        "dataType": "timestamp"
+      },
+      {
+        "name": "capacity",
+        "dataType": "int"
+      }
+    ],
+    "upstreamIds": ["dim-studio"],
+    "downstreamIds": ["tbl-event-registration", "api-events-public"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "region": {
+        "code": "TW-TPE",
+        "label": "台北",
+        "level": "city"
+      }
+    }
+  },
+  {
+    "id": "tbl-event-registration",
+    "name": "fact_event_registration",
+    "description": "Attendee registrations and ticket states (PII when joined to profile)",
+    "assetType": "Table",
+    "owner": "events-owner@metalcraft.demo",
+    "department": "Events",
+    "tags": ["registration", "PII"],
+    "classification": "PII",
+    "updatedAt": "2026-12-12T09:30:00.000Z",
+    "fqn": "metalcraft_dw.analytics.fact_event_registration",
+    "columns": [
+      {
+        "name": "registration_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "event_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "customer_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "ticket_status",
+        "dataType": "varchar"
+      },
+      {
+        "name": "checked_in_at",
+        "dataType": "timestamp"
+      }
+    ],
+    "upstreamIds": ["tbl-event", "tbl-customer-profile"],
+    "downstreamIds": ["dash-operations"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "tbl-experience-session",
+    "name": "fact_experience_session",
+    "description": "Experience course sessions（銀戒鍛造體驗）with capacity, bookings, and schedule",
+    "assetType": "Table",
+    "owner": "studio-data@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["fact", "experience", "booking"],
+    "classification": "internal",
+    "updatedAt": "2026-07-12T09:00:00.000Z",
+    "fqn": "studio_ops.public.fact_experience_session",
+    "columns": [
+      {
+        "name": "session_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "product_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "studio_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "start_time",
+        "dataType": "timestamp"
+      },
+      {
+        "name": "end_time",
+        "dataType": "timestamp"
+      },
+      {
+        "name": "capacity",
+        "dataType": "int",
+        "unit": "seat"
+      },
+      {
+        "name": "booked",
+        "dataType": "int",
+        "unit": "seat"
+      },
+      {
+        "name": "price",
+        "dataType": "decimal",
+        "unit": "TWD/session"
+      }
+    ],
+    "upstreamIds": ["dim-studio", "db-metalcraft"],
+    "downstreamIds": ["api-booking"],
+    "datasetId": "experience-session",
+    "packId": "metalcraft-studio",
+    "metricIds": ["metric-session-utilization"],
+    "facets": {
+      "domain": "metalcraft",
+      "pricing": {
+        "amount": 2800,
+        "currency": "TWD",
+        "per": "session"
+      },
+      "region": {
+        "code": "TW-TPE",
+        "label": "台北大安",
+        "level": "district"
+      },
+      "timeWindow": {
+        "start": "2026-07-18T14:00:00+08:00",
+        "end": "2026-07-18T17:00:00+08:00",
+        "timezone": "Asia/Taipei",
+        "recurrence": "weekly:SAT"
+      },
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-inventory",
+    "name": "inventory_snapshots",
+    "description": "Finished works and material stock by studio location",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Operations",
+    "tags": ["inventory"],
+    "classification": "internal",
+    "updatedAt": "2026-12-05T08:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.inventory_snapshots",
+    "columns": [
+      {
+        "name": "snapshot_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "product_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "studio_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "on_hand",
+        "dataType": "int"
+      }
+    ],
+    "upstreamIds": ["tbl-product", "dim-studio"],
+    "downstreamIds": ["dash-operations", "api-inventory"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "tbl-material-cost",
+    "name": "fact_material_cost",
+    "description": "Material purchase cost by supplier and date; silver spot-linked pricing",
+    "assetType": "Table",
+    "owner": "workshop-owner@metalcraft.demo",
+    "department": "Workshop Operations",
+    "tags": ["fact", "cost"],
+    "classification": "confidential",
+    "updatedAt": "2026-07-10T08:00:00.000Z",
+    "fqn": "studio_ops.public.fact_material_cost",
+    "columns": [
+      {
+        "name": "purchase_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "material_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "unit_cost",
+        "dataType": "decimal",
+        "description": "Purchase cost per gram",
+        "sensitive": true,
+        "unit": "TWD/g"
+      },
+      {
+        "name": "quantity_g",
+        "dataType": "decimal",
+        "unit": "g"
+      },
+      {
+        "name": "purchased_at",
+        "dataType": "timestamp"
+      }
+    ],
+    "upstreamIds": ["db-metalcraft", "dim-material"],
+    "downstreamIds": ["dash-studio-margin"],
+    "datasetId": "material-cost",
+    "packId": "metalcraft-studio",
+    "metricIds": ["metric-silver-cost"],
+    "facets": {
+      "domain": "metalcraft",
+      "pricing": {
+        "amount": 32.5,
+        "currency": "TWD",
+        "per": "g"
+      },
+      "region": {
+        "code": "TW-TPE",
+        "label": "台北",
+        "level": "city"
+      },
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-order-items",
+    "name": "fact_order_line_items",
+    "description": "Line items: works, experiences, and materials per order",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["orders", "line"],
+    "classification": "internal",
+    "updatedAt": "2026-12-10T11:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.fact_order_line_items",
+    "columns": [
+      {
+        "name": "line_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "order_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "product_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "qty",
+        "dataType": "int"
+      },
+      {
+        "name": "unit_price",
+        "dataType": "decimal",
+        "unit": "TWD"
+      }
+    ],
+    "upstreamIds": ["tbl-orders", "tbl-product"],
+    "downstreamIds": ["dash-operations"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "tbl-orders",
+    "name": "fact_orders",
+    "description": "Order facts from Plinth storefront and in-studio POS (status, TWD amount, no PAN)",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["orders", "fact"],
+    "classification": "internal",
+    "updatedAt": "2026-12-10T10:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.fact_orders",
+    "columns": [
+      {
+        "name": "order_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "customer_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "order_amount",
+        "dataType": "decimal",
+        "unit": "TWD"
+      },
+      {
+        "name": "status",
+        "dataType": "varchar"
+      },
+      {
+        "name": "placed_at",
+        "dataType": "timestamp"
+      }
+    ],
+    "upstreamIds": ["sch-analytics", "tbl-product"],
+    "downstreamIds": [
+      "tbl-payments",
+      "api-orders",
+      "mv-daily-orders",
+      "met-daily-orders",
+      "met-gmv"
+    ],
+    "packId": "metalcraft-studio",
+    "metricIds": ["met-daily-orders", "met-gmv"],
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-payments",
+    "name": "payment_events",
+    "description": "Payment facts — token_id and last4 only; no PAN/CVV (PCI demo: confidential default-deny)",
+    "assetType": "Table",
+    "owner": "payments-owner@metalcraft.demo",
+    "department": "Payments",
+    "tags": ["payments", "confidential"],
+    "classification": "confidential",
+    "updatedAt": "2026-12-11T08:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.payment_events",
+    "columns": [
+      {
+        "name": "payment_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "order_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "token_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "card_last4",
+        "dataType": "varchar",
+        "sensitive": true
+      },
+      {
+        "name": "amount",
+        "dataType": "decimal",
+        "unit": "TWD"
+      }
+    ],
+    "upstreamIds": ["tbl-orders"],
+    "downstreamIds": ["dash-finance"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-product",
+    "name": "dim_product",
+    "description": "Finished goods and offerings across all five types: experience / physical / material / tool / venue_rental（對齊 metalcraft-platform ProductType）",
+    "assetType": "Table",
+    "owner": "studio-data@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["dimension", "product"],
+    "classification": "internal",
+    "updatedAt": "2026-07-08T10:00:00.000Z",
+    "fqn": "studio_ops.public.dim_product",
+    "columns": [
+      {
+        "name": "product_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "product_type",
+        "dataType": "varchar",
+        "description": "experience | physical | material | tool | venue_rental"
+      },
+      {
+        "name": "price",
+        "dataType": "decimal",
+        "unit": "TWD"
+      },
+      {
+        "name": "stock",
+        "dataType": "int"
+      },
+      {
+        "name": "auction_eligible",
+        "dataType": "boolean"
+      },
+      {
+        "name": "material_id",
+        "dataType": "varchar",
+        "description": "Primary raw material"
+      }
+    ],
+    "upstreamIds": ["dim-material"],
+    "downstreamIds": ["api-booking", "tbl-auction-bid", "dash-studio-margin"],
+    "datasetId": "product",
+    "packId": "metalcraft-studio",
+    "metricIds": ["metric-product-leadtime"],
+    "facets": {
+      "domain": "metalcraft",
+      "pricing": {
+        "amount": 4200,
+        "currency": "TWD",
+        "per": "unit"
+      },
+      "completeness": "complete"
+    }
+  },
+  {
+    "id": "tbl-rental-slot",
+    "name": "fact_rental_slot",
+    "description": "（資料待補）場地租借時段表：鍛造台半日租，欄位定義與利用率統計尚未建齊，先以此占位供搜尋",
+    "assetType": "Table",
+    "owner": "studio-data@metalcraft.demo",
+    "department": "Data Platform",
+    "tags": ["fact", "venue_rental", "wip"],
+    "classification": "internal",
+    "updatedAt": "2026-07-05T00:00:00.000Z",
+    "fqn": "studio_ops.public.fact_rental_slot",
+    "upstreamIds": ["dim-studio"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "pricing": {
+        "amount": 1500,
+        "currency": "TWD",
+        "per": "half_day"
+      },
+      "region": {
+        "code": "TW-NTP",
+        "label": "新北淡水",
+        "level": "district"
+      },
+      "completeness": "partial"
+    }
+  },
+  {
+    "id": "tbl-support-tickets",
+    "name": "support_tickets",
+    "description": "Customer service tickets with email excerpts (synthetic PII)",
+    "assetType": "Table",
+    "owner": "crm-owner@metalcraft.demo",
+    "department": "Customer Service",
+    "tags": ["PII", "support"],
+    "classification": "PII",
+    "updatedAt": "2026-12-09T14:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.support_tickets",
+    "columns": [
+      {
+        "name": "ticket_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "customer_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "email",
+        "dataType": "varchar",
+        "sensitive": true
+      },
+      {
+        "name": "category",
+        "dataType": "varchar"
+      },
+      {
+        "name": "body_excerpt",
+        "dataType": "varchar",
+        "sensitive": true
+      }
+    ],
+    "upstreamIds": ["tbl-customer-profile"],
+    "downstreamIds": ["dash-cs"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "tbl-web-events",
+    "name": "web_events",
+    "description": "Clickstream and campaign attribution (internal, no direct identifiers)",
+    "assetType": "Table",
+    "owner": "marketing-analytics@metalcraft.demo",
+    "department": "Marketing Analytics",
+    "tags": ["clickstream", "marketing"],
+    "classification": "internal",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.web_events",
+    "columns": [
+      {
+        "name": "event_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "session_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "event_type",
+        "dataType": "varchar"
+      },
+      {
+        "name": "product_id",
+        "dataType": "varchar"
+      },
+      {
+        "name": "occurred_at",
+        "dataType": "timestamp"
+      }
+    ],
+    "upstreamIds": ["sch-analytics"],
+    "downstreamIds": ["tbl-campaigns", "dash-marketing"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
     }
   }
 ]

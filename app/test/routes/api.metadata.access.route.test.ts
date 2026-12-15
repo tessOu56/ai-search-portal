@@ -20,7 +20,7 @@ import {
   TEST_REVIEWER_TOKEN,
 } from "~/test/auth-fixtures";
 
-const CUSTOMERS = "tbl-customers";
+const CUSTOMERS = "tbl-customer-profile";
 const EVALUATE_URL = "http://localhost/api/metadata/access-requests/evaluate";
 const REQUESTS_URL = "http://localhost/api/metadata/access-requests";
 

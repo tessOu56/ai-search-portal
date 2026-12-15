@@ -5,7 +5,8 @@ import { expect, test } from "@playwright/test";
  */
 
 const WAIT_DOM = "domcontentloaded";
-const CUSTOMERS = "/metadata/tbl-customers?purpose=marketing&role=analyst";
+const CUSTOMERS =
+  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst";
 
 test.describe("metadata result detail", () => {
   test("PII asset shows HITL policy, lineage, and access request entry", async ({
@@ -44,7 +45,10 @@ test.describe("metadata result detail", () => {
     await expect(page).toHaveURL(/q=customer/);
     const detail = page.getByRole("link", { name: /customer_profile/i });
     await expect(detail).toBeVisible({ timeout: 30_000 });
-    await expect(detail).toHaveAttribute("href", /\/metadata\/tbl-customers/);
+    await expect(detail).toHaveAttribute(
+      "href",
+      /\/metadata\/tbl-customer-profile/
+    );
   });
 
   test("unknown asset returns the route error shell", async ({ page }) => {

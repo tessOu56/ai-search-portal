@@ -24,13 +24,13 @@ describe("buildMetadataSearchUrl", () => {
     expect(
       buildMetadataSearchUrl({
         type: "Table",
-        pack: "enterprise-mau",
+        pack: "metalcraft-studio",
         productType: "physical",
         auctionEligible: true,
         page: 2,
       })
     ).toBe(
-      "/metadata?type=Table&pack=enterprise-mau&productType=physical&auctionEligible=true&page=2"
+      "/metadata?type=Table&pack=metalcraft-studio&productType=physical&auctionEligible=true&page=2"
     );
   });
 

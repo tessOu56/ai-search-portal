@@ -32,7 +32,7 @@ import {
   submitDraft,
 } from "../../backend/src/store/access-requests";
 
-const ASSET_ID = "tbl-customers";
+const ASSET_ID = "tbl-customer-profile";
 const ASSET_NAME = "Customers";
 const REQUESTER_ANALYST = "requester:analyst";
 const OWNER_ID = "data-owner";
@@ -112,7 +112,7 @@ describe("governance contract parity", () => {
       role: "analyst",
       approved: false,
     });
-    expect(req.assetId).toBe("tbl-customers");
+    expect(req.assetId).toBe("tbl-customer-profile");
 
     const hitl = governanceHitlError("Human approval required", decision);
     expect(governancePolicyErrorSchema.parse(hitl).code).toBe("HITL_REQUIRED");

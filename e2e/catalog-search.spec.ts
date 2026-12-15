@@ -24,10 +24,13 @@ test.describe("catalog search journey", () => {
     await expect(page).toHaveURL(/q=customer/);
     const detail = page.getByRole("link", { name: /customer_profile/i });
     await expect(detail).toBeVisible({ timeout: 30_000 });
-    await expect(detail).toHaveAttribute("href", /\/metadata\/tbl-customers/);
+    await expect(detail).toHaveAttribute(
+      "href",
+      /\/metadata\/tbl-customer-profile/
+    );
 
     await detail.click();
-    await expect(page).toHaveURL(/\/metadata\/tbl-customers/);
+    await expect(page).toHaveURL(/\/metadata\/tbl-customer-profile/);
     await expect(page.getByText("allow: false")).toBeVisible({
       timeout: 30_000,
     });

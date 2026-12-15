@@ -6,6 +6,7 @@ import { CatalogSearchPanel } from "~/features/catalogsearch";
 import { getCatalogSearchViewModel } from "~/features/catalogsearch/catalog-search.server";
 import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
+import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
@@ -63,6 +64,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       productType,
       auctionEligible,
       facetWarning,
+      scopeClassifications: resolveScopeClassificationsFromRequest(request),
     }),
   };
 }

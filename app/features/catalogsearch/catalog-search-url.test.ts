@@ -46,9 +46,9 @@ describe("buildCatalogSearchUrl (URL contract)", () => {
       buildCatalogSearchUrl({
         q: "orders",
         intent: "manual",
-        pack: "enterprise-mau",
+        pack: "metalcraft-studio",
       })
-    ).toBe(`${CATALOG_PATH}?q=orders&intent=manual&pack=enterprise-mau`);
+    ).toBe(`${CATALOG_PATH}?q=orders&intent=manual&pack=metalcraft-studio`);
   });
 
   it("carries industry material and standard facets", () => {

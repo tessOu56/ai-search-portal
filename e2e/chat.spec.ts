@@ -50,7 +50,7 @@ test.describe("chat journey", () => {
     await expect(nextAction).toBeVisible({ timeout: 30_000 });
     await expect(nextAction).toHaveAttribute(
       "href",
-      /\/metadata\/tbl-customers/
+      /\/metadata\/tbl-customer-profile/
     );
     await expect(nextAction).toHaveAttribute("data-rank", "primary");
     const turn = page.getByTestId(ASSISTANT_TURN);
@@ -95,7 +95,10 @@ test.describe("chat journey", () => {
     await expect(turn).toContainText(/analytics/i);
     await expect(turn).not.toContainText(/已理解|email|phone|SSOT/i);
     const primary = page.getByTestId("chat-next-action").first();
-    await expect(primary).toHaveAttribute("href", /\/metadata\/tbl-customers/);
+    await expect(primary).toHaveAttribute(
+      "href",
+      /\/metadata\/tbl-customer-profile/
+    );
   });
 
   test("orders sample has one primary and one secondary next step", async ({

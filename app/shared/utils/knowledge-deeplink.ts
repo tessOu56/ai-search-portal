@@ -36,7 +36,7 @@ export function buildKnowledgeChunkHref(
   intent?: "ai-fallback" | "manual"
 ): string {
   // Glossary cards should open the term itself (search), not a related asset
-  // like tbl-customers for MAU — relatedAssetIds are secondary context.
+  // like tbl-customer-profile for MAU — relatedAssetIds are secondary context.
   if (chunk.kind === "glossary") {
     return buildMetadataSearchUrl({
       q: chunk.title,

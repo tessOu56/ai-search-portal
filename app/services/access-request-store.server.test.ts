@@ -20,7 +20,7 @@ import {
   submitDraftAccessApplication,
 } from "./access-request-store.server";
 
-const ASSET_CUSTOMERS = "tbl-customers";
+const ASSET_CUSTOMERS = "tbl-customer-profile";
 const ASSET_ORDERS = "tbl-orders";
 const PENDING = "pending_approval";
 const STORE_REQUESTER = "requester:store-test";
@@ -41,7 +41,7 @@ describe("governance demo seed (lazy, on first list)", () => {
 
     const rejected = byId.get("seed-req-denied-1");
     expect(rejected?.status).toBe("denied");
-    expect(rejected?.assetId).toBe("dash-orders");
+    expect(rejected?.assetId).toBe("dash-executive");
     expect(rejected?.decision?.need_approval).toBe(true);
 
     const expired = byId.get("seed-req-expired-1");
@@ -50,13 +50,13 @@ describe("governance demo seed (lazy, on first list)", () => {
 
     const permissionDenied = byId.get("seed-req-permission-denied-1");
     expect(permissionDenied?.status).toBe("denied");
-    expect(permissionDenied?.assetId).toBe("tbl-etl-orders");
+    expect(permissionDenied?.assetId).toBe("tbl-payments");
     // Distinguishes a direct policy deny from a reviewed rejection.
     expect(permissionDenied?.decision?.need_approval).toBe(false);
     expect(permissionDenied?.decision?.allow).toBe(false);
 
     const deprecatedApi = byId.get("seed-req-deprecated-api-1");
-    expect(deprecatedApi?.assetId).toBe("api-legacy-orders");
+    expect(deprecatedApi?.assetId).toBe("api-legacy-quote");
     expect(deprecatedApi?.status).toBe("denied");
 
     const missingOwner = byId.get("seed-req-missing-owner-1");

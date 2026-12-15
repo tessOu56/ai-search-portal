@@ -26,11 +26,24 @@ UI tokens come from [explore-design-sdk](https://github.com/tessOu56/explore-des
 ## Try the main journey (local or live)
 
 1. Catalog: `/catalog-search`
-2. Request access: `/metadata/tbl-customers?purpose=marketing&role=analyst`
+2. Request access: `/metadata/tbl-customer-profile?purpose=marketing&role=analyst`
 3. Review (demo role, **not** real auth): `/access-requests/review?sessionRole=owner`
 4. Track: `/my-apis?sessionRole=requester`
 
 Also: `/` (golden chat with offline fixture), `/catalog-search/dictionary` (virtualized list).
+
+### Deep links and embed (Metalcraft integrations)
+
+Stable catalog entry points for Plinth storefront and nx event surfaces:
+
+| Surface               | URL                                                           |
+| --------------------- | ------------------------------------------------------------- |
+| Search (zh-TW)        | `/search?q={query}&scope=public`                              |
+| Search (en)           | `/en/search?q={query}&scope=public`                           |
+| Catalog (full chrome) | `/catalog-search?q={query}&pack=metalcraft-studio`            |
+| iframe-safe embed     | `/embed/search?q={query}&scope=public&pack=metalcraft-studio` |
+
+`scope=public` limits results to **public** classification tier (anonymous-safe). Sign in via demo login or API session cookie to widen scope to internal / PII / confidential metadata.
 
 ## Stack
 

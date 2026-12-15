@@ -6,8 +6,8 @@ import {
 } from "./access-policy.server";
 import { resetAuditLogForTest } from "./audit-log.server";
 
-const CUSTOMERS = "tbl-customers";
-const DASH_ORDERS = "dash-orders";
+const CUSTOMERS = "tbl-customer-profile";
+const DASH_ORDERS = "dash-executive";
 
 afterEach(() => {
   resetAuditLogForTest();

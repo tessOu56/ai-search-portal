@@ -20,7 +20,7 @@ const NAV_HREFS = [
 ];
 
 const DETAIL_HREFS = [
-  "/metadata/tbl-customers?purpose=marketing&role=analyst",
+  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst",
   "/dishes/dish-three-cup-chicken",
   "/items/1",
   "/release-notes/1.0.0",

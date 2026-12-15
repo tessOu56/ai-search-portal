@@ -31,6 +31,7 @@ import {
   resolveMetadataLineage,
 } from "~/services/metadata.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
+import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
 import type { AccessRequestLifecycleStatus } from "~/shared/contracts";
 import {
   genUiDocumentSchema,
@@ -138,6 +139,10 @@ export function loader({ params, request }: LoaderFunctionArgs) {
   const packId = parsePackIdFromRequest(request);
   const asset = getMetadataAsset(assetId, packId);
   if (!asset) throw new Response("Asset not found", { status: 404 });
+  const scopeClassifications = resolveScopeClassificationsFromRequest(request);
+  if (!scopeClassifications.includes(asset.classification)) {
+    throw new Response("Asset not found", { status: 404 });
+  }
 
   const url = new URL(request.url);
   const aiFillMode = url.searchParams.get("aiFill");

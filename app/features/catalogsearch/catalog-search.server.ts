@@ -8,6 +8,7 @@ import { searchKnowledge } from "~/services/knowledge-search.server";
 import { listMetadataAssets } from "~/services/metadata.server";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
+import { resolveCatalogAssetMatch } from "./catalog-asset-match";
 import type {
   CatalogApiRow,
   CatalogSearchIntent,
@@ -48,6 +49,7 @@ export type CatalogSearchParams = {
   productType?: string;
   auctionEligible?: boolean;
   facetWarning?: string;
+  scopeClassifications?: readonly string[];
 };
 
 function filterPlaceholderRows(
@@ -218,12 +220,16 @@ export function getCatalogSearchViewModel(
     },
   }));
 
-  const metadataResult = listMetadataAssets({
+  const metadataAll = listMetadataAssets({
     q: trimmedQuery,
     type: typeFilter,
     page: 1,
     packId,
+    scopeClassifications: params.scopeClassifications,
   });
+  const assetMatch = resolveCatalogAssetMatch(trimmedQuery, metadataAll.data);
+
+  const metadataResult = metadataAll;
 
   const metadataRows: CatalogApiRow[] = metadataResult.data.map((asset) => ({
     id: asset.id,
@@ -246,7 +252,9 @@ export function getCatalogSearchViewModel(
   )
     ? []
     : filterPlaceholderRows(trimmedQuery, typeFilter);
-  const combined = [...knowledgeRows, ...metadataRows, ...catalogRows];
+  const combined = [...metadataRows, ...catalogRows];
+  const relatedSuggestions =
+    assetMatch.status === "none" ? knowledgeRows.slice(0, 5) : [];
   const { results, pagination } = paginateRows(combined, page);
   const phase =
     knowledgeRows.length > 0 || metadataRows.length > 0
@@ -277,5 +285,10 @@ export function getCatalogSearchViewModel(
       catalog: catalogRows.length,
       knowledge: knowledgeRows.length,
     },
+    assetMatch,
+    relatedSuggestions,
+    scopeClassifications: params.scopeClassifications
+      ? [...params.scopeClassifications]
+      : undefined,
   };
 }

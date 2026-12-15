@@ -6,6 +6,8 @@ export type GoldenCase = {
   expectedKeywords: string[];
   minEventCount: number;
   expectRag?: boolean;
+  /** Catalog miss answers cite suggestions outside grounding — no sources in final */
+  allowEmptySources?: boolean;
 };
 
 export type EvalResult = {
@@ -47,7 +49,10 @@ function checkSources(
     return;
   }
 
-  if (!Array.isArray(sources) || sources.length === 0) {
+  if (
+    !testCase.allowEmptySources &&
+    (!Array.isArray(sources) || sources.length === 0)
+  ) {
     reasons.push("no sources returned in internal.final (empty sources[])");
   }
 

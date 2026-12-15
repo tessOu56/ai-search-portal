@@ -4,7 +4,7 @@ import { executeRegisteredTool } from "./dispatch";
 
 const TOOL_SUBMIT = "access_request.submit";
 const TOOL_DRAFT = "access_request.draft";
-const ASSET_ID = "tbl-customers";
+const ASSET_ID = "tbl-customer-profile";
 
 describe("executeRegisteredTool HITL gate (T-2026-068)", () => {
   it("rejects access_request.submit without hitlConfirmed", async () => {

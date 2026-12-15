@@ -58,7 +58,8 @@ describe("AssistantTurn (LUI conversation)", () => {
   const CONTINUE = "chat-continue-facets";
   const WAITING = "Waiting for reply...";
   const NEXT_ACTION = "chat-next-action";
-  const REQUEST_HREF = "/metadata/tbl-customers?purpose=marketing&role=analyst";
+  const REQUEST_HREF =
+    "/metadata/tbl-customer-profile?purpose=marketing&role=analyst";
   it("empty: omits waiting copy, sources, next steps, and continue chips", () => {
     render(<AssistantTurn content="" />);
     expect(screen.queryByText(WAITING)).not.toBeInTheDocument();
@@ -101,7 +102,7 @@ describe("AssistantTurn (LUI conversation)", () => {
         nextSteps={["Request access with masking"]}
         nextActions={[
           {
-            label: "Open tbl-customers and request",
+            label: "Open tbl-customer-profile and request",
             href: REQUEST_HREF,
           },
         ]}
@@ -119,7 +120,7 @@ describe("AssistantTurn (LUI conversation)", () => {
     expect(screen.getByText("customer_profile")).toBeInTheDocument();
     expect(screen.getByText("glossary#pii")).toBeInTheDocument();
     expect(
-      screen.getByText("Open tbl-customers and request")
+      screen.getByText("Open tbl-customer-profile and request")
     ).toBeInTheDocument();
     expect(screen.getByTestId(NEXT_ACTION)).toHaveAttribute(
       "href",
