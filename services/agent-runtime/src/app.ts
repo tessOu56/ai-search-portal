@@ -1,5 +1,9 @@
 import { streamChatInternalEvents } from "@ai-search-portal/agent-core";
-import { chatQueryParamsSchema } from "@ai-search-portal/contracts";
+import {
+  CHAT_REQUEST_ID_HEADER,
+  chatQueryParamsSchema,
+  resolveChatRequestId,
+} from "@ai-search-portal/contracts";
 import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
@@ -35,7 +39,9 @@ app.use(
       "traceparent",
       "tracestate",
       "x-trace-id",
+      CHAT_REQUEST_ID_HEADER,
     ],
+    exposeHeaders: [CHAT_REQUEST_ID_HEADER],
   })
 );
 
@@ -50,6 +56,7 @@ app.get("/v1/chat/stream", (c) => {
   const raw = {
     q: c.req.query("q") ?? "",
     sessionId: c.req.query("sessionId"),
+    requestId: c.req.query("requestId"),
   };
   const parsed = chatQueryParamsSchema.safeParse(raw);
   if (!parsed.success) {
@@ -57,11 +64,25 @@ app.get("/v1/chat/stream", (c) => {
   }
 
   const traceId = getTraceId(c);
+  const requestId = resolveChatRequestId({
+    header: c.req.header(CHAT_REQUEST_ID_HEADER),
+    query: parsed.data.requestId,
+  });
+  c.header(CHAT_REQUEST_ID_HEADER, requestId);
+  console.warn(
+    JSON.stringify({
+      type: "chat.request",
+      requestId,
+      traceId,
+      queryLength: parsed.data.q.length,
+    })
+  );
 
   return streamSSE(c, async (stream) => {
     for await (const part of streamChatInternalEvents({
       query: parsed.data.q,
       traceId,
+      requestId,
       emitMockToolStatus: true,
       includeRagSteps: true,
     })) {

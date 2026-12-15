@@ -1,70 +1,101 @@
-# AI search timeout and observability case study
+# AI search timeout: cross-system debugging case study
 
 **Surface:** developer | **Status:** December 2026
 
-## Problem
+This narrative walks through a reproducible production-debugging arc on catalog chat (SSE): correlate one **request ID** from the browser through the gateway, agent-core, and optional HTTP tool calls; **measure per-stage latency** before changing behavior; ship a **minimal UX fix** with regression tests and a operator script.
 
-Catalog chat streams answers over Server-Sent Events (SSE). When retrieval or composition is slow, users need a response that is clearly **not** “no results found,” with the original query preserved on the manual catalog path. Operators also need one **request ID** per ask and **per-stage timings** to correlate UI, logs, and fixtures.
+## 1. Symptom
 
-## Reproduction (local / preview)
+Users reported that slow AI answers sometimes looked like “no results,” or the UI went silent with no way to escalate to support. Operators could not tie a screenshot to server logs.
 
-1. **Happy path timings** — in-process agent-core (default when `AGENT_RUNTIME_URL` is unset):
+**Desired behavior:** timeouts stay distinct from empty retrieval, preserve the user query on the manual catalog path, and expose a **copyable request ID** plus **retry** on timeout.
 
-   ```bash
-   pnpm run build:agent-core
-   cd packages/agent-core
-   node --input-type=module -e "
-   import { streamChatInternalEvents } from './dist/stream.js';
-   for await (const p of streamChatInternalEvents({
-     query: 'Find APIs and datasets related to orders',
-     packId: 'enterprise-mau',
-     emitMockToolStatus: false,
-     includeRagSteps: false,
-     executeItemsLookup: false,
-     executeMetadataLookup: false,
-   })) {
-     if (p.event === 'internal.final') console.log(p.data);
-   }"
-   ```
+## 2. Trace (one request ID end-to-end)
 
-2. **Injected slow path** — set `AGENT_CHAT_INJECT_DELAY_MS` before starting the dev server (or export it for the Playwright `webServer`):
+| Hop                  | Responsibility                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser              | Generates a UUID before opening SSE; passes it as `requestId` query param (`EventSource` cannot set headers).                         |
+| `GET /api/chat`      | `resolveChatRequestId({ header: X-Request-Id, query })`; echoes `X-Request-Id` on the SSE response; logs `type: "chat.request"`.      |
+| Agent path           | Local `streamChatInternalEvents` or remote `GET /v1/chat/stream` with the same id (header + query).                                   |
+| Tools                | Optional `items.lookup` / `metadata.lookup` fetches include `X-Request-Id` for API correlation.                                       |
+| SSE `meta` / `final` | `requestId`, `outcome`, `stageTimingsMs` on stable events; `type: "chat.request.complete"` in logs with `slowestStage`.               |
+| UI                   | Answered path keeps request id in a screen-reader hook for tests; **timeout / error** shows `ChatRequestIdCopy` and **Try AI again**. |
 
-   ```bash
-   AGENT_CHAT_INJECT_DELAY_MS=8000 VITE_CHAT_STREAM_TIMEOUT_MS=3000 pnpm run test:e2e:ai-search:timeout
-   ```
+## 3. Measure before deciding
 
-   The delay runs after retrieval/model work and **before** the first `meta` SSE event, so the browser hits the client timeout and shows the timeout fallback (not the no-result fixture).
+Stages (server, milliseconds):
 
-## Design
+- **retrieval** — local RAG / bundled corpus (inject via `AGENT_CHAT_INJECT_RETRIEVAL_DELAY_MS` to simulate slow SQL/index).
+- **model** — optional live LLM compose (fixture path is near-zero).
+- **postProcessing** — tool fan-out, tokenization, final payload.
 
-| Concern              | Approach                                                                                                                                                                                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Request correlation  | `requestId` (UUID) created in `api.chat` loader, passed into agent-core, echoed on stable `meta` + `final` SSE payloads and `console.info` (`type: "chat.request"`).                                                          |
-| Stage timings        | `stageTimingsMs`: `retrieval`, `model`, `postProcessing` on `meta` (partial) and `final` (complete).                                                                                                                          |
-| Outcome              | `outcome`: `answered` \| `no_result` \| `timeout` on `meta` (fixture sets `no_result` for English generic misses).                                                                                                            |
-| No-result vs timeout | **No-result:** full stream, English copy, `intent=manual` on catalog links, `data-chat-outcome="no_result"`. **Timeout:** no assistant turn; `data-fallback-reason="timeout"` on `AiFallbackPanel` with `intent=ai-fallback`. |
-| Degradation          | Only the chat turn fails; shell, catalog, and governance routes stay usable.                                                                                                                                                  |
+Client-perceived: time to first `meta`, time to `final` (see script below).
 
-## Measured results (VM run, 2026-12-15)
+### Reproduction commands
 
-Offline fixture stream on Node 24.22.2 (`enterprise-mau` pack, RAG steps/tools disabled for a tight read on core stages):
+**Stage breakdown script** (after `pnpm run build:agent-core`):
 
-| Scenario                            | Wall clock to `final` | `retrieval` ms | `model` ms | `postProcessing` ms |
-| ----------------------------------- | --------------------: | -------------: | ---------: | ------------------: |
-| Orders question (answered)          |                     4 |              1 |          0 |                   1 |
-| Unmatched English query (no_result) |                     1 |              0 |          0 |                   0 |
+```bash
+pnpm run debug:chat-stages
+AGENT_CHAT_INJECT_RETRIEVAL_DELAY_MS=6000 pnpm run debug:chat-stages -- --scenario retrieval
+AGENT_CHAT_INJECT_DELAY_MS=8000 pnpm run debug:chat-stages -- --scenario external
+```
 
-With `AGENT_CHAT_INJECT_DELAY_MS=8000`, first `meta` arrived at **8002 ms** after stream start (total stream **8003 ms**), while the E2E client timeout is configured at **3000 ms** for the timeout suite — so the UI shows the timeout panel in ~3 s and never renders a false “no results” answer.
+The script prints JSON with `stageTimingsMs`, `slowestStage`, and a one-line diagnosis (retrieval vs model vs post-processing).
 
-## Regression commands
+**Timeout UI drill** (injected slow downstream vs short client timeout):
 
-- Unit + stream metadata: `pnpm --filter @ai-search-portal/agent-core test -- chat-observability`
-- Playwright AI regressions: `pnpm run test:e2e:ai-search`
-- Timeout degradation only: `pnpm run test:e2e:ai-search:timeout`
+```bash
+AGENT_CHAT_INJECT_DELAY_MS=8000 VITE_CHAT_STREAM_TIMEOUT_MS=3000 pnpm run test:e2e:ai-search:timeout
+```
+
+Delay runs after retrieval/model and **before** first `meta`, so the browser times out at ~3s while server work continues (~8s) — the UI must not render a false “no results” answer.
+
+## 4. Decision
+
+| Observation                          | Action                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| Client timeout without server `meta` | Treat as `outcome: timeout`; show fallback panel, not an assistant answer.           |
+| No id on timeout reports             | **Fix:** allocate id in the browser before SSE; show copy control on degraded paths. |
+| Ambiguous slow layer                 | Use inject envs + `slowestStage` in logs before tuning indexes vs LLM timeouts.      |
+
+## 5. Fix shipped (minimal)
+
+1. **Contract:** optional `requestId` on chat query; `resolveChatRequestId` + `CHAT_REQUEST_ID_HEADER` in `@ai-search-portal/contracts`.
+2. **Gateway + agent-runtime:** propagate id; response header on SSE.
+3. **UI:** `ChatRequestIdCopy`, timeout **retry**, `data-testid="chat-request-id-visible"` for E2E.
+4. **Tooling:** `pnpm run debug:chat-stages` for before/after timings.
+
+## 6. Before / after (VM, Node 24.22.2)
+
+| Scenario                                    | `clientMetaMs` | `retrieval` | `model` | `postProcessing` | `slowestStage` |
+| ------------------------------------------- | -------------: | ----------: | ------: | ---------------: | -------------- |
+| Baseline (orders query)                     |             ~4 |          ~1 |      ~0 |               ~1 | postProcessing |
+| `AGENT_CHAT_INJECT_RETRIEVAL_DELAY_MS=6000` |          ~6010 |       ~6008 |      ~0 |               ~1 | **retrieval**  |
+| `AGENT_CHAT_INJECT_DELAY_MS=8000`           |          ~8012 |          ~1 |   ~8000 |               ~2 | **model**      |
+
+| UX                 | Before (#150)          | After (this change)                         |
+| ------------------ | ---------------------- | ------------------------------------------- |
+| Timeout request ID | Only if `meta` arrived | Client id immediately; visible copy + retry |
+| Header round-trip  | Server-generated only  | Client id echoed on `X-Request-Id`          |
+
+## 7. Regression guards
+
+- `app/test/contracts/chat-request-id.test.ts`
+- `pnpm --filter @ai-search-portal/agent-core test -- chat-observability`
+- `app/test/routes/api.chat.route.test.ts` (SSE `x-request-id` echo)
+- `pnpm run test:e2e:ai-search` and `pnpm run test:e2e:ai-search:timeout`
+
+## 8. What the user sees
+
+- **Answered:** normal assistant turn; request id available to tests (`sr-only`).
+- **Timeout:** alert + manual takeover panel with **Request ID** (copy) and **Try AI again**; catalog links use `intent=ai-fallback`.
+- **No result:** explicit copy and `intent=manual` catalog links — not the timeout panel.
 
 ## Related code
 
-- Contracts: `packages/shared-contracts/src/chat.contract.ts`
-- Stream: `packages/agent-core/src/stream.ts`, `packages/agent-core/src/chat-observability.ts`
+- Contracts: `packages/shared-contracts/src/chat.contract.ts`, `chat-request-id.ts`
+- Stream: `packages/agent-core/src/stream.ts`, `chat-observability.ts`
+- Script: `scripts/chat-stage-timings.mjs`
 - Gateway: `app/routes/api.chat.ts`, `app/services/chat-gateway.server.ts`
-- UI: `app/components/shared/chat/ChatInterface.tsx`, `AiFallbackPanel.tsx`
+- UI: `ChatInterface.tsx`, `AiFallbackPanel.tsx`, `ChatRequestIdCopy.tsx`

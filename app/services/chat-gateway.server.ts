@@ -1,5 +1,8 @@
 import { streamChatInternalEvents } from "@ai-search-portal/agent-core";
-import { mapInternalSseToStable } from "@ai-search-portal/contracts";
+import {
+  CHAT_REQUEST_ID_HEADER,
+  mapInternalSseToStable,
+} from "@ai-search-portal/contracts";
 
 import { bundledRagRetrieveOptions } from "./rag-corpus.server";
 import { readSseMessages } from "./sse-parse.server";
@@ -34,14 +37,17 @@ export async function pipeAgentHttpToStableSse(args: {
   sessionId?: string;
   traceparent?: string;
   traceId?: string;
+  requestId?: string;
   signal: AbortSignal;
   send: ChatGatewaySend;
 }): Promise<void> {
   const url = new URL("/v1/chat/stream", args.agentBaseUrl);
   url.searchParams.set("q", args.query);
   if (args.sessionId) url.searchParams.set("sessionId", args.sessionId);
+  if (args.requestId) url.searchParams.set("requestId", args.requestId);
 
   const headers = new Headers();
+  if (args.requestId) headers.set(CHAT_REQUEST_ID_HEADER, args.requestId);
   if (args.traceparent) headers.set("traceparent", args.traceparent);
   if (args.traceId && !args.traceparent)
     headers.set("x-trace-id", args.traceId);

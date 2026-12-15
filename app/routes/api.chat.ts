@@ -1,6 +1,8 @@
-import { randomUUID } from "node:crypto";
-
-import { chatQueryParamsSchema } from "@ai-search-portal/contracts";
+import {
+  CHAT_REQUEST_ID_HEADER,
+  chatQueryParamsSchema,
+  resolveChatRequestId,
+} from "@ai-search-portal/contracts";
 import type { LoaderFunctionArgs } from "react-router";
 import { eventStream } from "remix-utils/sse/server";
 
@@ -32,6 +34,7 @@ export function loader({ request }: LoaderFunctionArgs) {
   const parsed = chatQueryParamsSchema.safeParse({
     q: url.searchParams.get("q") ?? "",
     sessionId: url.searchParams.get("sessionId") ?? undefined,
+    requestId: url.searchParams.get("requestId") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -39,7 +42,10 @@ export function loader({ request }: LoaderFunctionArgs) {
   }
 
   const traceId = getTraceIdFromRequest(request);
-  const requestId = randomUUID();
+  const requestId = resolveChatRequestId({
+    header: request.headers.get(CHAT_REQUEST_ID_HEADER),
+    query: parsed.success ? parsed.data.requestId : undefined,
+  });
   const agentBaseUrl = resolveAgentRuntimeUrl();
   // Homepage samples map to Enterprise analytics assets, not agri glossary.
   const enterpriseQuery =
@@ -50,51 +56,60 @@ export function loader({ request }: LoaderFunctionArgs) {
     ? "enterprise-mau"
     : parsePackIdFromRequest(request);
 
-  return eventStream(request.signal, (send, close) => {
-    void (async () => {
-      try {
-        console.warn(
-          JSON.stringify({
-            type: "chat.request",
-            requestId,
-            traceId,
-            queryLength: parsed.data.q.length,
-          })
-        );
-        const stableSend = (args: { event: string; data: string }) => {
-          send({ event: args.event, data: args.data });
-        };
+  return eventStream(
+    request.signal,
+    (send, close) => {
+      void (async () => {
+        try {
+          console.warn(
+            JSON.stringify({
+              type: "chat.request",
+              requestId,
+              traceId,
+              queryLength: parsed.data.q.length,
+            })
+          );
+          const stableSend = (args: { event: string; data: string }) => {
+            send({ event: args.event, data: args.data });
+          };
 
-        if (agentBaseUrl) {
-          await pipeAgentHttpToStableSse({
-            agentBaseUrl,
-            query: parsed.data.q,
-            sessionId: parsed.data.sessionId,
-            traceId,
-            traceparent: request.headers.get("traceparent") ?? undefined,
-            signal: request.signal,
-            send: stableSend,
+          if (agentBaseUrl) {
+            await pipeAgentHttpToStableSse({
+              agentBaseUrl,
+              query: parsed.data.q,
+              sessionId: parsed.data.sessionId,
+              traceId,
+              requestId,
+              traceparent: request.headers.get("traceparent") ?? undefined,
+              signal: request.signal,
+              send: stableSend,
+            });
+          } else {
+            await pipeLocalAgentCoreToStableSse({
+              query: parsed.data.q,
+              sessionId: parsed.data.sessionId,
+              traceId,
+              requestId,
+              packId,
+              send: stableSend,
+            });
+          }
+        } catch {
+          send({
+            event: "failure",
+            data: JSON.stringify(STABLE_FAILURE),
           });
-        } else {
-          await pipeLocalAgentCoreToStableSse({
-            query: parsed.data.q,
-            sessionId: parsed.data.sessionId,
-            traceId,
-            requestId,
-            packId,
-            send: stableSend,
-          });
+        } finally {
+          close();
         }
-      } catch {
-        send({
-          event: "failure",
-          data: JSON.stringify(STABLE_FAILURE),
-        });
-      } finally {
-        close();
-      }
-    })();
+      })();
 
-    return () => {};
-  });
+      return () => {};
+    },
+    {
+      headers: {
+        [CHAT_REQUEST_ID_HEADER]: requestId,
+      },
+    }
+  );
 }

@@ -70,4 +70,29 @@ describe("streamChatInternalEvents request metadata", () => {
     expect(finJson.requestId).toBe("00000000-0000-4000-8000-000000000001");
     expect(finJson.stageTimingsMs.postProcessing).toBeGreaterThanOrEqual(0);
   });
+
+  it("attributes injected retrieval delay to the retrieval stage", async () => {
+    const events: Array<{ event: string; data: string }> = [];
+    for await (const part of streamChatInternalEvents({
+      query: "orders",
+      packId: "enterprise-mau",
+      injectRetrievalDelayMs: 50,
+      emitMockToolStatus: false,
+      includeRagSteps: false,
+      executeItemsLookup: false,
+      executeMetadataLookup: false,
+    })) {
+      events.push(part);
+    }
+    const meta = events.find((e) => e.event === "internal.meta");
+    expect(meta).toBeDefined();
+    if (!meta) throw new Error("expected meta");
+    const metaJson = JSON.parse(meta.data) as {
+      stageTimingsMs: { retrieval: number; model: number };
+    };
+    expect(metaJson.stageTimingsMs.retrieval).toBeGreaterThanOrEqual(45);
+    expect(metaJson.stageTimingsMs.model).toBeLessThan(
+      metaJson.stageTimingsMs.retrieval
+    );
+  });
 });

@@ -102,6 +102,12 @@ export {
   stableChatMetaSchema,
   stableToolStatusSchema,
 } from "./chat.contract.js";
+export {
+  CHAT_REQUEST_ID_HEADER,
+  chatRequestIdSchema,
+  parseChatRequestId,
+  resolveChatRequestId,
+} from "./chat-request-id.js";
 export type {
   ContextGlossaryTermContract,
   ContextMetricContract,

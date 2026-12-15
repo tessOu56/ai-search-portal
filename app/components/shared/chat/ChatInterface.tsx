@@ -150,11 +150,13 @@ export function ChatInterface({
       role: "user",
       content: query,
     };
+    const chatRequestId = crypto.randomUUID();
     const assistantMessage: Message = {
       id: crypto.randomUUID(),
       role: "assistant",
       content: "",
       query,
+      requestId: chatRequestId,
     };
     lastAssistantId.current = assistantMessage.id;
     setMessages((prev) => [...prev, userMessage, assistantMessage]);
@@ -180,7 +182,9 @@ export function ChatInterface({
         return;
       }
 
-      const stream = new EventSource(apiChatQuery(query));
+      const stream = new EventSource(
+        apiChatQuery(query, { requestId: chatRequestId })
+      );
       streamRef.current = stream;
 
       const clearStreamTimeout = () => {
@@ -195,6 +199,8 @@ export function ChatInterface({
           patchAssistant(assistantId, {
             error: t("chat.error.timeout"),
             fallbackReason: "timeout",
+            requestId: chatRequestId,
+            outcome: "timeout",
           });
           setIsStreaming(false);
           streamRef.current.close();
@@ -377,6 +383,11 @@ export function ChatInterface({
                 }
                 error={message.error}
                 fallbackReason={message.fallbackReason}
+                onRetry={
+                  message.fallbackReason === "timeout" && message.query
+                    ? () => submitQueryRef.current(message.query ?? "")
+                    : undefined
+                }
               />
             )
           )}

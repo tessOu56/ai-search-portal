@@ -12,6 +12,8 @@ export const chatQueryParamsSchema = z.object({
     .transform((s) => s.trim())
     .pipe(z.string().min(1).max(2000)),
   sessionId: z.string().min(1).optional(),
+  /** Correlates SSE + logs when the browser cannot send X-Request-Id (EventSource). */
+  requestId: z.string().uuid().optional(),
 });
 
 export type ChatQueryParams = z.infer<typeof chatQueryParamsSchema>;

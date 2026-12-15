@@ -91,8 +91,15 @@ export function apiVendor(id: string) {
   return `${API_VENDORS}/${id}`;
 }
 
-export function apiChatQuery(query: string) {
-  return `${API_CHAT}?q=${encodeURIComponent(query)}`;
+export function apiChatQuery(
+  query: string,
+  options?: { requestId?: string; sessionId?: string }
+) {
+  const sp = new URLSearchParams();
+  sp.set("q", query);
+  if (options?.sessionId) sp.set("sessionId", options.sessionId);
+  if (options?.requestId) sp.set("requestId", options.requestId);
+  return `${API_CHAT}?${sp.toString()}`;
 }
 
 export function apiKnowledgeSearch(args: {
