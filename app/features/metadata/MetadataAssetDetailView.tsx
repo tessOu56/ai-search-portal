@@ -19,6 +19,7 @@ import type {
   MetadataAssetDetailContract,
   PolicyDecisionContract,
 } from "~/shared/contracts";
+import { isPendingApprovalApplication } from "~/shared/governance/access-application-match";
 import { useI18n } from "~/shared/i18n/context";
 import { myApisHighlightHref } from "~/shared/navigation";
 import { cn } from "~/shared/utils/cn";
@@ -236,17 +237,86 @@ function AccessContextForm({
   );
 }
 
+function AccessRequestCta({
+  matchingPending,
+  canRequest,
+  purpose,
+  role,
+  assetName,
+  requestLabel,
+  viewPendingLabel,
+  t,
+}: {
+  matchingPending: AccessApplicationContract | null;
+  canRequest: boolean;
+  purpose: string;
+  role: string;
+  assetName: string;
+  requestLabel: string;
+  viewPendingLabel: string;
+  t: (key: string) => string;
+}) {
+  if (matchingPending) {
+    return (
+      <Button asChild variant="secondary">
+        <Link
+          to={myApisHighlightHref(matchingPending.id)}
+          data-testid="access-view-pending-request"
+        >
+          {viewPendingLabel}
+        </Link>
+      </Button>
+    );
+  }
+  if (canRequest) {
+    return (
+      <Button asChild>
+        <Link to={buildConfirmHref(purpose, role, true)}>{requestLabel}</Link>
+      </Button>
+    );
+  }
+  const allowedComboHref = buildConfirmHref("analytics", "data_admin", false);
+  const catalogHref = `/catalog-search?q=${encodeURIComponent(assetName)}&pack=enterprise-mau`;
+  return (
+    <div className="space-y-space-8" data-testid="access-denied-next">
+      <Button type="button" disabled>
+        {requestLabel}
+      </Button>
+      <p className="text-type-14 text-muted-foreground">
+        {t("metadata.access.policy.deny")}
+      </p>
+      <p className="text-type-14 text-muted-foreground">
+        {t("metadata.access.policy.deny.next")}
+      </p>
+      <div className="flex flex-wrap gap-space-8">
+        <Button asChild size="sm" variant="outline">
+          <Link to={allowedComboHref}>
+            {t("metadata.access.policy.deny.tryAllowed")}
+          </Link>
+        </Button>
+        <Button asChild size="sm" variant="ghost">
+          <Link to={catalogHref}>
+            {t("metadata.access.policy.deny.browseCatalog")}
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function AccessRequestPanel({
   policyDecision,
   role,
   purpose,
   assetName,
+  existingApplication,
   submitResult,
 }: {
   policyDecision: PolicyDecisionContract;
   role: string;
   purpose: string;
   assetName: string;
+  existingApplication?: AccessApplicationContract | null;
   submitResult?: MetadataAssetSubmitResult;
 }) {
   // URL-driven HITL step (not useState) so E2E / dual-path work without waiting on hydration.
@@ -260,9 +330,11 @@ function AccessRequestPanel({
   const submitted = Boolean(effectiveResult?.ok);
   const phase = submitted ? "done" : showConfirm ? "confirm" : "cta";
   const requestLabel = t("metadata.access.request");
-  const allowedComboHref = buildConfirmHref("analytics", "data_admin", false);
-  const catalogHref = `/catalog-search?q=${encodeURIComponent(assetName)}&pack=enterprise-mau`;
-
+  const viewPendingLabel = t("metadata.access.request.viewPending");
+  const matchingPending =
+    existingApplication && isPendingApprovalApplication(existingApplication)
+      ? existingApplication
+      : null;
   return (
     <Panel>
       <div className="mb-3 space-y-1">
@@ -277,37 +349,16 @@ function AccessRequestPanel({
         <SubmitResultBanner result={effectiveResult} />
 
         {phase === "cta" ? (
-          canRequest ? (
-            <Button asChild>
-              <Link to={buildConfirmHref(purpose, role, true)}>
-                {requestLabel}
-              </Link>
-            </Button>
-          ) : (
-            <div className="space-y-space-8" data-testid="access-denied-next">
-              <Button type="button" disabled>
-                {requestLabel}
-              </Button>
-              <p className="text-type-14 text-muted-foreground">
-                {t("metadata.access.policy.deny")}
-              </p>
-              <p className="text-type-14 text-muted-foreground">
-                {t("metadata.access.policy.deny.next")}
-              </p>
-              <div className="flex flex-wrap gap-space-8">
-                <Button asChild size="sm" variant="outline">
-                  <Link to={allowedComboHref}>
-                    {t("metadata.access.policy.deny.tryAllowed")}
-                  </Link>
-                </Button>
-                <Button asChild size="sm" variant="ghost">
-                  <Link to={catalogHref}>
-                    {t("metadata.access.policy.deny.browseCatalog")}
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          )
+          <AccessRequestCta
+            matchingPending={matchingPending}
+            canRequest={canRequest}
+            purpose={purpose}
+            role={role}
+            assetName={assetName}
+            requestLabel={requestLabel}
+            viewPendingLabel={viewPendingLabel}
+            t={t}
+          />
         ) : null}
 
         {phase === "confirm" ? (
@@ -777,6 +828,7 @@ export function MetadataAssetDetailView({
           role={role}
           purpose={purpose}
           assetName={asset.name}
+          existingApplication={existingApplication}
           submitResult={submitResult}
         />
       ) : (

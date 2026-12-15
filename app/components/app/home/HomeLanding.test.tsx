@@ -74,7 +74,7 @@ vi.mock("~/shared/i18n/context", () => ({
         ["home.tour.desc", "See how to find an API."],
         ["home.tour.step1", "Find the order API"],
         ["home.tour.step2", "See its upstream table"],
-        ["home.tour.step3", "Request access"],
+        ["home.tour.step3", "View upstream customer_profile access status"],
         ["home.workbench.title", "Workbench"],
         ["home.workbench.pending", "Pending requests: {count}"],
         ["home.workbench.reviewQueue", "Review queue: {count}"],
