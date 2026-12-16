@@ -363,17 +363,17 @@ test.describe("live Metalcraft tester scenarios", () => {
       {
         id: "925",
         url: "/en/search?q=925&scope=public&pack=metalcraft-studio",
-        expectId: "plinth-prod-mat-1",
+        expectId: "catalog-plinth-shop-plinth-prod-mat-1",
       },
       {
         id: "shop-catalog",
         url: "/en/search?q=Metalcraft+shop+catalog&scope=public&pack=metalcraft-studio",
-        expectId: "plinth-prod-exp-1",
+        expectId: "catalog-plinth-shop-plinth-prod-exp-1",
       },
       {
         id: "product-name",
         url: "/en/search?q=%E6%8A%98%E7%B4%8B%E7%B4%94%E9%8A%80%E6%88%92%E6%8C%87&scope=public&pack=metalcraft-studio",
-        expectId: "plinth-prod-phy-1",
+        expectId: "catalog-plinth-shop-plinth-prod-phy-1",
       },
     ] as const;
 
