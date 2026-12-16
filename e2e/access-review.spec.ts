@@ -1,9 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import {
-  openAccessConfirmOrAssertPending,
-  submitFreshPendingOnCustomers,
-} from "./access-helpers";
+import { submitFreshPendingOnCustomers } from "./access-helpers";
 import {
   E2E_ADMIN_TOKEN,
   E2E_REQUESTER_TOKEN,
@@ -17,7 +14,6 @@ import {
  * Asserts lifecycle + audit side effects, not UI copy sentences.
  */
 
-const PII_ASSET = "/metadata/tbl-customer-profile";
 const WAIT_DOM = "domcontentloaded";
 const REVIEW_URL = "/access-requests/review?sessionRole=owner";
 const PENDING = "pending_approval";
