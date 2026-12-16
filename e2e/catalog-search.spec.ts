@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { E2E_REQUESTER_TOKEN, signIn } from "./auth";
+
 /**
  * Flagship search journey — URL contract + result handoff to metadata detail.
  * Assert machine-visible state (URL, asset id, testids), not i18n sentences.
@@ -12,6 +14,7 @@ test.describe("catalog search journey", () => {
   test("query submits through the URL contract and links to asset detail", async ({
     page,
   }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(`${CATALOG}?q=customer&pack=metalcraft-studio`, {
       waitUntil: WAIT_DOM,
     });
@@ -38,6 +41,7 @@ test.describe("catalog search journey", () => {
   test("type=Table is preserved on the URL and filters asset rows", async ({
     page,
   }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(
       `${CATALOG}?q=customer&type=Table&pack=metalcraft-studio`,
       {
