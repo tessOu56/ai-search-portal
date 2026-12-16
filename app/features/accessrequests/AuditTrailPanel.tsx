@@ -27,7 +27,10 @@ export function AuditTrailPanel({
 
       <Panel>
         <p className="mb-space-12 text-type-14 text-muted-foreground">
-          {t("audit.page.count", { shown: String(events.length), total: String(total) })}
+          {t("audit.page.count", {
+            shown: String(events.length),
+            total: String(total),
+          })}
         </p>
         {events.length === 0 ? (
           <EmptyState
@@ -36,55 +39,57 @@ export function AuditTrailPanel({
           />
         ) : (
           <div data-testid="audit-trail-table">
-          <DataTable
-            columns={[
-              {
-                key: "at",
-                header: t("audit.col.when"),
-                accessor: (row) => (
-                  <time dateTime={row.at}>{new Date(row.at).toLocaleString()}</time>
-                ),
-              },
-              {
-                key: "action",
-                header: t("audit.col.action"),
-                accessor: (row) => (
-                  <code className="text-type-12">{row.action}</code>
-                ),
-              },
-              {
-                key: "actor",
-                header: t("audit.col.actor"),
-                accessor: (row) => {
-                  const idSuffix = row.actor.id ? ` · ${  row.actor.id}` : "";
-                  return row.actor.role + idSuffix;
+            <DataTable
+              columns={[
+                {
+                  key: "at",
+                  header: t("audit.col.when"),
+                  accessor: (row) => (
+                    <time dateTime={row.at}>
+                      {new Date(row.at).toLocaleString()}
+                    </time>
+                  ),
                 },
-              },
-              {
-                key: "resource",
-                header: t("audit.col.resource"),
-                accessor: (row) => `${row.resource.type}:${row.resource.id}`,
-              },
-              {
-                key: "outcome",
-                header: t("audit.col.outcome"),
-                accessor: (row) => (
-                  <Badge variant="outline">{row.outcome}</Badge>
-                ),
-              },
-              {
-                key: "reasons",
-                header: t("audit.col.rule"),
-                accessor: (row) => (
-                  <span className="text-type-12 text-muted-foreground">
-                    {row.reasons.join("; ") || "—"}
-                  </span>
-                ),
-              },
-            ]}
-            rows={events}
-            getRowKey={(row) => row.id}
-          />
+                {
+                  key: "action",
+                  header: t("audit.col.action"),
+                  accessor: (row) => (
+                    <code className="text-type-12">{row.action}</code>
+                  ),
+                },
+                {
+                  key: "actor",
+                  header: t("audit.col.actor"),
+                  accessor: (row) => {
+                    const idSuffix = row.actor.id ? ` · ${row.actor.id}` : "";
+                    return row.actor.role + idSuffix;
+                  },
+                },
+                {
+                  key: "resource",
+                  header: t("audit.col.resource"),
+                  accessor: (row) => `${row.resource.type}:${row.resource.id}`,
+                },
+                {
+                  key: "outcome",
+                  header: t("audit.col.outcome"),
+                  accessor: (row) => (
+                    <Badge variant="outline">{row.outcome}</Badge>
+                  ),
+                },
+                {
+                  key: "reasons",
+                  header: t("audit.col.rule"),
+                  accessor: (row) => (
+                    <span className="text-type-12 text-muted-foreground">
+                      {row.reasons.join("; ") || "—"}
+                    </span>
+                  ),
+                },
+              ]}
+              rows={events}
+              getRowKey={(row) => row.id}
+            />
           </div>
         )}
       </Panel>

@@ -1,0 +1,111 @@
+/**
+ * Public Plinth storefront product mirror — keyword search for catalog + RAG.
+ */
+
+import {
+  normalizeIndustryStandard,
+  type PlinthProductMirrorContract,
+  standardsMatch,
+} from "@ai-search-portal/contracts";
+
+import {
+  loadPackPlinthProducts,
+  resolveContentRoot,
+} from "~/shared/services/context-pack-loader.server";
+
+const SHOP_CATALOG_QUERY =
+  /metalcraft\s+shop\s+catalog|plinth\s+(shop|storefront)\s+catalog|shop\s+catalog/i;
+
+function productHaystack(product: PlinthProductMirrorContract): string {
+  return [
+    product.id,
+    product.slug,
+    product.titleZh,
+    product.titleEn,
+    product.summaryZh,
+    product.summaryEn,
+    product.category,
+    product.productType,
+    ...product.materials,
+    ...product.standards,
+    product.availability,
+    product.auctionStatus,
+    "plinth",
+    "storefront",
+    "metalcraft shop catalog",
+    "925 silver",
+    "sterling silver",
+    "銀",
+  ]
+    .join(" ")
+    .toLowerCase();
+}
+
+function queryTokens(q: string): string[] {
+  return q
+    .trim()
+    .toLowerCase()
+    .split(/[\s,，/]+/)
+    .filter((t) => t.length > 0);
+}
+
+function scoreProduct(
+  query: string,
+  tokens: string[],
+  product: PlinthProductMirrorContract
+): number {
+  if (SHOP_CATALOG_QUERY.test(query)) return 1;
+  const hay = productHaystack(product);
+  let score = 0;
+  for (const t of tokens) {
+    if (hay.includes(t)) score += t.length >= 3 ? 3 : 1;
+    const std = normalizeIndustryStandard(t);
+    if (std && standardsMatch(product.standards, std)) score += 5;
+  }
+  if (/925|sterling|銀/.test(query) && product.standards.includes("925")) {
+    score += 4;
+  }
+  return score;
+}
+
+export function isPlinthShopCatalogQuery(query: string): boolean {
+  return SHOP_CATALOG_QUERY.test(query.trim());
+}
+
+export function searchPackPlinthProducts(
+  packId: string,
+  query: string,
+  options: { limit?: number; contentRoot?: string } = {}
+): PlinthProductMirrorContract[] {
+  const products = loadPackPlinthProducts(
+    packId,
+    options.contentRoot ?? resolveContentRoot()
+  );
+  const q = query.trim();
+  const limit = options.limit ?? 20;
+  if (!q) return [];
+  if (isPlinthShopCatalogQuery(q)) {
+    return products.slice(0, limit);
+  }
+  const tokens = queryTokens(q);
+  const scored = products
+    .map((product) => ({
+      product,
+      score: scoreProduct(q, tokens, product),
+    }))
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((s) => s.product);
+}
+
+export function getPlinthProductById(
+  packId: string,
+  productId: string,
+  contentRoot = resolveContentRoot()
+): PlinthProductMirrorContract | null {
+  return (
+    loadPackPlinthProducts(packId, contentRoot).find(
+      (p) => p.id === productId
+    ) ?? null
+  );
+}

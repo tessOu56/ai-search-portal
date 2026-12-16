@@ -10,6 +10,7 @@ import type {
   KnowledgeNarrativeEntryContract,
   KnowledgeOpsEntryContract,
   MetadataAssetDetailContract,
+  PlinthProductMirrorContract,
 } from "@ai-search-portal/contracts";
 import {
   knowledgeChunkSchema,
@@ -66,6 +67,64 @@ export function chunksFromGlossary(
       facets,
     });
   });
+}
+
+const KNOWN_MATERIALS = new Set([
+  "sterling_silver",
+  "fine_silver",
+  "gold",
+  "copper",
+  "brass",
+  "bronze",
+  "mixed",
+  "other",
+]);
+
+function plinthFacetMaterials(
+  raw: string[]
+): KnowledgeIndustryFacets["materials"] {
+  const mapped = raw
+    .map((m) => (KNOWN_MATERIALS.has(m) ? m : m === "steel" ? "other" : null))
+    .filter((m): m is KnowledgeIndustryFacets["materials"][number] =>
+      Boolean(m && KNOWN_MATERIALS.has(m))
+    );
+  return mapped.length > 0 ? mapped : ["mixed"];
+}
+
+export function chunksFromPlinthProducts(
+  products: PlinthProductMirrorContract[]
+): KnowledgeChunkContract[] {
+  return products.map((product) =>
+    knowledgeChunkSchema.parse({
+      id: `plinth-${product.id}`,
+      kind: "narrative",
+      title: product.titleZh,
+      text: `${product.summaryZh} (${product.titleEn}; ${product.price} ${product.currency}). Mirrored from Plinth storefront — ${product.storefrontUrlEn}`,
+      tags: [
+        "plinth",
+        "product",
+        "storefront",
+        "metalcraft shop catalog",
+        product.productType,
+        ...product.standards,
+        ...product.materials,
+      ],
+      refs: [product.id, "ds-plinth-products-public"],
+      facets: defaultFacets(
+        {
+          materials: plinthFacetMaterials(product.materials),
+          techniques: ["forging"],
+          regions: [],
+          locale: "zh-TW",
+          standards: product.standards,
+          productTypes: [product.productType],
+          auctionEligible: product.auctionEligible,
+          classification: product.auctionEligible ? "auction" : "commerce",
+        },
+        product.auctionEligible ? "auction" : "commerce"
+      ),
+    })
+  );
 }
 
 export function chunksFromNarrative(

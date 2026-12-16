@@ -8,7 +8,8 @@ export type CatalogSearchFilter = {
 
 export type CatalogSearchPhase = "placeholder" | "hybrid";
 
-export type CatalogResultSource = "catalog" | "metadata" | "knowledge";
+export type CatalogResultSource =
+  "catalog" | "metadata" | "knowledge" | "plinth";
 
 export type CatalogRowFacets = {
   materials: string[];
@@ -27,6 +28,8 @@ export type CatalogApiRow = {
   source: CatalogResultSource;
   /** Present for metadata-backed / knowledge rows — deep link. */
   detailHref?: string;
+  /** External Plinth storefront product page (mirrored public commerce). */
+  shopHref?: string;
   /** Industry facets — mainly on knowledge rows. */
   facets?: CatalogRowFacets;
   owner?: string;
@@ -72,6 +75,7 @@ export type CatalogSearchViewModel = {
     metadata: number;
     catalog: number;
     knowledge: number;
+    plinth?: number;
   };
   assetMatch?: {
     status: CatalogAssetMatchStatus;

@@ -174,6 +174,50 @@ function docFromNarrative(item: unknown): LocalDoc | undefined {
   };
 }
 
+function docFromPlinthProduct(item: unknown): LocalDoc | undefined {
+  const row = item as {
+    id?: string;
+    titleZh?: string;
+    titleEn?: string;
+    summaryZh?: string;
+    summaryEn?: string;
+    productType?: string;
+    materials?: string[];
+    standards?: string[];
+    auctionEligible?: boolean;
+    storefrontUrlEn?: string;
+    price?: number;
+    currency?: string;
+  };
+  if (!row.id || !row.titleZh || !row.summaryZh) return undefined;
+  const facets = readFacets({
+    materials: row.materials ?? [],
+    standards: row.standards ?? [],
+    productTypes: row.productType ? [row.productType] : [],
+    auctionEligible: Boolean(row.auctionEligible),
+    classification: row.auctionEligible ? "auction" : "commerce",
+  });
+  const shop = row.storefrontUrlEn ?? "";
+  return {
+    id: `plinth-${row.id}`,
+    title: row.titleZh,
+    kind: "narrative",
+    text: `${row.summaryZh} (${row.titleEn ?? ""}; ${row.price ?? ""} ${row.currency ?? "TWD"}). Plinth storefront: ${shop}`,
+    tags: [
+      "product",
+      "plinth",
+      "storefront",
+      "metalcraft shop catalog",
+      ...(row.standards ?? []),
+      ...(row.materials ?? []),
+      ...facetTags(facets),
+    ],
+    refs: [row.id],
+    source: row.storefrontUrlEn,
+    facets,
+  };
+}
+
 function docFromOps(item: unknown): LocalDoc | undefined {
   const row = item as {
     id?: string;
@@ -207,6 +251,7 @@ export function buildPackDocsFromArrays(files: {
   glossary?: unknown[];
   narrative?: unknown[];
   ops?: unknown[];
+  plinthProducts?: unknown[];
 }): LocalDoc[] {
   const docs: LocalDoc[] = [];
   for (const item of files.glossary ?? []) {
@@ -215,6 +260,10 @@ export function buildPackDocsFromArrays(files: {
   }
   for (const item of files.narrative ?? []) {
     const doc = docFromNarrative(item);
+    if (doc) docs.push(doc);
+  }
+  for (const item of files.plinthProducts ?? []) {
+    const doc = docFromPlinthProduct(item);
     if (doc) docs.push(doc);
   }
   for (const item of files.ops ?? []) {
@@ -234,6 +283,7 @@ export function loadPackDocs(
     glossary: readJsonArray(path.join(dir, "glossary.json")),
     narrative: readJsonArray(path.join(dir, "narrative.json")),
     ops: readJsonArray(path.join(dir, "ops.json")),
+    plinthProducts: readJsonArray(path.join(dir, "plinth-products.json")),
   });
 }
 

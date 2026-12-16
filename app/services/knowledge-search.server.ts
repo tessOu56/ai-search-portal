@@ -17,17 +17,20 @@ import {
   loadPackKnowledgeGlossary,
   loadPackNarrative,
   loadPackOps,
+  loadPackPlinthProducts,
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
 import {
   chunksFromGlossary,
   chunksFromNarrative,
   chunksFromOps,
+  chunksFromPlinthProducts,
   collectKnowledgeFacets,
   filterKnowledgeChunks,
   mergeKnowledgeChunks,
   scoreKnowledgeChunks,
 } from "~/shared/services/knowledge-chunks";
+import { isPlinthShopCatalogQuery } from "~/shared/services/plinth-products.server";
 
 export type KnowledgeSearchParams = {
   q?: string;
@@ -50,6 +53,7 @@ export function buildPackKnowledgeCorpus(
   return mergeKnowledgeChunks([
     chunksFromGlossary(loadPackKnowledgeGlossary(packId, contentRoot)),
     chunksFromNarrative(loadPackNarrative(packId, contentRoot)),
+    chunksFromPlinthProducts(loadPackPlinthProducts(packId, contentRoot)),
     chunksFromOps(loadPackOps(packId, contentRoot)),
   ]);
 }
@@ -71,11 +75,10 @@ export function searchKnowledge(params: KnowledgeSearchParams) {
   });
 
   const facets = collectKnowledgeFacets(chunks);
-  const matched = scoreKnowledgeChunks(
-    params.q ?? "",
-    chunks,
-    Math.max(chunks.length, limit)
-  );
+  const query = params.q ?? "";
+  const matched = isPlinthShopCatalogQuery(query)
+    ? chunks.filter((c) => c.id.startsWith("plinth-")).slice(0, limit)
+    : scoreKnowledgeChunks(query, chunks, Math.max(chunks.length, limit));
   const ranked = matched.slice(0, limit);
   return knowledgeSearchResponseSchema.parse({
     data: ranked,

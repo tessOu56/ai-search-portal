@@ -172,11 +172,76 @@
     "updatedAt": "2026-12-08T08:00:00.000Z",
     "fqn": "api.v2.products",
     "columns": [],
-    "upstreamIds": ["tbl-product"],
+    "upstreamIds": ["ds-plinth-products-public", "tbl-product"],
     "downstreamIds": [],
     "packId": "metalcraft-studio",
     "facets": {
       "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "ds-plinth-products-public",
+    "name": "plinth_products_public",
+    "description": "Public-tier Plinth storefront product mirror (synthetic). Metalcraft shop catalog — works, materials, experiences, and tools sold on the Plinth market. Mirrored from Plinth storefront fixtures (authoritative source: metalcraft-storefront). Keyword search: 925, 925 silver, sterling silver, 銀, hallmark, product names (zh/en).",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": [
+      "plinth",
+      "storefront",
+      "public",
+      "commerce",
+      "mirror",
+      "synthetic",
+      "dataset"
+    ],
+    "classification": "public",
+    "updatedAt": "2026-12-16T08:00:00.000Z",
+    "fqn": "plinth_mirror.public.products",
+    "columns": [
+      {
+        "name": "product_id",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "title_zh",
+        "dataType": "varchar"
+      },
+      {
+        "name": "title_en",
+        "dataType": "varchar"
+      },
+      {
+        "name": "material",
+        "dataType": "varchar"
+      },
+      {
+        "name": "standard",
+        "dataType": "varchar"
+      },
+      {
+        "name": "price",
+        "dataType": "decimal",
+        "unit": "TWD"
+      },
+      {
+        "name": "availability",
+        "dataType": "varchar"
+      },
+      {
+        "name": "storefront_url",
+        "dataType": "varchar",
+        "description": "Canonical product URL on Plinth storefront (en)"
+      }
+    ],
+    "upstreamIds": [],
+    "downstreamIds": ["api-products-public"],
+    "datasetId": "plinth-products-public",
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
     }
   },
   {
