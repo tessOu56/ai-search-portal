@@ -3,10 +3,11 @@
  * Project metalcraft-platform seed products → metalcraft-studio plinth-products.json
  * (public-tier Plinth storefront mirror for anonymous catalog search).
  *
- * Source of truth: `metalcraft-platform` `seed-snapshot.json` `products[]` — every
- * row is mirrored (no allowlist). `TITLE_EN`, `SUMMARY_EN`, and `PRODUCT_EXTRA`
- * only backfill fields missing from older snapshots; new IDs from storefront seed
- * (e.g. prod-phy-3 … prod-tool-2) sync automatically with zh title/summary + `/works/<id>` URLs.
+ * Source of truth (preferred): `metalcraft-platform`
+ * `apps/storefront/data/public-product-catalog.snapshot.json` `products[]` (public
+ * shop catalog). Falls back to `packages/contracts/src/fixtures/seed-snapshot.json`
+ * when the public catalog file is missing. `TITLE_EN`, `SUMMARY_EN`, and
+ * `PRODUCT_EXTRA` backfill EN copy / fields only for the legacy seed path.
  *
  *   METALCRAFT_ROOT=../metalcraft-platform pnpm run sync:metalcraft-plinth-products
  */
@@ -86,15 +87,25 @@ const PRODUCT_EXTRA = {
   },
 };
 
-function loadSeed() {
-  const jsonPath = path.join(
-    METALCRAFT_ROOT,
-    "packages/contracts/src/fixtures/seed-snapshot.json"
-  );
-  if (!existsSync(jsonPath)) {
-    throw new Error(`Seed not found: ${jsonPath}`);
+const PUBLIC_CATALOG_REL =
+  "apps/storefront/data/public-product-catalog.snapshot.json";
+const SEED_SNAPSHOT_REL =
+  "packages/contracts/src/fixtures/seed-snapshot.json";
+
+function loadProductSource() {
+  const publicPath = path.join(METALCRAFT_ROOT, PUBLIC_CATALOG_REL);
+  if (existsSync(publicPath)) {
+    const bundle = JSON.parse(readFileSync(publicPath, "utf-8"));
+    return { bundle, source: PUBLIC_CATALOG_REL, useSeedExtras: false };
   }
-  return JSON.parse(readFileSync(jsonPath, "utf-8"));
+  const seedPath = path.join(METALCRAFT_ROOT, SEED_SNAPSHOT_REL);
+  if (!existsSync(seedPath)) {
+    throw new Error(
+      `Neither public catalog (${publicPath}) nor seed (${seedPath}) found`
+    );
+  }
+  const bundle = JSON.parse(readFileSync(seedPath, "utf-8"));
+  return { bundle, source: SEED_SNAPSHOT_REL, useSeedExtras: true };
 }
 
 function availability(product) {
@@ -144,16 +155,20 @@ function mirrorRow(product) {
 }
 
 function main() {
-  const seed = loadSeed();
-  const products = (seed.products ?? []).map((raw) =>
-    mirrorRow({ ...(PRODUCT_EXTRA[raw.id] ?? {}), ...raw })
+  const { bundle, source, useSeedExtras } = loadProductSource();
+  const products = (bundle.products ?? []).map((raw) =>
+    mirrorRow(
+      useSeedExtras
+        ? { ...(PRODUCT_EXTRA[raw.id] ?? {}), ...raw }
+        : { ...raw }
+    )
   );
   if (products.length === 0) {
-    throw new Error("No products in seed bundle");
+    throw new Error(`No products in ${source}`);
   }
   writeFileSync(outPath, `${JSON.stringify(products, null, 2)}\n`, "utf-8");
   console.log(
-    `sync-metalcraft-plinth-products: wrote ${products.length} rows → ${outPath}`
+    `sync-metalcraft-plinth-products: ${source} → wrote ${products.length} rows → ${outPath}`
   );
 }
 

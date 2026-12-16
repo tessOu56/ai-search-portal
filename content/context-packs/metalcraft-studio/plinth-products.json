@@ -25,7 +25,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-exp-1",
     "studioId": "studio-1",
     "designerId": "designer-1",
-    "updatedAt": "2026-12-16T14:10:28.384Z"
+    "updatedAt": "2026-12-16T14:24:28.750Z"
   },
   {
     "id": "prod-phy-1",
@@ -53,7 +53,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-1",
     "studioId": "studio-1",
     "designerId": "designer-2",
-    "updatedAt": "2026-12-16T14:10:28.384Z"
+    "updatedAt": "2026-12-16T14:24:28.750Z"
   },
   {
     "id": "prod-mat-1",
@@ -81,7 +81,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-mat-1",
     "studioId": "studio-1",
     "designerId": "designer-1",
-    "updatedAt": "2026-12-16T14:10:28.384Z"
+    "updatedAt": "2026-12-16T14:24:28.750Z"
   },
   {
     "id": "prod-tool-1",
@@ -107,7 +107,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-tool-1",
     "studioId": "studio-2",
     "designerId": "designer-3",
-    "updatedAt": "2026-12-16T14:10:28.384Z"
+    "updatedAt": "2026-12-16T14:24:28.750Z"
   },
   {
     "id": "prod-venue-1",
@@ -131,7 +131,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-venue-1",
     "studioId": "studio-2",
     "designerId": "designer-3",
-    "updatedAt": "2026-12-16T14:10:28.384Z"
+    "updatedAt": "2026-12-16T14:24:28.750Z"
   },
   {
     "id": "prod-phy-2",
@@ -139,7 +139,7 @@
     "productType": "physical",
     "titleZh": "潮汐銅手鐲（孤品）",
     "titleEn": "Tidal Copper Cuff (unique lot)",
-    "summaryZh": "拍賣專場代表作，鍛面保留捶痕。",
+    "summaryZh": "拍賣專場代表作，鍛面保留捶痕。現正於夏日鍛造限時拍競標中。",
     "summaryEn": "Auction highlight with hammered surface; optional patina.",
     "materials": [
       "copper"
@@ -157,6 +157,223 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-2",
     "studioId": "studio-2",
     "designerId": "designer-3",
-    "updatedAt": "2026-12-16T14:10:28.384Z"
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-phy-3",
+    "slug": "lava-pendant",
+    "productType": "physical",
+    "titleZh": "熔岩紋銀墜",
+    "titleEn": "熔岩紋銀墜",
+    "summaryZh": "手工皺褶與氧化層次，附 45cm 銀鍊。",
+    "summaryEn": "手工皺褶與氧化層次，附 45cm 銀鍊。",
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
+    "category": "physical",
+    "price": 5600,
+    "currency": "TWD",
+    "availability": "limited",
+    "auctionEligible": false,
+    "auctionStatus": "none",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-3",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-phy-3",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-3",
+    "studioId": "studio-1",
+    "designerId": "designer-1",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-phy-4",
+    "slug": "mist-earrings-oneoff",
+    "productType": "physical",
+    "titleZh": "晨霧耳環（孤品）",
+    "titleEn": "晨霧耳環（孤品）",
+    "summaryZh": "磨砂銀片成對，上一場試驗拍賣流標後開放直購。",
+    "summaryEn": "磨砂銀片成對，上一場試驗拍賣流標後開放直購。",
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
+    "category": "physical",
+    "price": 7800,
+    "currency": "TWD",
+    "availability": "limited",
+    "auctionEligible": true,
+    "auctionStatus": "live",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-4",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-phy-4",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-4",
+    "studioId": "studio-1",
+    "designerId": "designer-2",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-phy-5",
+    "slug": "pier-brooch",
+    "productType": "physical",
+    "titleZh": "棧橋鍛面胸針",
+    "titleEn": "棧橋鍛面胸針",
+    "summaryZh": "初春專場已成交孤品，展示拍賣結標狀態。",
+    "summaryEn": "初春專場已成交孤品，展示拍賣結標狀態。",
+    "materials": [
+      "copper",
+      "steel"
+    ],
+    "standards": [],
+    "category": "physical",
+    "price": 15000,
+    "currency": "TWD",
+    "availability": "sold_out",
+    "auctionEligible": true,
+    "auctionStatus": "live",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-5",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-phy-5",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-5",
+    "studioId": "studio-2",
+    "designerId": "designer-3",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-phy-6",
+    "slug": "basalt-paperweight",
+    "productType": "physical",
+    "titleZh": "灰岩紋銅鎮紙",
+    "titleEn": "灰岩紋銅鎮紙",
+    "summaryZh": "將列入秋日銀飾預告拍，尚在售前排程。",
+    "summaryEn": "將列入秋日銀飾預告拍，尚在售前排程。",
+    "materials": [
+      "copper"
+    ],
+    "standards": [],
+    "category": "physical",
+    "price": 6800,
+    "currency": "TWD",
+    "availability": "limited",
+    "auctionEligible": true,
+    "auctionStatus": "live",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-6",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-phy-6",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-6",
+    "studioId": "studio-2",
+    "designerId": "designer-3",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-phy-7",
+    "slug": "sea-salt-bracelet",
+    "productType": "physical",
+    "titleZh": "海鹽銀手鍊",
+    "titleEn": "海鹽銀手鍊",
+    "summaryZh": "鍊節手工焊接，日常配戴完成品。",
+    "summaryEn": "鍊節手工焊接，日常配戴完成品。",
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
+    "category": "physical",
+    "price": 3900,
+    "currency": "TWD",
+    "availability": "in_stock",
+    "auctionEligible": false,
+    "auctionStatus": "none",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-7",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-phy-7",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-7",
+    "studioId": "studio-1",
+    "designerId": "designer-2",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-mat-2",
+    "slug": "sterling-silver-wire-1mm",
+    "productType": "material",
+    "titleZh": "925 銀線 1mm×1m",
+    "titleEn": "925 銀線 1mm×1m",
+    "summaryZh": "退火軟態，適合編織與細工練習。",
+    "summaryEn": "退火軟態，適合編織與細工練習。",
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
+    "category": "material",
+    "price": 420,
+    "currency": "TWD",
+    "availability": "in_stock",
+    "auctionEligible": false,
+    "auctionStatus": "none",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-mat-2",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-mat-2",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-mat-2",
+    "studioId": "studio-1",
+    "designerId": "designer-1",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-mat-3",
+    "slug": "copper-sheet-8cm",
+    "productType": "material",
+    "titleZh": "紫銅板 8×8cm",
+    "titleEn": "紫銅板 8×8cm",
+    "summaryZh": "0.8mm 鍛造用銅板，邊緣已去毛刺。",
+    "summaryEn": "0.8mm 鍛造用銅板，邊緣已去毛刺。",
+    "materials": [
+      "copper"
+    ],
+    "standards": [],
+    "category": "material",
+    "price": 380,
+    "currency": "TWD",
+    "availability": "in_stock",
+    "auctionEligible": false,
+    "auctionStatus": "none",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-mat-3",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-mat-3",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-mat-3",
+    "studioId": "studio-2",
+    "designerId": "designer-3",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
+  },
+  {
+    "id": "prod-tool-2",
+    "slug": "jewelers-saw-frame",
+    "productType": "tool",
+    "titleZh": "金工鋸架與鋸片組",
+    "titleEn": "金工鋸架與鋸片組",
+    "summaryZh": "可調式鋸架附 2#、4# 鋸片各五片。",
+    "summaryEn": "可調式鋸架附 2#、4# 鋸片各五片。",
+    "materials": [
+      "steel"
+    ],
+    "standards": [],
+    "category": "tool",
+    "price": 890,
+    "currency": "TWD",
+    "availability": "in_stock",
+    "auctionEligible": false,
+    "auctionStatus": "none",
+    "storefrontUrlEn": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-tool-2",
+    "storefrontUrlZhTw": "https://metalcraft-storefront-eta.vercel.app/zh-TW/works/prod-tool-2",
+    "mirroredFrom": "plinth-storefront",
+    "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-tool-2",
+    "studioId": "studio-1",
+    "designerId": "designer-2",
+    "updatedAt": "2026-12-16T14:24:28.750Z"
   }
 ]
