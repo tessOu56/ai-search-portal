@@ -51,4 +51,59 @@ test.describe("catalog search journey", () => {
       page.getByRole("link", { name: /customer_profile/i })
     ).toBeVisible();
   });
+
+  test("public scope lists Plinth products for 925 search", async ({
+    page,
+  }) => {
+    await page.goto(`${CATALOG}?q=925&scope=public&pack=metalcraft-studio`, {
+      waitUntil: WAIT_DOM,
+    });
+    await expect(
+      page.getByTestId("catalog-plinth-shop-plinth-prod-mat-1")
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(
+      page.getByTestId("catalog-plinth-shop-plinth-prod-mat-1")
+    ).toHaveAttribute(
+      "href",
+      /metalcraft-storefront-eta\.vercel\.app\/en\/works\/prod-mat-1/
+    );
+  });
+
+  test("orders with API filter surfaces public order API in anonymous scope", async ({
+    page,
+  }) => {
+    await page.goto(
+      `${CATALOG}?q=orders&type=API&scope=public&pack=metalcraft-studio`,
+      { waitUntil: WAIT_DOM }
+    );
+    await expect(
+      page.getByRole("link", { name: /\/api\/v2\/orders\/status/i })
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("catalog-asset-not-found")).toHaveCount(0);
+  });
+
+  test("fulfillment with API filter shows no-type banner not generic not-found", async ({
+    page,
+  }) => {
+    await page.goto(
+      `${CATALOG}?q=fulfillment&type=API&scope=public&pack=metalcraft-studio`,
+      { waitUntil: WAIT_DOM }
+    );
+    await expect(page.getByTestId("catalog-asset-no-type-match")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId("catalog-asset-not-found")).toHaveCount(0);
+    await expect(page.getByTestId("catalog-related-suggestions")).toBeVisible();
+  });
+
+  test("embed-style public entry shows Plinth catalog without query", async ({
+    page,
+  }) => {
+    await page.goto(`/embed/search?scope=public&pack=metalcraft-studio`, {
+      waitUntil: WAIT_DOM,
+    });
+    await expect(
+      page.getByTestId("catalog-plinth-shop-plinth-prod-exp-1")
+    ).toBeVisible({ timeout: 30_000 });
+  });
 });

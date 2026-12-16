@@ -13,6 +13,9 @@ import {
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
 
+/** Keep aligned with `config/plinth-storefront.mjs` PLINTH_SHOP_CATALOG_QUERY. */
+export const PLINTH_SHOP_CATALOG_QUERY = "Metalcraft shop catalog";
+
 const SHOP_CATALOG_QUERY =
   /metalcraft\s+shop\s+catalog|plinth\s+(shop|storefront)\s+catalog|shop\s+catalog/i;
 
@@ -75,7 +78,12 @@ export function isPlinthShopCatalogQuery(query: string): boolean {
 export function searchPackPlinthProducts(
   packId: string,
   query: string,
-  options: { limit?: number; contentRoot?: string } = {}
+  options: {
+    limit?: number;
+    contentRoot?: string;
+    /** When true, empty query returns the full public mirror (Plinth market entry). */
+    browseAllWhenEmpty?: boolean;
+  } = {}
 ): PlinthProductMirrorContract[] {
   const products = loadPackPlinthProducts(
     packId,
@@ -83,7 +91,12 @@ export function searchPackPlinthProducts(
   );
   const q = query.trim();
   const limit = options.limit ?? 20;
-  if (!q) return [];
+  if (!q) {
+    if (options.browseAllWhenEmpty) {
+      return products.slice(0, limit);
+    }
+    return [];
+  }
   if (isPlinthShopCatalogQuery(q)) {
     return products.slice(0, limit);
   }

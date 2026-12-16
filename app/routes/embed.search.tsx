@@ -5,7 +5,10 @@ import { CatalogSearchPanel } from "~/features/catalogsearch";
 import { getCatalogSearchViewModel } from "~/features/catalogsearch/catalog-search.server";
 import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
-import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
+import {
+  isEmbedFriendlyRequest,
+  resolveScopeClassificationsFromRequest,
+} from "~/services/scope-param.server";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { t } from "~/shared/i18n/server";
 import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
@@ -25,6 +28,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       ? intentParam
       : undefined;
   const packId = parsePackIdFromRequest(request);
+  const scopeClassifications = resolveScopeClassificationsFromRequest(request);
+  const scopePublic =
+    url.searchParams.get("scope")?.trim().toLowerCase() === "public";
+  const plinthPublicBrowse =
+    !query.trim() &&
+    packId === "metalcraft-studio" &&
+    (scopePublic || isEmbedFriendlyRequest(request));
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const canonical = getCanonicalUrl(request);
@@ -45,7 +55,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
       productType,
       auctionEligible,
       facetWarning,
-      scopeClassifications: resolveScopeClassificationsFromRequest(request),
+      scopeClassifications,
+      plinthPublicBrowse,
+      scopePublic: scopePublic || undefined,
     }),
   };
 }

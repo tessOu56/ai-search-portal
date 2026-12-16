@@ -51,6 +51,9 @@ export type CatalogSearchParams = {
   auctionEligible?: boolean;
   facetWarning?: string;
   scopeClassifications?: readonly string[];
+  /** Empty-query public browse from Plinth market / embed (show mirrored products). */
+  plinthPublicBrowse?: boolean;
+  scopePublic?: boolean;
 };
 
 function filterPlaceholderRows(
@@ -234,6 +237,7 @@ export function getCatalogSearchViewModel(
 
   const plinthMatches = searchPackPlinthProducts(packId, trimmedQuery, {
     limit: 20,
+    browseAllWhenEmpty: params.plinthPublicBrowse === true,
   });
   const plinthRows: CatalogApiRow[] = plinthMatches.map((product) => ({
     id: `plinth-${product.id}`,
@@ -277,7 +281,9 @@ export function getCatalogSearchViewModel(
     : filterPlaceholderRows(trimmedQuery, typeFilter);
   const combined = [...plinthRows, ...metadataRows, ...catalogRows];
   const relatedSuggestions =
-    assetMatch.status === "none" && plinthRows.length === 0
+    assetMatch.status === "none" &&
+    plinthRows.length === 0 &&
+    metadataRows.length === 0
       ? knowledgeRows.slice(0, 5)
       : [];
   const { results, pagination } = paginateRows(combined, page);
@@ -313,8 +319,11 @@ export function getCatalogSearchViewModel(
     },
     assetMatch,
     relatedSuggestions,
+    knowledgeResults: knowledgeRows,
     scopeClassifications: params.scopeClassifications
       ? [...params.scopeClassifications]
       : undefined,
+    packId,
+    scopePublic: params.scopePublic,
   };
 }

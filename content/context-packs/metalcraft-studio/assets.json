@@ -180,6 +180,77 @@
     }
   },
   {
+    "id": "api-orders-status-public",
+    "name": "GET /api/v2/orders/status",
+    "description": "Public order status lookup by tracking token — no customer PII, synthetic demo only",
+    "assetType": "API",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["rest", "public", "orders"],
+    "classification": "public",
+    "updatedAt": "2026-12-16T09:00:00.000Z",
+    "fqn": "api.v2.orders.status",
+    "columns": [],
+    "upstreamIds": ["tbl-orders", "ds-order-events-public"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "api-inventory-public",
+    "name": "GET /api/v2/inventory/summary",
+    "description": "Aggregated in-stock counts for public storefront SKUs (synthetic)",
+    "assetType": "API",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["rest", "public", "inventory"],
+    "classification": "public",
+    "updatedAt": "2026-12-16T09:00:00.000Z",
+    "fqn": "api.v2.inventory.summary",
+    "columns": [],
+    "upstreamIds": ["ds-plinth-products-public"],
+    "downstreamIds": [],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
+    "id": "ds-order-events-public",
+    "name": "order_events_public",
+    "description": "Redacted order timeline events for anonymous tracking (status changes only)",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce",
+    "tags": ["orders", "public", "synthetic"],
+    "classification": "public",
+    "updatedAt": "2026-12-16T09:00:00.000Z",
+    "fqn": "commerce.public.order_events",
+    "columns": [
+      {
+        "name": "tracking_token",
+        "dataType": "varchar",
+        "tags": ["key"]
+      },
+      {
+        "name": "status",
+        "dataType": "varchar"
+      },
+      {
+        "name": "occurred_at",
+        "dataType": "timestamp"
+      }
+    ],
+    "upstreamIds": ["tbl-orders"],
+    "downstreamIds": ["api-orders-status-public"],
+    "packId": "metalcraft-studio",
+    "facets": {
+      "domain": "metalcraft"
+    }
+  },
+  {
     "id": "ds-plinth-products-public",
     "name": "plinth_products_public",
     "description": "Public-tier Plinth storefront product mirror (synthetic). Metalcraft shop catalog — works, materials, experiences, and tools sold on the Plinth market. Mirrored from Plinth storefront fixtures (authoritative source: metalcraft-storefront). Keyword search: 925, 925 silver, sterling silver, 銀, hallmark, product names (zh/en).",

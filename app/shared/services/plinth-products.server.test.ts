@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { loadPackPlinthProducts } from "~/shared/services/context-pack-loader.server";
+
 import {
   isPlinthShopCatalogQuery,
   searchPackPlinthProducts,
 } from "./plinth-products.server";
+
+const PACK = "metalcraft-studio";
+const MIRROR_COUNT = loadPackPlinthProducts(PACK, process.cwd()).length;
 
 describe("searchPackPlinthProducts", () => {
   it("returns sterling products for query 925", () => {
@@ -21,7 +26,15 @@ describe("searchPackPlinthProducts", () => {
       "Metalcraft shop catalog",
       { limit: 20 }
     );
-    expect(hits.length).toBe(6);
+    expect(hits.length).toBe(MIRROR_COUNT);
+  });
+
+  it("returns all products when browseAllWhenEmpty is set", () => {
+    const hits = searchPackPlinthProducts(PACK, "", {
+      browseAllWhenEmpty: true,
+      limit: 20,
+    });
+    expect(hits.length).toBe(MIRROR_COUNT);
   });
 
   it("matches English product title", () => {

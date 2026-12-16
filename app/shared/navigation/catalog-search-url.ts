@@ -30,6 +30,8 @@ export type CatalogSearchUrlParams = {
   productType?: string;
   /** When true, filter to auction-eligible knowledge chunks. */
   auctionEligible?: boolean;
+  /** Forces public-tier visibility (anonymous-safe embed deep links). */
+  scope?: "public";
 };
 
 export function buildCatalogSearchUrl(
@@ -45,6 +47,7 @@ export function buildCatalogSearchUrl(
   if (params.standard) sp.set("standard", params.standard);
   if (params.productType) sp.set("productType", params.productType);
   if (params.auctionEligible) sp.set("auctionEligible", "true");
+  if (params.scope === "public") sp.set("scope", "public");
   if (params.page !== undefined && params.page > 1) {
     sp.set("page", String(params.page));
   }
