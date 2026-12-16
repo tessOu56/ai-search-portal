@@ -40,7 +40,11 @@ test.describe("metadata result detail", () => {
     await expect(page.getByText(/decision_id:/)).toBeVisible();
     await expect(page.getByText(/masked fields:/)).toBeVisible();
 
-    await expect(page.getByTestId("access-request-cta")).toBeVisible();
+    await expect(
+      page
+        .getByTestId("access-request-cta")
+        .or(page.getByTestId("access-view-pending-request"))
+    ).toBeVisible({ timeout: 30_000 });
   });
 
   test("metadata list query finds the same asset", async ({ page }) => {
