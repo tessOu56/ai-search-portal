@@ -11,7 +11,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e",
-  testIgnore: ["**/dictionary-perf.measure.ts"],
+  testIgnore: ["**/dictionary-perf.measure.ts", "**/live/**"],
   timeout: 60_000,
   // Metadata loaders + Vite cold start contend under parallel workers on Windows.
   fullyParallel: false,
