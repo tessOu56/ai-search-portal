@@ -367,6 +367,7 @@
   "queryScope.identity.signedIn": "Signed in · {role} (OPA {opa})",
   "queryScope.desc.anonymous": "Anonymous mode searches public-tier catalog assets only. Sign in to browse internal, PII, and confidential metadata and to submit access requests.",
   "queryScope.desc.signedIn": "Signed-in mode can surface all classification tiers. Row-level data still follows policy decisions and approved requests.",
+  "catalog.match.noTypeWithRelated": "No matching {type} assets for “{query}”. {count} related knowledge article(s) below.",
   "catalog.match.notFound": "Not found in the current catalog: “{query}”. Search scope: {scope}.",
   "catalog.match.exact": "Exact catalog match for “{query}”.",
   "catalog.match.partial": "Partial catalog matches for “{query}” (not an exact asset id).",

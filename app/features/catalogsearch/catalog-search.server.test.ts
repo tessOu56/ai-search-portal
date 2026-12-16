@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { loadPackPlinthProducts } from "~/shared/services/context-pack-loader.server";
+
 import {
   getCatalogSearchPlaceholder,
   getCatalogSearchViewModel,
 } from "./catalog-search.server";
+
+const METALCRAFT_PACK = "metalcraft-studio";
+const METALCRAFT_PLINTH_COUNT = loadPackPlinthProducts(
+  METALCRAFT_PACK,
+  process.cwd()
+).length;
 
 describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
   it("returns placeholder phase when no metadata matches", () => {
@@ -68,7 +76,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
 
   it("returns plinth storefront products for anonymous-friendly queries", () => {
     const model = getCatalogSearchViewModel("925", {
-      packId: "metalcraft-studio",
+      packId: METALCRAFT_PACK,
       scopeClassifications: ["public"],
     });
     expect(model.sourceCounts?.plinth).toBeGreaterThan(0);
@@ -81,21 +89,54 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
 
   it("returns plinth products for Metalcraft shop catalog", () => {
     const model = getCatalogSearchViewModel("Metalcraft shop catalog", {
-      packId: "metalcraft-studio",
+      packId: METALCRAFT_PACK,
       scopeClassifications: ["public"],
     });
-    expect(model.sourceCounts?.plinth).toBe(6);
+    expect(model.sourceCounts?.plinth).toBe(METALCRAFT_PLINTH_COUNT);
     expect(model.results[0]?.source).toBe("plinth");
   });
 
   it("drops catalog placeholders when a commerce facet is active", () => {
     const model = getCatalogSearchViewModel("", {
-      packId: "metalcraft-studio",
+      packId: METALCRAFT_PACK,
       productType: "experience",
     });
     expect(model.sourceCounts?.catalog).toBe(0);
     expect(model.sourceCounts?.knowledge).toBeGreaterThan(0);
     expect(model.results.every((row) => row.source !== "catalog")).toBe(true);
+  });
+
+  it("lists plinth products on empty query when plinthPublicBrowse is enabled", () => {
+    const model = getCatalogSearchViewModel("", {
+      packId: METALCRAFT_PACK,
+      scopeClassifications: ["public"],
+      plinthPublicBrowse: true,
+    });
+    expect(model.sourceCounts?.plinth).toBe(METALCRAFT_PLINTH_COUNT);
+    expect(model.results.some((r) => r.source === "plinth")).toBe(true);
+  });
+
+  it("returns public order APIs for orders query in anonymous scope", () => {
+    const model = getCatalogSearchViewModel("orders", {
+      type: "API",
+      packId: METALCRAFT_PACK,
+      scopeClassifications: ["public"],
+    });
+    expect(model.results.some((r) => r.id === "api-orders-status-public")).toBe(
+      true
+    );
+    expect(model.knowledgeResults?.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it("keeps related knowledge when a type filter excludes metadata matches", () => {
+    const model = getCatalogSearchViewModel("fulfillment", {
+      type: "API",
+      packId: METALCRAFT_PACK,
+      scopeClassifications: ["public"],
+    });
+    expect(model.sourceCounts?.metadata).toBe(0);
+    expect((model.knowledgeResults?.length ?? 0) > 0).toBe(true);
+    expect((model.relatedSuggestions?.length ?? 0) > 0).toBe(true);
   });
 
   it("pages hybrid results past page 1", () => {

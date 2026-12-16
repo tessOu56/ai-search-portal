@@ -83,5 +83,10 @@ export type CatalogSearchViewModel = {
   };
   /** Knowledge/doc suggestions — not counted as catalog grounding evidence. */
   relatedSuggestions?: CatalogApiRow[];
+  /** Knowledge rows for the active query/facets (separate from paginated asset results). */
+  knowledgeResults?: CatalogApiRow[];
   scopeClassifications?: string[];
+  packId?: string;
+  /** When `scope=public` was set on the URL (embed / Plinth deep links). */
+  scopePublic?: boolean;
 };

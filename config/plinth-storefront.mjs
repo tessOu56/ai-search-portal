@@ -1,0 +1,8 @@
+/**
+ * Canonical Plinth storefront host for mirrored product deep links.
+ * Update this single value when moving storefront to Cloudflare (or another host).
+ */
+export const STOREFRONT_BASE = "https://metalcraft-storefront-eta.vercel.app";
+
+/** Default browse query for anonymous public catalog entry from Plinth market. */
+export const PLINTH_SHOP_CATALOG_QUERY = "Metalcraft shop catalog";

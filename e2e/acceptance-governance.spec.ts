@@ -30,7 +30,7 @@ test.describe("acceptance: metadata form persists to review queue (D1 path)", ()
   }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(
-      "/metadata/tbl-customer-profile?purpose=operations&role=analyst",
+      "/metadata/tbl-customer-profile?purpose=operations&role=analyst&pack=metalcraft-studio",
       {
         waitUntil: WAIT_DOM,
       }
@@ -78,7 +78,7 @@ test.describe("acceptance: governance lifecycle", () => {
     const requesterPage = await requesterCtx.newPage();
     await signIn(requesterPage, E2E_REQUESTER_TOKEN);
     await requesterPage.goto(
-      "/metadata/tbl-customer-profile?purpose=operations&role=analyst",
+      "/metadata/tbl-customer-profile?purpose=operations&role=analyst&pack=metalcraft-studio",
       { waitUntil: WAIT_DOM }
     );
     const { alreadyPending } =

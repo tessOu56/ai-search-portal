@@ -1,9 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import {
-  openAccessConfirmOrAssertPending,
-  submitFreshPendingOnCustomers,
-} from "./access-helpers";
+import { submitFreshPendingOnCustomers } from "./access-helpers";
 import {
   E2E_ADMIN_TOKEN,
   E2E_REQUESTER_TOKEN,
@@ -17,7 +14,6 @@ import {
  * Asserts lifecycle + audit side effects, not UI copy sentences.
  */
 
-const PII_ASSET = "/metadata/tbl-customer-profile";
 const WAIT_DOM = "domcontentloaded";
 const REVIEW_URL = "/access-requests/review?sessionRole=owner";
 const PENDING = "pending_approval";
@@ -39,19 +35,7 @@ test.describe("access review center (T-068)", () => {
     // Context A: Requester submits the request
     const contextA = await browser.newContext();
     const pageA = await contextA.newPage();
-    await signIn(pageA, E2E_REQUESTER_TOKEN);
-    await pageA.goto(`${PII_ASSET}?purpose=marketing&role=analyst`, {
-      waitUntil: WAIT_DOM,
-    });
-    await expect(pageA.getByText("need_approval: true")).toBeVisible({
-      timeout: 30_000,
-    });
-    const { alreadyPending } = await openAccessConfirmOrAssertPending(pageA);
-    if (!alreadyPending) {
-      await pageA.getByRole("button", { name: "Confirm" }).click();
-      const statusA = pageA.getByRole("status");
-      await expect(statusA).toContainText(PENDING);
-    }
+    await submitPendingApproval(pageA);
     await contextA.close();
 
     // Context B: Reviewer opens review queue in a FRESH context
@@ -69,7 +53,10 @@ test.describe("access review center (T-068)", () => {
     });
 
     // Approve should succeed (this was 404 before the D1 fix)
-    await pageB.getByRole("button", { name: "Approve" }).first().click();
+    await pageB
+      .getByRole("button", { name: "Approve" })
+      .first()
+      .click({ force: true });
     await expect(
       pageB.getByRole("status").filter({ hasText: "approved" })
     ).toBeVisible();

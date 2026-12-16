@@ -1,19 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+import { E2E_REQUESTER_TOKEN, signIn } from "./auth";
+
 /**
  * Metadata result-detail journey — policy machine values, lineage, list search.
  */
 
 const WAIT_DOM = "domcontentloaded";
 const CUSTOMERS =
-  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst";
+  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst&pack=metalcraft-studio";
 
 test.describe("metadata result detail", () => {
   test("PII asset shows HITL policy, lineage, and access request entry", async ({
     page,
   }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(CUSTOMERS, { waitUntil: WAIT_DOM });
-    await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
+    await expect(page.getByTestId("route-error-shell")).toHaveCount(0, {
+      timeout: 15_000,
+    });
 
     await expect(page.getByTestId("asset-access-state")).toHaveText(
       /Needs request/i
@@ -36,8 +41,10 @@ test.describe("metadata result detail", () => {
     await expect(page.getByText(/masked fields:/)).toBeVisible();
 
     await expect(
-      page.getByRole("link", { name: /Request access|申請存取/i })
-    ).toBeVisible();
+      page
+        .getByTestId("access-request-cta")
+        .or(page.getByTestId("access-view-pending-request"))
+    ).toBeVisible({ timeout: 30_000 });
   });
 
   test("metadata list query finds the same asset", async ({ page }) => {

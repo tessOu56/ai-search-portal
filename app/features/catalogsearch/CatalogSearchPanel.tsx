@@ -18,6 +18,7 @@ import { useI18n } from "~/shared/i18n/context";
 import { buildMetadataSearchUrl } from "~/shared/navigation";
 import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
+import { resolveCatalogMatchBanner } from "./catalog-match-banner";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 import {
   buildCatalogSearchUrl,
@@ -263,7 +264,8 @@ function CatalogFacetFilters({
 
 function CatalogKnowledgeHits({ model }: { model: CatalogSearchViewModel }) {
   const { t } = useI18n();
-  if ((model.sourceCounts?.knowledge ?? 0) === 0) return null;
+  const knowledgeRows = model.knowledgeResults ?? [];
+  if (knowledgeRows.length === 0) return null;
   return (
     <section
       className="space-y-stack-dense"
@@ -276,43 +278,41 @@ function CatalogKnowledgeHits({ model }: { model: CatalogSearchViewModel }) {
         {t("catalog.knowledge.desc")}
       </p>
       <div className="space-y-space-8">
-        {model.results
-          .filter((row) => row.source === "knowledge")
-          .map((row) => {
-            const card = (
-              <>
-                <div className="min-w-0 space-y-space-4">
-                  <p className="text-sm font-medium text-primary">{row.name}</p>
-                  <p className="line-clamp-2 text-type-12 text-muted-foreground">
-                    {row.description}
-                  </p>
-                </div>
-                <Badge variant="outline" className="text-type-12 capitalize">
-                  {row.itemType}
-                </Badge>
-              </>
-            );
-            const shellClass =
-              "flex flex-wrap items-start justify-between gap-space-8 rounded-md border border-border px-stack-dense py-space-8 transition-colors hover:border-primary";
-            return row.detailHref ? (
-              <Link
-                key={`knowledge-${row.id}`}
-                to={row.detailHref}
-                className={shellClass}
-                data-testid={`catalog-knowledge-card-${row.id}`}
-              >
-                {card}
-              </Link>
-            ) : (
-              <div
-                key={`knowledge-${row.id}`}
-                className={shellClass}
-                data-testid={`catalog-knowledge-card-${row.id}`}
-              >
-                {card}
+        {knowledgeRows.map((row) => {
+          const card = (
+            <>
+              <div className="min-w-0 space-y-space-4">
+                <p className="text-sm font-medium text-primary">{row.name}</p>
+                <p className="line-clamp-2 text-type-12 text-muted-foreground">
+                  {row.description}
+                </p>
               </div>
-            );
-          })}
+              <Badge variant="outline" className="text-type-12 capitalize">
+                {row.itemType}
+              </Badge>
+            </>
+          );
+          const shellClass =
+            "flex flex-wrap items-start justify-between gap-space-8 rounded-md border border-border px-stack-dense py-space-8 transition-colors hover:border-primary";
+          return row.detailHref ? (
+            <Link
+              key={`knowledge-${row.id}`}
+              to={row.detailHref}
+              className={shellClass}
+              data-testid={`catalog-knowledge-card-${row.id}`}
+            >
+              {card}
+            </Link>
+          ) : (
+            <div
+              key={`knowledge-${row.id}`}
+              className={shellClass}
+              data-testid={`catalog-knowledge-card-${row.id}`}
+            >
+              {card}
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -352,6 +352,12 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
         ) : null}
         {model.activeAuctionEligible ? (
           <input type="hidden" name="auctionEligible" value="true" />
+        ) : null}
+        {model.packId ? (
+          <input type="hidden" name="pack" value={model.packId} />
+        ) : null}
+        {model.scopePublic ? (
+          <input type="hidden" name="scope" value="public" />
         ) : null}
         <Input
           name="q"
@@ -420,9 +426,24 @@ function CatalogAssetMatchSection({
   model: CatalogSearchViewModel;
   t: (key: string, vars?: Record<string, string>) => string;
 }) {
+  const banner = resolveCatalogMatchBanner(model);
+
   return (
     <>
-      {model.assetMatch?.status === "none" && model.query ? (
+      {banner?.kind === "noTypeWithRelated" ? (
+        <Callout
+          tone="info"
+          role="status"
+          data-testid="catalog-asset-no-type-match"
+        >
+          {t("catalog.match.noTypeWithRelated", {
+            query: model.query,
+            type: banner.type,
+            count: String(banner.relatedCount),
+          })}
+        </Callout>
+      ) : null}
+      {banner?.kind === "notFound" ? (
         <Callout
           tone="info"
           role="status"
@@ -434,7 +455,7 @@ function CatalogAssetMatchSection({
           })}
         </Callout>
       ) : null}
-      {model.assetMatch?.status === "exact" ? (
+      {banner?.kind === "exact" ? (
         <p
           className="text-type-14 text-muted-foreground"
           data-testid="catalog-asset-match-exact"
@@ -442,7 +463,7 @@ function CatalogAssetMatchSection({
           {t("catalog.match.exact", { query: model.query })}
         </p>
       ) : null}
-      {model.assetMatch?.status === "partial" && model.query ? (
+      {banner?.kind === "partial" ? (
         <p
           className="text-type-14 text-muted-foreground"
           data-testid="catalog-asset-match-partial"
@@ -491,6 +512,8 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
     q: model.query,
     type: model.activeType,
     intent: model.intent,
+    pack: model.packId,
+    scope: model.scopePublic ? ("public" as const) : undefined,
     material: model.activeMaterial,
     standard: model.activeStandard,
     productType: model.activeProductType,

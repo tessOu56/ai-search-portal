@@ -269,7 +269,10 @@ function AccessRequestCta({
   if (canRequest) {
     return (
       <Button asChild>
-        <Link to={buildConfirmHref(purpose, role, true)}>
+        <Link
+          to={buildConfirmHref(purpose, role, true)}
+          data-testid="access-request-cta"
+        >
           {t("metadata.access.request.ctaPurpose", { purpose })}
         </Link>
       </Button>

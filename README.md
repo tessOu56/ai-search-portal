@@ -43,7 +43,7 @@ Stable catalog entry points for Plinth storefront and nx event surfaces:
 | Catalog (full chrome) | `/catalog-search?q={query}&pack=metalcraft-studio`            |
 | iframe-safe embed     | `/embed/search?q={query}&scope=public&pack=metalcraft-studio` |
 
-`scope=public` limits results to **public** classification tier (anonymous-safe). Sign in via demo login or API session cookie to widen scope to internal / PII / confidential metadata.
+`scope=public` limits results to **public** classification tier (anonymous-safe). Omitting `q` on embed or `scope=public` with `pack=metalcraft-studio` lists the mirrored Plinth shop catalog. Storefront product URLs use `config/plinth-storefront.mjs` (`STOREFRONT_BASE`). Sign in via demo login or API session cookie to widen scope to internal / PII / confidential metadata.
 
 ## Stack
 

@@ -20,14 +20,16 @@ const NAV_HREFS = [
 ];
 
 const DETAIL_HREFS = [
-  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst",
+  "/metadata/ds-plinth-products-public?pack=metalcraft-studio&scope=public",
   "/dishes/dish-three-cup-chicken",
   "/items/1",
   "/release-notes/1.0.0",
 ];
 
 async function assertHealthy(page: Page) {
-  await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
+  await expect(page.getByTestId("route-error-shell")).toHaveCount(0, {
+    timeout: 15_000,
+  });
   await expect(page.getByText(DEPTH)).toHaveCount(0);
 }
 

@@ -3,12 +3,19 @@
  * Project metalcraft-platform seed products → metalcraft-studio plinth-products.json
  * (public-tier Plinth storefront mirror for anonymous catalog search).
  *
+ * Source of truth: `metalcraft-platform` `seed-snapshot.json` `products[]` — every
+ * row is mirrored (no allowlist). `TITLE_EN`, `SUMMARY_EN`, and `PRODUCT_EXTRA`
+ * only backfill fields missing from older snapshots; new IDs from storefront seed
+ * (e.g. prod-phy-3 … prod-tool-2) sync automatically with zh title/summary + `/works/<id>` URLs.
+ *
  *   METALCRAFT_ROOT=../metalcraft-platform pnpm run sync:metalcraft-plinth-products
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { STOREFRONT_BASE } from "../config/plinth-storefront.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const portalRoot = path.resolve(__dirname, "..");
@@ -20,8 +27,6 @@ const outPath = path.join(
 const METALCRAFT_ROOT = path.resolve(
   process.env.METALCRAFT_ROOT ?? path.join(portalRoot, "..", "metalcraft-platform")
 );
-
-const STOREFRONT_BASE = "https://metalcraft-storefront-eta.vercel.app";
 
 const TITLE_EN = {
   "prod-exp-1": "Introductory Silver Ring Forging Experience",
@@ -101,6 +106,9 @@ function availability(product) {
 }
 
 function auctionStatus(product) {
+  if (product.auctionStatus === "upcoming" || product.auctionStatus === "live") {
+    return product.auctionStatus;
+  }
   if (!product.auctionEligible) return "none";
   return "live";
 }
@@ -138,7 +146,7 @@ function mirrorRow(product) {
 function main() {
   const seed = loadSeed();
   const products = (seed.products ?? []).map((raw) =>
-    mirrorRow({ ...PRODUCT_EXTRA[raw.id], ...raw })
+    mirrorRow({ ...(PRODUCT_EXTRA[raw.id] ?? {}), ...raw })
   );
   if (products.length === 0) {
     throw new Error("No products in seed bundle");

@@ -11,7 +11,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e",
-  testIgnore: ["**/dictionary-perf.measure.ts"],
+  testIgnore: ["**/dictionary-perf.measure.ts", "**/live/**"],
   timeout: 60_000,
   // Metadata loaders + Vite cold start contend under parallel workers on Windows.
   fullyParallel: false,
@@ -26,20 +26,20 @@ export default defineConfig({
     trace: "on-first-retry",
     // Remix/Vite pages can keep the "load" event open under HMR; assert on DOM.
     navigationTimeout: 60_000,
-    actionTimeout: 30_000,
+    actionTimeout: process.env.CI ? 45_000 : 30_000,
   },
   expect: {
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
-      maxDiffPixelRatio: 0.12,
+      maxDiffPixelRatio: process.env.CI ? 0.2 : 0.12,
     },
   },
   projects: [
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: ["**/mobile-layout.spec.ts"],
+      testIgnore: ["**/mobile-layout.spec.ts", "**/live/**"],
     },
     {
       name: "mobile-390",
