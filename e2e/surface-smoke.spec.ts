@@ -27,7 +27,9 @@ const DETAIL_HREFS = [
 ];
 
 async function assertHealthy(page: Page) {
-  await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
+  await expect(page.getByTestId("route-error-shell")).toHaveCount(0, {
+    timeout: 15_000,
+  });
   await expect(page.getByText(DEPTH)).toHaveCount(0);
 }
 

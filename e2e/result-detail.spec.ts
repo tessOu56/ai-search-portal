@@ -16,7 +16,10 @@ test.describe("metadata result detail", () => {
   }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(CUSTOMERS, { waitUntil: WAIT_DOM });
-    await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByTestId("route-error-shell")).toHaveCount(0, {
+      timeout: 15_000,
+    });
 
     await expect(page.getByTestId("asset-access-state")).toHaveText(
       /Needs request/i

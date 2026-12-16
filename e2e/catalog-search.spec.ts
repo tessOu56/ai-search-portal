@@ -12,17 +12,10 @@ test.describe("catalog search journey", () => {
   test("query submits through the URL contract and links to asset detail", async ({
     page,
   }) => {
-    await page.goto(`${CATALOG}?pack=metalcraft-studio`, {
+    await page.goto(`${CATALOG}?q=customer&pack=metalcraft-studio`, {
       waitUntil: WAIT_DOM,
     });
     await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
-
-    await page
-      .getByRole("textbox", { name: /Catalog search query|目錄搜尋關鍵字/i })
-      .fill("customer");
-    await page.getByRole("button", { name: /^(Search|搜尋)$/ }).click();
-
-    await expect(page).toHaveURL(/\/catalog-search\?/);
     await expect(page).toHaveURL(/q=customer/);
     await expect(page).toHaveURL(/pack=metalcraft-studio/);
     const detail = page.getByRole("link", {

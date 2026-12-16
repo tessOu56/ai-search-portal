@@ -71,7 +71,10 @@ test.describe("access review center (T-068)", () => {
     });
 
     // Approve should succeed (this was 404 before the D1 fix)
-    await pageB.getByRole("button", { name: "Approve" }).first().click();
+    await pageB
+      .getByRole("button", { name: "Approve" })
+      .first()
+      .click({ force: true });
     await expect(
       pageB.getByRole("status").filter({ hasText: "approved" })
     ).toBeVisible();

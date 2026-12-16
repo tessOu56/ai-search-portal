@@ -100,6 +100,7 @@ test.describe("manual access-request path", () => {
   test("policy state is URL-driven: same asset, different role flips decision", async ({
     page,
   }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(
       `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}`,
       {
@@ -155,6 +156,7 @@ test.describe("AI-assisted access-request path", () => {
   test("simulated agent failure shows fallback instead of rendering invalid payload", async ({
     page,
   }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(
       `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}&aiFill=invalid`,
       {
