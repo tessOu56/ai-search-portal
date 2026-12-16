@@ -6,10 +6,7 @@ import { Button } from "~/components/ui/Button";
 import { Callout } from "~/components/ui/Callout";
 import { AuditTrailPanel } from "~/features/accessrequests/AuditTrailPanel";
 import { listAuditEventsAsync } from "~/services/audit-log.server";
-import {
-  authenticateRequest,
-  requireAuthRole,
-} from "~/services/auth.server";
+import { authenticateRequest, requireAuthRole } from "~/services/auth.server";
 import { listAuditEventsResponseSchema } from "~/shared/contracts";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
@@ -86,7 +83,9 @@ export default function AccessRequestsAuditRoute() {
             : t("audit.denied.login")}
         </Callout>
         <Button asChild className="mt-space-16" variant="outline">
-          <Link to="/login?next=/access-requests/audit">{t("login.page.title")}</Link>
+          <Link to="/login?next=/access-requests/audit">
+            {t("login.page.title")}
+          </Link>
         </Button>
       </ProductPageShell>
     );

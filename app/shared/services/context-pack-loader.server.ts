@@ -23,6 +23,8 @@ import {
   knowledgeOpsEntrySchema,
   type MetadataAssetDetailContract,
   metadataAssetDetailSchema,
+  type PlinthProductMirrorContract,
+  plinthProductMirrorSchema,
 } from "@ai-search-portal/contracts";
 
 import { isWorkersRuntime } from "~/shared/runtime.server";
@@ -36,6 +38,7 @@ const FILE_GLOSSARY_JSON = "glossary.json";
 const FILE_BINDINGS_JSON = "bindings.json";
 const FILE_NARRATIVE_JSON = "narrative.json";
 const FILE_OPS_JSON = "ops.json";
+const FILE_PLINTH_PRODUCTS_JSON = "plinth-products.json";
 
 /**
  * Eager Vite glob so Vercel serverless NFT bundles pack JSON (fs reads alone
@@ -113,6 +116,7 @@ type PackCache = {
   bindings: Map<string, DomainBindingContract[]>;
   narrative: Map<string, KnowledgeNarrativeEntryContract[]>;
   ops: Map<string, KnowledgeOpsEntryContract[]>;
+  plinthProducts: Map<string, PlinthProductMirrorContract[]>;
   manifests: ContextPackManifestContract[] | null;
 };
 
@@ -125,6 +129,7 @@ function createPackCache(): PackCache {
     bindings: new Map(),
     narrative: new Map(),
     ops: new Map(),
+    plinthProducts: new Map(),
     manifests: null,
   };
 }
@@ -348,6 +353,25 @@ export function loadPackOps(
     bundledPackFile(packId, FILE_OPS_JSON)
   );
   cache.ops.set(packId, entries);
+  return entries;
+}
+
+export function loadPackPlinthProducts(
+  packId: string,
+  contentRoot: string
+): PlinthProductMirrorContract[] {
+  const cached = cache.plinthProducts.get(packId);
+  if (cached) return cached;
+  const filePath = path.join(
+    packDir(contentRoot, packId),
+    FILE_PLINTH_PRODUCTS_JSON
+  );
+  const entries = loadJsonArray(
+    filePath,
+    (item) => plinthProductMirrorSchema.parse(item),
+    bundledPackFile(packId, FILE_PLINTH_PRODUCTS_JSON)
+  );
+  cache.plinthProducts.set(packId, entries);
   return entries;
 }
 

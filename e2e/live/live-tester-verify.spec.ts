@@ -24,7 +24,12 @@ type ScenarioResult = {
 
 const results: ScenarioResult[] = [];
 
-function record(id: string, pass: boolean, notes: string, screenshots: string[]) {
+function record(
+  id: string,
+  pass: boolean,
+  notes: string,
+  screenshots: string[]
+) {
   results.push({ id, pass, notes, screenshots });
 }
 
@@ -41,10 +46,9 @@ test.describe("live Metalcraft tester scenarios", () => {
     page,
   }) => {
     const shots: string[] = [];
-    await page.goto(
-      "/catalog-search?q=lunar_invoice_shadow_742&scope=public",
-      { waitUntil: "domcontentloaded" }
-    );
+    await page.goto("/catalog-search?q=lunar_invoice_shadow_742&scope=public", {
+      waitUntil: "domcontentloaded",
+    });
     await waitForHydration(page);
     shots.push(await screenshotStep(page, "a-catalog-zhtw-not-found"));
     const notFound = page.getByTestId("catalog-asset-not-found");
@@ -84,8 +88,9 @@ test.describe("live Metalcraft tester scenarios", () => {
     shots.push(await screenshotStep(page, "b-chat-zhtw-orders-yesterday"));
     const zhTurn = await page.getByTestId("assistant-turn").first().innerText();
     const zhPass =
-      /目錄|catalog|warehouse|資料倉|metric|指標|sample|示範|合成/i.test(zhTurn) &&
-      /訂單|orders/i.test(zhTurn);
+      /目錄|catalog|warehouse|資料倉|metric|指標|sample|示範|合成/i.test(
+        zhTurn
+      ) && /訂單|orders/i.test(zhTurn);
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await waitForHydration(page);
@@ -106,7 +111,9 @@ test.describe("live Metalcraft tester scenarios", () => {
     expect(pass).toBeTruthy();
   });
 
-  test("(c) PII marketing request — policy vs your request", async ({ page }) => {
+  test("(c) PII marketing request — policy vs your request", async ({
+    page,
+  }) => {
     const shots: string[] = [];
     await demoLogin(page, "requester");
     await page.goto(
@@ -118,9 +125,11 @@ test.describe("live Metalcraft tester scenarios", () => {
     const policyBlock = page.getByTestId("access-policy-vs-request");
     await expect(policyBlock).toBeVisible();
 
-    const requestCta = page.getByRole("link", {
-      name: /marketing|行銷/i,
-    }).first();
+    const requestCta = page
+      .getByRole("link", {
+        name: /marketing|行銷/i,
+      })
+      .first();
     if ((await page.getByTestId("access-view-pending-request").count()) === 0) {
       await requestCta.click();
       await expect(page).toHaveURL(/confirm=1/);
@@ -146,9 +155,11 @@ test.describe("live Metalcraft tester scenarios", () => {
     );
     await waitForHydration(page);
     shots.push(await screenshotStep(page, "c-pii-operations-cta"));
-    const opsCta = page.getByRole("link", {
-      name: /operations|營運/i,
-    }).first();
+    const opsCta = page
+      .getByRole("link", {
+        name: /operations|營運/i,
+      })
+      .first();
     await expect(opsCta).toBeVisible();
 
     const pass =
@@ -326,7 +337,8 @@ test.describe("live Metalcraft tester scenarios", () => {
     shots.push(await screenshotStep(page, "audit-trail-page"));
     const auditRes = await page.request.get("/api/audit?limit=10");
     const apiOk = auditRes.ok();
-    const pass = apiOk && (await page.getByTestId("audit-trail-table").count()) > 0;
+    const pass =
+      apiOk && (await page.getByTestId("audit-trail-table").count()) > 0;
     record(
       "audit-trail-view",
       pass,
@@ -339,6 +351,53 @@ test.describe("live Metalcraft tester scenarios", () => {
         description: "Implement /access-requests/audit UI",
       });
     }
+    expect(pass).toBeTruthy();
+  });
+
+  test("(f) anonymous public Plinth product search", async ({ browser }) => {
+    const shots: string[] = [];
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+
+    const cases = [
+      {
+        id: "925",
+        url: "/en/search?q=925&scope=public&pack=metalcraft-studio",
+        expectId: "plinth-prod-mat-1",
+      },
+      {
+        id: "shop-catalog",
+        url: "/en/search?q=Metalcraft+shop+catalog&scope=public&pack=metalcraft-studio",
+        expectId: "plinth-prod-exp-1",
+      },
+      {
+        id: "product-name",
+        url: "/en/search?q=%E6%8A%98%E7%B4%8B%E7%B4%94%E9%8A%80%E6%88%92%E6%8C%87&scope=public&pack=metalcraft-studio",
+        expectId: "plinth-prod-phy-1",
+      },
+    ] as const;
+
+    let pass = true;
+    const notes: string[] = [];
+    for (const c of cases) {
+      await page.goto(c.url, { waitUntil: "domcontentloaded" });
+      await waitForHydration(page);
+      shots.push(await screenshotStep(page, `f-public-${c.id}`));
+      const link = page.getByTestId(c.expectId);
+      const count = await link.count();
+      if (count === 0) {
+        pass = false;
+        notes.push(`${c.id}: missing ${c.expectId}`);
+        continue;
+      }
+      const href = await link.getAttribute("href");
+      if (!href?.includes("metalcraft-storefront-eta.vercel.app/en/works/")) {
+        pass = false;
+        notes.push(`${c.id}: bad href ${href}`);
+      }
+    }
+    await ctx.close();
+    record("f-plinth-public-search", pass, notes.join("; ") || "ok", shots);
     expect(pass).toBeTruthy();
   });
 });

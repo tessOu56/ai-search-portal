@@ -6,6 +6,7 @@ import { DEFAULT_CONTEXT_PACK_ID } from "@ai-search-portal/contracts";
 
 import { searchKnowledge } from "~/services/knowledge-search.server";
 import { listMetadataAssets } from "~/services/metadata.server";
+import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
 import { resolveCatalogAssetMatch } from "./catalog-asset-match";
@@ -231,6 +232,28 @@ export function getCatalogSearchViewModel(
 
   const metadataResult = metadataAll;
 
+  const plinthMatches = searchPackPlinthProducts(packId, trimmedQuery, {
+    limit: 20,
+  });
+  const plinthRows: CatalogApiRow[] = plinthMatches.map((product) => ({
+    id: `plinth-${product.id}`,
+    name: product.titleZh,
+    description: `${product.summaryZh} · ${product.price} ${product.currency} · mirrored from Plinth storefront`,
+    itemType: "product",
+    source: "plinth" as const,
+    shopHref: product.storefrontUrlEn,
+    detailHref: `/metadata/ds-plinth-products-public?pack=${encodeURIComponent(packId)}`,
+    facets: {
+      materials: product.materials,
+      techniques: [],
+      standards: product.standards,
+      productTypes: [product.productType],
+      auctionEligible: product.auctionEligible,
+      classification: product.auctionEligible ? "auction" : "commerce",
+    },
+    classification: "public",
+  }));
+
   const metadataRows: CatalogApiRow[] = metadataResult.data.map((asset) => ({
     id: asset.id,
     name: asset.name,
@@ -252,12 +275,14 @@ export function getCatalogSearchViewModel(
   )
     ? []
     : filterPlaceholderRows(trimmedQuery, typeFilter);
-  const combined = [...metadataRows, ...catalogRows];
+  const combined = [...plinthRows, ...metadataRows, ...catalogRows];
   const relatedSuggestions =
-    assetMatch.status === "none" ? knowledgeRows.slice(0, 5) : [];
+    assetMatch.status === "none" && plinthRows.length === 0
+      ? knowledgeRows.slice(0, 5)
+      : [];
   const { results, pagination } = paginateRows(combined, page);
   const phase =
-    knowledgeRows.length > 0 || metadataRows.length > 0
+    knowledgeRows.length > 0 || metadataRows.length > 0 || plinthRows.length > 0
       ? "hybrid"
       : "placeholder";
 
@@ -284,6 +309,7 @@ export function getCatalogSearchViewModel(
       metadata: metadataRows.length,
       catalog: catalogRows.length,
       knowledge: knowledgeRows.length,
+      plinth: plinthRows.length,
     },
     assetMatch,
     relatedSuggestions,

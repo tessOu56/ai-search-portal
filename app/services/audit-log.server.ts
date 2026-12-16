@@ -9,7 +9,10 @@ import {
   auditEventSchema,
   userRoleSchema,
 } from "@ai-search-portal/contracts";
-import { type AuditEventRow,D1AuditLog } from "@ai-search-portal/governance-domain";
+import {
+  type AuditEventRow,
+  D1AuditLog,
+} from "@ai-search-portal/governance-domain";
 import { z } from "zod";
 
 import { getD1FromContext } from "~/services/access-request-store.server";

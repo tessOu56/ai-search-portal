@@ -20,6 +20,7 @@ function loadBundledPackDocs(packId: string): LocalDoc[] {
     glossary: bundledPackFile(packId, "glossary.json"),
     narrative: bundledPackFile(packId, "narrative.json"),
     ops: bundledPackFile(packId, "ops.json"),
+    plinthProducts: bundledPackFile(packId, "plinth-products.json"),
   });
 }
 

@@ -66,6 +66,28 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
     ).toBe(true);
   });
 
+  it("returns plinth storefront products for anonymous-friendly queries", () => {
+    const model = getCatalogSearchViewModel("925", {
+      packId: "metalcraft-studio",
+      scopeClassifications: ["public"],
+    });
+    expect(model.sourceCounts?.plinth).toBeGreaterThan(0);
+    expect(
+      model.results.some(
+        (r) => r.source === "plinth" && r.shopHref?.includes("/works/")
+      )
+    ).toBe(true);
+  });
+
+  it("returns plinth products for Metalcraft shop catalog", () => {
+    const model = getCatalogSearchViewModel("Metalcraft shop catalog", {
+      packId: "metalcraft-studio",
+      scopeClassifications: ["public"],
+    });
+    expect(model.sourceCounts?.plinth).toBe(6);
+    expect(model.results[0]?.source).toBe("plinth");
+  });
+
   it("drops catalog placeholders when a commerce facet is active", () => {
     const model = getCatalogSearchViewModel("", {
       packId: "metalcraft-studio",

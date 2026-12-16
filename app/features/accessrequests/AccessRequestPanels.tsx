@@ -377,9 +377,7 @@ function privacyApproveBlocked(
   app: AccessApplicationContract,
   authRole: AuthRole | null
 ): boolean {
-  return (
-    Boolean(app.decision?.privacy_review_required) && authRole !== "admin"
-  );
+  return Boolean(app.decision?.privacy_review_required) && authRole !== "admin";
 }
 
 function AccessReviewRequestCard({
@@ -413,7 +411,11 @@ function AccessReviewRequestCard({
         </div>
 
         {approveBlocked ? (
-          <Callout tone="warning" role="status" data-testid="access-review-privacy-gate">
+          <Callout
+            tone="warning"
+            role="status"
+            data-testid="access-review-privacy-gate"
+          >
             {t("access-review.privacyGate")}
           </Callout>
         ) : null}

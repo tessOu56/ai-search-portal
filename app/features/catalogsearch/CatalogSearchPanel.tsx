@@ -586,7 +586,17 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
               header: t("catalog.col.name"),
               accessor: (row) => (
                 <div className="space-y-space-4">
-                  {row.detailHref ? (
+                  {row.shopHref ? (
+                    <a
+                      href={row.shopHref}
+                      className={PRODUCT_TABLE_LINK_CLASS}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid={`catalog-plinth-shop-${row.id}`}
+                    >
+                      {row.name}
+                    </a>
+                  ) : row.detailHref ? (
                     <Link
                       to={row.detailHref}
                       className={PRODUCT_TABLE_LINK_CLASS}

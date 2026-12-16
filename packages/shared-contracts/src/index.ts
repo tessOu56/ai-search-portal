@@ -248,6 +248,15 @@ export {
   metadataPaginationSchema,
 } from "./metadata.contract.js";
 export type {
+  PlinthProductAvailability,
+  PlinthProductMirrorContract,
+} from "./plinth-product.contract.js";
+export {
+  plinthProductAvailabilitySchema,
+  plinthProductMirrorSchema,
+  plinthProductsFileSchema,
+} from "./plinth-product.contract.js";
+export type {
   AgentGovernedToolName,
   AgentToolName,
   ToolContractDefinition,

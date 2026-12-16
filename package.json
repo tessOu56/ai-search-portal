@@ -62,6 +62,7 @@
     "test:watch": "vitest",
     "sync:metalcraft-knowledge": "node scripts/sync-metalcraft-knowledge.mjs",
     "check:metalcraft-knowledge": "CHECK_ONLY=1 node scripts/sync-metalcraft-knowledge.mjs",
+    "sync:metalcraft-plinth-products": "node scripts/sync-metalcraft-plinth-products.mjs",
     "sync:domain-glossary": "node scripts/sync-domain-glossary.mjs",
     "check:domain-glossary": "CHECK_ONLY=1 node scripts/sync-domain-glossary.mjs",
     "test:coverage": "vitest run --coverage",
