@@ -39,21 +39,7 @@ test.describe("access review center (T-068)", () => {
     // Context A: Requester submits the request
     const contextA = await browser.newContext();
     const pageA = await contextA.newPage();
-    await signIn(pageA, E2E_REQUESTER_TOKEN);
-    await pageA.goto(
-      `${PII_ASSET}?purpose=marketing&role=analyst&pack=metalcraft-studio`,
-      {
-      waitUntil: WAIT_DOM,
-    });
-    await expect(pageA.getByText("need_approval: true")).toBeVisible({
-      timeout: 30_000,
-    });
-    const { alreadyPending } = await openAccessConfirmOrAssertPending(pageA);
-    if (!alreadyPending) {
-      await pageA.getByRole("button", { name: "Confirm" }).click();
-      const statusA = pageA.getByRole("status");
-      await expect(statusA).toContainText(PENDING);
-    }
+    await submitPendingApproval(pageA);
     await contextA.close();
 
     // Context B: Reviewer opens review queue in a FRESH context
