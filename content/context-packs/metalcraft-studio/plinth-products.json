@@ -7,8 +7,12 @@
     "titleEn": "Introductory Silver Ring Forging Experience",
     "summaryZh": "4 小時完成一枚專屬銀戒，含退火與拋光。",
     "summaryEn": "Four-hour session to forge your own silver ring, including annealing and polishing.",
-    "materials": ["sterling_silver"],
-    "standards": ["925"],
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
     "category": "experience",
     "price": 2800,
     "currency": "TWD",
@@ -21,7 +25,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-exp-1",
     "studioId": "studio-1",
     "designerId": "designer-1",
-    "updatedAt": "2026-12-16T05:46:27.811Z"
+    "updatedAt": "2026-12-16T14:10:28.384Z"
   },
   {
     "id": "prod-phy-1",
@@ -31,8 +35,12 @@
     "titleEn": "Folded Texture Sterling Silver Ring",
     "summaryZh": "手工摺疊紋理，可選尺寸。",
     "summaryEn": "Hand-folded texture ring; sizes available.",
-    "materials": ["sterling_silver"],
-    "standards": ["925"],
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
     "category": "physical",
     "price": 4200,
     "currency": "TWD",
@@ -45,7 +53,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-1",
     "studioId": "studio-1",
     "designerId": "designer-2",
-    "updatedAt": "2026-12-16T05:46:27.811Z"
+    "updatedAt": "2026-12-16T14:10:28.384Z"
   },
   {
     "id": "prod-mat-1",
@@ -55,8 +63,12 @@
     "titleEn": "925 Sterling Silver Sheet 10×10 cm",
     "summaryZh": "適合初學鍛造與鋸切練習。",
     "summaryEn": "Practice sheet for sawing and forging drills.",
-    "materials": ["sterling_silver"],
-    "standards": ["925"],
+    "materials": [
+      "sterling_silver"
+    ],
+    "standards": [
+      "925"
+    ],
     "category": "material",
     "price": 650,
     "currency": "TWD",
@@ -69,7 +81,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-mat-1",
     "studioId": "studio-1",
     "designerId": "designer-1",
-    "updatedAt": "2026-12-16T05:46:27.811Z"
+    "updatedAt": "2026-12-16T14:10:28.384Z"
   },
   {
     "id": "prod-tool-1",
@@ -79,7 +91,9 @@
     "titleEn": "Bench Hammer Set (three-piece)",
     "summaryZh": "平鎚、圓鎚、十字鎚，工作室同款。",
     "summaryEn": "Flat, round, and cross-peen hammers — studio grade.",
-    "materials": ["steel"],
+    "materials": [
+      "steel"
+    ],
     "standards": [],
     "category": "tool",
     "price": 1800,
@@ -93,7 +107,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-tool-1",
     "studioId": "studio-2",
     "designerId": "designer-3",
-    "updatedAt": "2026-12-16T05:46:27.811Z"
+    "updatedAt": "2026-12-16T14:10:28.384Z"
   },
   {
     "id": "prod-venue-1",
@@ -117,7 +131,7 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-venue-1",
     "studioId": "studio-2",
     "designerId": "designer-3",
-    "updatedAt": "2026-12-16T05:46:27.811Z"
+    "updatedAt": "2026-12-16T14:10:28.384Z"
   },
   {
     "id": "prod-phy-2",
@@ -127,7 +141,9 @@
     "titleEn": "Tidal Copper Cuff (unique lot)",
     "summaryZh": "拍賣專場代表作，鍛面保留捶痕。",
     "summaryEn": "Auction highlight with hammered surface; optional patina.",
-    "materials": ["copper"],
+    "materials": [
+      "copper"
+    ],
     "standards": [],
     "category": "physical",
     "price": 12000,
@@ -141,6 +157,6 @@
     "mirrorSourceUrl": "https://metalcraft-storefront-eta.vercel.app/en/works/prod-phy-2",
     "studioId": "studio-2",
     "designerId": "designer-3",
-    "updatedAt": "2026-12-16T05:46:27.811Z"
+    "updatedAt": "2026-12-16T14:10:28.384Z"
   }
 ]
