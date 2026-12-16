@@ -39,7 +39,7 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: ["**/mobile-layout.spec.ts"],
+      testIgnore: ["**/mobile-layout.spec.ts", "**/live/**"],
     },
     {
       name: "mobile-390",
