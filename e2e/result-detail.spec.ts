@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 
 const WAIT_DOM = "domcontentloaded";
 const CUSTOMERS =
-  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst";
+  "/metadata/tbl-customer-profile?purpose=marketing&role=analyst&pack=metalcraft-studio";
 
 test.describe("metadata result detail", () => {
   test("PII asset shows HITL policy, lineage, and access request entry", async ({

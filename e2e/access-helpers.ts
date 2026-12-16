@@ -16,7 +16,12 @@ export async function openAccessConfirmOrAssertPending(
     await expect(page.getByTestId("existing-application-card")).toBeVisible();
     return { alreadyPending: true };
   }
-  await page.getByRole("link", { name: REQUEST_ACCESS_LINK }).click();
+  const cta = page.getByTestId("access-request-cta");
+  if ((await cta.count()) > 0) {
+    await cta.click();
+  } else {
+    await page.getByRole("link", { name: REQUEST_ACCESS_LINK }).click();
+  }
   await expect(page).toHaveURL(/confirm=1/);
   return { alreadyPending: false };
 }

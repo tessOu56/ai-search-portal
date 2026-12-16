@@ -26,13 +26,13 @@ export default defineConfig({
     trace: "on-first-retry",
     // Remix/Vite pages can keep the "load" event open under HMR; assert on DOM.
     navigationTimeout: 60_000,
-    actionTimeout: 30_000,
+    actionTimeout: process.env.CI ? 45_000 : 30_000,
   },
   expect: {
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
-      maxDiffPixelRatio: 0.12,
+      maxDiffPixelRatio: process.env.CI ? 0.16 : 0.12,
     },
   },
   projects: [

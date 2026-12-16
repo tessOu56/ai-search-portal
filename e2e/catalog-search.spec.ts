@@ -22,7 +22,9 @@ test.describe("catalog search journey", () => {
 
     await expect(page).toHaveURL(/\/catalog-search\?/);
     await expect(page).toHaveURL(/q=customer/);
-    const detail = page.getByRole("link", { name: /customer_profile/i });
+    const detail = page.getByRole("link", {
+      name: /dim_customer_profile|customer_profile/i,
+    });
     await expect(detail).toBeVisible({ timeout: 30_000 });
     await expect(detail).toHaveAttribute(
       "href",
@@ -48,7 +50,9 @@ test.describe("catalog search journey", () => {
       timeout: 30_000,
     });
     await expect(
-      page.getByRole("link", { name: /customer_profile/i })
+      page.getByRole("link", {
+        name: /dim_customer_profile|customer_profile/i,
+      })
     ).toBeVisible();
   });
 

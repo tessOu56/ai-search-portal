@@ -14,13 +14,20 @@ test.describe("search to access request", () => {
   test("catalog result opens HITL confirm for PII", async ({ page }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto("/catalog-search?q=customer", { waitUntil: WAIT_DOM });
-    await page.getByRole("link", { name: /customer_profile/i }).click();
+    await page
+      .getByRole("link", { name: /dim_customer_profile|customer_profile/i })
+      .click();
     await expect(page).toHaveURL(/\/metadata\/tbl-customer-profile/);
 
     await expect(page.getByText("need_approval: true")).toBeVisible({
       timeout: 30_000,
     });
-    await page.getByRole("link", { name: /Request access|申請存取/i }).click();
+    const accessCta = page.getByTestId("access-request-cta");
+    if ((await accessCta.count()) > 0) {
+      await accessCta.click();
+    } else {
+      await page.getByRole("link", { name: /Request access|申請存取/i }).click();
+    }
     await expect(page).toHaveURL(/confirm=1/);
     await page.getByRole("button", { name: /^(Confirm|確認)/ }).click();
 
