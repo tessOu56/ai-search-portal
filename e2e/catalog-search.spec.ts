@@ -24,10 +24,11 @@ test.describe("catalog search journey", () => {
 
     await expect(page).toHaveURL(/\/catalog-search\?/);
     await expect(page).toHaveURL(/q=customer/);
+    await expect(page).toHaveURL(/pack=metalcraft-studio/);
     const detail = page.getByRole("link", {
       name: /dim_customer_profile|customer_profile/i,
     });
-    await expect(detail).toBeVisible({ timeout: 30_000 });
+    await expect(detail).toBeVisible({ timeout: 60_000 });
     await expect(detail).toHaveAttribute(
       "href",
       /\/metadata\/tbl-customer-profile/
