@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { E2E_REQUESTER_TOKEN, signIn } from "./auth";
+
 /**
  * Metadata result-detail journey — policy machine values, lineage, list search.
  */
@@ -12,6 +14,7 @@ test.describe("metadata result detail", () => {
   test("PII asset shows HITL policy, lineage, and access request entry", async ({
     page,
   }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
     await page.goto(CUSTOMERS, { waitUntil: WAIT_DOM });
     await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
 

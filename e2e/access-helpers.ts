@@ -28,7 +28,7 @@ export async function openAccessConfirmOrAssertPending(
 
 export async function submitPendingMarketingOnCustomers(page: Page) {
   await page.goto(
-    "/metadata/tbl-customer-profile?purpose=marketing&role=analyst",
+    "/metadata/tbl-customer-profile?purpose=marketing&role=analyst&pack=metalcraft-studio",
     {
       waitUntil: "domcontentloaded",
     }
@@ -48,7 +48,7 @@ export async function submitPendingMarketingOnCustomers(page: Page) {
 /** Submits a fresh pending row (operations avoids seed marketing pending collision). */
 export async function submitFreshPendingOnCustomers(page: Page) {
   await page.goto(
-    "/metadata/tbl-customer-profile?purpose=operations&role=analyst",
+    "/metadata/tbl-customer-profile?purpose=operations&role=analyst&pack=metalcraft-studio",
     {
       waitUntil: "domcontentloaded",
     }

@@ -12,7 +12,9 @@ test.describe("catalog search journey", () => {
   test("query submits through the URL contract and links to asset detail", async ({
     page,
   }) => {
-    await page.goto(CATALOG, { waitUntil: WAIT_DOM });
+    await page.goto(`${CATALOG}?pack=metalcraft-studio`, {
+      waitUntil: WAIT_DOM,
+    });
     await expect(page.getByTestId("route-error-shell")).toHaveCount(0);
 
     await page
@@ -42,9 +44,12 @@ test.describe("catalog search journey", () => {
   test("type=Table is preserved on the URL and filters asset rows", async ({
     page,
   }) => {
-    await page.goto(`${CATALOG}?q=customer&type=Table`, {
-      waitUntil: WAIT_DOM,
-    });
+    await page.goto(
+      `${CATALOG}?q=customer&type=Table&pack=metalcraft-studio`,
+      {
+        waitUntil: WAIT_DOM,
+      }
+    );
     await expect(page).toHaveURL(/type=Table/);
     await expect(page.getByText("type=Table")).toBeVisible({
       timeout: 30_000,

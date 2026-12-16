@@ -40,7 +40,9 @@ test.describe("access review center (T-068)", () => {
     const contextA = await browser.newContext();
     const pageA = await contextA.newPage();
     await signIn(pageA, E2E_REQUESTER_TOKEN);
-    await pageA.goto(`${PII_ASSET}?purpose=marketing&role=analyst`, {
+    await pageA.goto(
+      `${PII_ASSET}?purpose=marketing&role=analyst&pack=metalcraft-studio`,
+      {
       waitUntil: WAIT_DOM,
     });
     await expect(pageA.getByText("need_approval: true")).toBeVisible({

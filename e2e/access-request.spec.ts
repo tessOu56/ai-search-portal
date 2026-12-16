@@ -19,6 +19,7 @@ import { E2E_ADMIN_TOKEN, E2E_REQUESTER_TOKEN, signIn } from "./auth";
  */
 
 const PII_ASSET = "/metadata/tbl-customer-profile";
+const PACK = "metalcraft-studio";
 const CONFIRM = "Confirm";
 const REVIEW_AI_REQUEST = "Review AI request";
 const CONFIRM_AI_REQUEST = "Confirm AI request";
@@ -31,7 +32,9 @@ test.describe("manual access-request path", () => {
   }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
     // URL contract drives policy state: marketing + PII → need_approval.
-    await page.goto(`${PII_ASSET}?purpose=marketing&role=analyst`, {
+    await page.goto(
+      `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}`,
+      {
       waitUntil: WAIT_DOM,
     });
 
@@ -54,7 +57,9 @@ test.describe("manual access-request path", () => {
     page,
   }) => {
     await signIn(page, E2E_ADMIN_TOKEN);
-    await page.goto(`${PII_ASSET}?purpose=analytics&role=data_admin`, {
+    await page.goto(
+      `${PII_ASSET}?purpose=analytics&role=data_admin&pack=${PACK}`,
+      {
       waitUntil: WAIT_DOM,
     });
 
@@ -76,7 +81,9 @@ test.describe("manual access-request path", () => {
     page,
   }) => {
     await signIn(page, E2E_ADMIN_TOKEN);
-    await page.goto("/metadata/dash-orders?purpose=analytics&role=data_admin", {
+    await page.goto(
+      "/metadata/dash-executive?purpose=analytics&role=data_admin&pack=metalcraft-studio",
+      {
       waitUntil: WAIT_DOM,
     });
 
@@ -93,14 +100,18 @@ test.describe("manual access-request path", () => {
   test("policy state is URL-driven: same asset, different role flips decision", async ({
     page,
   }) => {
-    await page.goto(`${PII_ASSET}?purpose=marketing&role=analyst`, {
+    await page.goto(
+      `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}`,
+      {
       waitUntil: WAIT_DOM,
     });
     await expect(page.getByText(NEED_APPROVAL_TRUE)).toBeVisible({
       timeout: 30_000,
     });
 
-    await page.goto(`${PII_ASSET}?purpose=analytics&role=data_admin`, {
+    await page.goto(
+      `${PII_ASSET}?purpose=analytics&role=data_admin&pack=${PACK}`,
+      {
       waitUntil: WAIT_DOM,
     });
     await expect(page.getByText("allow: true")).toBeVisible({
@@ -115,7 +126,9 @@ test.describe("AI-assisted access-request path", () => {
     page,
   }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
-    await page.goto(`${PII_ASSET}?aiFill=1`, {
+    await page.goto(
+      `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}&aiFill=1`,
+      {
       waitUntil: WAIT_DOM,
     });
 
@@ -142,7 +155,9 @@ test.describe("AI-assisted access-request path", () => {
   test("simulated agent failure shows fallback instead of rendering invalid payload", async ({
     page,
   }) => {
-    await page.goto(`${PII_ASSET}?aiFill=invalid`, {
+    await page.goto(
+      `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}&aiFill=invalid`,
+      {
       waitUntil: WAIT_DOM,
     });
 

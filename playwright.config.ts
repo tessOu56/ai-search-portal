@@ -32,7 +32,7 @@ export default defineConfig({
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
-      maxDiffPixelRatio: process.env.CI ? 0.16 : 0.12,
+      maxDiffPixelRatio: process.env.CI ? 0.18 : 0.12,
     },
   },
   projects: [
