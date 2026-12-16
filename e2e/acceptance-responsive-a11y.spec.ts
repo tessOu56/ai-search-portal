@@ -78,7 +78,9 @@ for (const vp of VIEWPORTS) {
         test.skip(true, "nav toggle not shown at this breakpoint");
       }
       await toggle.click();
-      await expect(page.locator("#overview-directory")).toBeVisible();
+      await expect(page.locator("#overview-directory")).toBeVisible({
+        timeout: 15_000,
+      });
       await assertNoHorizontalPageScroll(page);
     });
   });

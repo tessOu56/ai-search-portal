@@ -40,9 +40,7 @@ test.describe("metadata result detail", () => {
     await expect(page.getByText(/decision_id:/)).toBeVisible();
     await expect(page.getByText(/masked fields:/)).toBeVisible();
 
-    await expect(
-      page.getByRole("link", { name: /Request access|申請存取/i })
-    ).toBeVisible();
+    await expect(page.getByTestId("access-request-cta")).toBeVisible();
   });
 
   test("metadata list query finds the same asset", async ({ page }) => {
