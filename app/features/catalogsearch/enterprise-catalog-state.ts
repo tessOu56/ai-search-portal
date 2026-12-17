@@ -156,11 +156,18 @@ export function resolveEnterpriseCatalogState(
   }
 
   if (docCount > 0) {
+    if (model.scopePublic === true) {
+      return null;
+    }
     return {
       kind: "related_documentation",
       query,
       documentCount: docCount,
     };
+  }
+
+  if (model.scopePublic === true) {
+    return null;
   }
 
   return {
