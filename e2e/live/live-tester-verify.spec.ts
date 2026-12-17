@@ -51,7 +51,9 @@ test.describe("live Metalcraft tester scenarios", () => {
     });
     await waitForHydration(page);
     shots.push(await screenshotStep(page, "a-catalog-zhtw-not-found"));
-    const notFound = page.getByTestId("catalog-asset-not-found");
+    const notFound = page.getByTestId(
+      "catalog-enterprise-state-asset-not-found"
+    );
     await expect(notFound).toBeVisible();
     const notFoundText = await notFound.innerText();
     const scopeBar = page.getByTestId("query-scope-bar");

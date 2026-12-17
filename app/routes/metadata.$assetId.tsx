@@ -18,7 +18,10 @@ import { ErrorBoundaryFallback } from "~/components/app/errorboundary";
 import { buildDetailGenUiDocument } from "~/components/shared/genui";
 import { Button } from "~/components/ui/Button";
 import { Skeleton } from "~/components/ui/Skeleton";
-import { MetadataAssetDetailView } from "~/features/metadata";
+import {
+  MetadataAssetAccessRestrictedView,
+  MetadataAssetDetailView,
+} from "~/features/metadata";
 import {
   evaluateMetadataAccess,
   submitMetadataAccessRequestAsync,
@@ -32,11 +35,15 @@ import {
 } from "~/services/metadata.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
 import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
-import type { AccessRequestLifecycleStatus } from "~/shared/contracts";
+import type {
+  AccessRequestLifecycleStatus,
+  MetadataAssetSummaryContract,
+} from "~/shared/contracts";
 import {
   genUiDocumentSchema,
   metadataAccessRequestSchema,
 } from "~/shared/contracts";
+import type { ClassificationTier } from "~/shared/governance/query-scope";
 import { useI18n } from "~/shared/i18n/context";
 import {
   buildJsonLdDataset,
@@ -141,7 +148,24 @@ export function loader({ params, request }: LoaderFunctionArgs) {
   if (!asset) throw new Response("Asset not found", { status: 404 });
   const scopeClassifications = resolveScopeClassificationsFromRequest(request);
   if (!scopeClassifications.includes(asset.classification)) {
-    throw new Response("Asset not found", { status: 404 });
+    const summary: MetadataAssetSummaryContract = {
+      id: asset.id,
+      name: asset.name,
+      description: asset.description,
+      assetType: asset.assetType,
+      owner: asset.owner,
+      department: asset.department,
+      tags: asset.tags,
+      classification: asset.classification,
+      updatedAt: asset.updatedAt,
+      fqn: asset.fqn,
+    };
+    return data({
+      accessRestricted: true as const,
+      asset: summary,
+      packId,
+      scopeClassifications,
+    });
   }
 
   const url = new URL(request.url);
@@ -353,7 +377,36 @@ function MetadataAssetDetailSkeleton({ label }: { label: string }) {
   );
 }
 
+function isAccessRestrictedLoaderData(
+  value: ReturnType<typeof useLoaderData<typeof loader>>
+): value is {
+  accessRestricted: true;
+  asset: MetadataAssetSummaryContract;
+  packId: string;
+  scopeClassifications: ClassificationTier[];
+} {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "accessRestricted" in value &&
+    value.accessRestricted === true
+  );
+}
+
 export default function MetadataAssetPage() {
+  const loaderData = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
+  const navigation = useNavigation();
+  const { t } = useI18n();
+  if (isAccessRestrictedLoaderData(loaderData)) {
+    return (
+      <MetadataAssetAccessRestrictedView
+        asset={loaderData.asset}
+        packId={loaderData.packId}
+        scopeClassifications={loaderData.scopeClassifications}
+      />
+    );
+  }
   const {
     asset,
     genUiDocument,
@@ -362,10 +415,7 @@ export default function MetadataAssetPage() {
     purpose,
     aiAccessRequest,
     existingApplication,
-  } = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const { t } = useI18n();
+  } = loaderData;
   // Only show the skeleton when navigating to a *different* asset — same-page
   // context (purpose/role, confirm=1) changes stay fully interactive.
   const isLoadingDifferentAsset =

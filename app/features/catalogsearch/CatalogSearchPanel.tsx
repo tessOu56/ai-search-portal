@@ -25,6 +25,7 @@ import {
   buildCatalogSearchUrl,
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
+import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
 
 export type CatalogSearchPanelProps = {
   model: CatalogSearchViewModel;
@@ -500,15 +501,53 @@ function PlinthPublicNoMatchBanner({
   );
 }
 
-function CatalogAssetMatchSection({
+function CatalogRelatedSuggestionsSection({
   model,
   t,
 }: {
   model: CatalogSearchViewModel;
   t: (key: string, vars?: Record<string, string>) => string;
 }) {
-  const banner = resolveCatalogMatchBanner(model);
+  if ((model.relatedSuggestions?.length ?? 0) === 0) return null;
+  return (
+    <section
+      className="space-y-space-8"
+      data-testid="catalog-related-suggestions"
+      aria-label={t("catalog.match.relatedTitle")}
+    >
+      <h2 className="text-type-16 font-semibold text-foreground">
+        {t("catalog.match.relatedTitle")}
+      </h2>
+      <p className="text-type-14 text-muted-foreground">
+        {t("catalog.match.relatedHint")}
+      </p>
+      <ul className="list-disc space-y-space-4 pl-space-16 text-type-14">
+        {model.relatedSuggestions?.map((row) => (
+          <li key={row.id}>
+            {row.detailHref ? (
+              <Link to={row.detailHref} className={PRODUCT_TABLE_LINK_CLASS}>
+                {row.name}
+              </Link>
+            ) : (
+              row.name
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
+function CatalogLegacyMatchBanners({
+  model,
+  banner,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  banner: ReturnType<typeof resolveCatalogMatchBanner>;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  if (model.enterpriseCatalogState) return null;
   return (
     <>
       {banner?.kind === "noTypeWithRelated" ? (
@@ -536,6 +575,21 @@ function CatalogAssetMatchSection({
           })}
         </Callout>
       ) : null}
+    </>
+  );
+}
+
+function CatalogExactPartialHints({
+  model,
+  banner,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  banner: ReturnType<typeof resolveCatalogMatchBanner>;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  return (
+    <>
       {banner?.kind === "exact" ? (
         <p
           className="text-type-14 text-muted-foreground"
@@ -552,36 +606,32 @@ function CatalogAssetMatchSection({
           {t("catalog.match.partial", { query: model.query })}
         </p>
       ) : null}
-      {(model.relatedSuggestions?.length ?? 0) > 0 ? (
-        <section
-          className="space-y-space-8"
-          data-testid="catalog-related-suggestions"
-          aria-label={t("catalog.match.relatedTitle")}
-        >
-          <h2 className="text-type-16 font-semibold text-foreground">
-            {t("catalog.match.relatedTitle")}
-          </h2>
-          <p className="text-type-14 text-muted-foreground">
-            {t("catalog.match.relatedHint")}
-          </p>
-          <ul className="list-disc space-y-space-4 pl-space-16 text-type-14">
-            {model.relatedSuggestions?.map((row) => (
-              <li key={row.id}>
-                {row.detailHref ? (
-                  <Link
-                    to={row.detailHref}
-                    className={PRODUCT_TABLE_LINK_CLASS}
-                  >
-                    {row.name}
-                  </Link>
-                ) : (
-                  row.name
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+    </>
+  );
+}
+
+function CatalogAssetMatchSection({
+  model,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  const banner = resolveCatalogMatchBanner(model);
+  const enterpriseState = model.enterpriseCatalogState;
+
+  return (
+    <>
+      {enterpriseState ? (
+        <EnterpriseCatalogStatePanel
+          state={enterpriseState}
+          model={model}
+          t={t}
+        />
       ) : null}
+      <CatalogLegacyMatchBanners model={model} banner={banner} t={t} />
+      <CatalogExactPartialHints model={model} banner={banner} t={t} />
+      <CatalogRelatedSuggestionsSection model={model} t={t} />
     </>
   );
 }
@@ -615,7 +665,15 @@ function PlinthPublicCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
         description={t("catalog.plinth.page.lead")}
       />
       <PlinthMirrorFreshnessNote model={model} t={t} />
-      <PlinthPublicNoMatchBanner model={model} t={t} />
+      {model.enterpriseCatalogState ? (
+        <EnterpriseCatalogStatePanel
+          state={model.enterpriseCatalogState}
+          model={model}
+          t={t}
+        />
+      ) : (
+        <PlinthPublicNoMatchBanner model={model} t={t} />
+      )}
       <div
         className="flex flex-col gap-space-8"
         data-testid="catalog-search-filters"

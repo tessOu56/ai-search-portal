@@ -844,6 +844,57 @@ components:
               type: array
               items:
                 type: string
+            datasetCatalogProfile:
+              type: object
+              description: Enterprise dataset governance block (orders / fact tables).
+              properties:
+                authoritativeTable:
+                  type: object
+                  required: [schemaName, tableName, fqn]
+                  properties:
+                    schemaName: { type: string }
+                    tableName: { type: string }
+                    fqn: { type: string }
+                refreshCadence:
+                  type: object
+                  required:
+                    [
+                      scheduleLabel,
+                      slaLabel,
+                      lastRefreshedAt,
+                      provenanceJobId,
+                    ]
+                  properties:
+                    scheduleLabel: { type: string }
+                    slaLabel: { type: string }
+                    lastRefreshedAt: { type: string }
+                    provenanceJobId: { type: string }
+                rowGrain:
+                  type: object
+                  required: [summary, primaryKeyColumns]
+                  properties:
+                    summary: { type: string }
+                    primaryKeyColumns:
+                      type: array
+                      items: { type: string }
+                accessPolicy:
+                  type: object
+                  required:
+                    [
+                      directQueryRoles,
+                      requestRequiredRoles,
+                      requestPath,
+                      approvalQueueLabel,
+                    ]
+                  properties:
+                    directQueryRoles:
+                      type: array
+                      items: { type: string }
+                    requestRequiredRoles:
+                      type: array
+                      items: { type: string }
+                    requestPath: { type: string }
+                    approvalQueueLabel: { type: string }
 
     GetMetadataAssetResponse:
       type: object

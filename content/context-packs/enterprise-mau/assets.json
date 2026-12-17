@@ -114,7 +114,30 @@
     "upstreamIds": ["db-analytics"],
     "downstreamIds": ["tbl-etl-orders", "api-orders", "tbl-payments"],
     "datasetId": "orders",
-    "packId": "enterprise-mau"
+    "packId": "enterprise-mau",
+    "datasetCatalogProfile": {
+      "authoritativeTable": {
+        "schemaName": "public",
+        "tableName": "orders",
+        "fqn": "analytics.public.orders"
+      },
+      "refreshCadence": {
+        "scheduleLabel": "Hourly incremental (UTC)",
+        "slaLabel": "95% of partitions within 2 hours of source commit",
+        "lastRefreshedAt": "2026-06-11T09:00:00.000Z",
+        "provenanceJobId": "ods_order_to_analytics"
+      },
+      "rowGrain": {
+        "summary": "One row per commerce order (order_id is the primary business key).",
+        "primaryKeyColumns": ["order_id"]
+      },
+      "accessPolicy": {
+        "directQueryRoles": ["data_admin", "engineer"],
+        "requestRequiredRoles": ["analyst"],
+        "requestPath": "/metadata/tbl-orders?purpose=analytics&role=analyst",
+        "approvalQueueLabel": "Data platform queue — Access review (/access-requests/review)"
+      }
+    }
   },
   {
     "id": "tbl-etl-orders",

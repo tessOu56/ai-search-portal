@@ -128,6 +128,8 @@ export {
   listContextPacksResponseSchema,
   resolvedDomainBindingSchema,
 } from "./context.contract.js";
+export type { DatasetCatalogProfileContract } from "./dataset-catalog-profile.contract.js";
+export { datasetCatalogProfileSchema } from "./dataset-catalog-profile.contract.js";
 export type {
   DataCompletenessContract,
   DomainFacetsContract,
