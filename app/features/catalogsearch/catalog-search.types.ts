@@ -1,3 +1,5 @@
+import type { PlinthProductsProvenance } from "@ai-search-portal/contracts";
+
 /** Placeholder types — align with the internal reference catalog when porting. */
 
 export type CatalogSearchFilter = {
@@ -89,4 +91,6 @@ export type CatalogSearchViewModel = {
   packId?: string;
   /** When `scope=public` was set on the URL (embed / Plinth deep links). */
   scopePublic?: boolean;
+  /** Provenance for the mirrored Plinth product index (scope=public / metalcraft pack). */
+  plinthMirrorProvenance?: PlinthProductsProvenance;
 };

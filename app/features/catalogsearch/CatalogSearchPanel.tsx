@@ -18,6 +18,7 @@ import { useI18n } from "~/shared/i18n/context";
 import { buildMetadataSearchUrl } from "~/shared/navigation";
 import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
+import { STOREFRONT_MARKET_URL_EN } from "../../../config/plinth-storefront.mjs";
 import { resolveCatalogMatchBanner } from "./catalog-match-banner";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 import {
@@ -362,7 +363,11 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
         <Input
           name="q"
           defaultValue={model.query}
-          placeholder={t("catalog.search.placeholder")}
+          placeholder={
+            model.scopePublic
+              ? t("catalog.plinth.search.placeholder")
+              : t("catalog.search.placeholder")
+          }
           aria-label={t("catalog.search.aria")}
           className="flex-1"
         />
@@ -376,6 +381,9 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
 
 function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   const { t } = useI18n();
+  if (model.scopePublic) {
+    return <PlinthPublicEmptyAction model={model} />;
+  }
   const hasFacets =
     Boolean(model.activeMaterial) ||
     Boolean(model.activeStandard) ||
@@ -416,6 +424,79 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
         {t("nav.metadata")} →
       </Link>
     </div>
+  );
+}
+
+function PlinthPublicEmptyAction({ model }: { model: CatalogSearchViewModel }) {
+  const { t } = useI18n();
+  return (
+    <div
+      className="gap-space-12 flex flex-col items-center sm:flex-row"
+      data-testid="plinth-public-empty-actions"
+    >
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        data-testid="plinth-public-empty-edit-query"
+      >
+        <Link
+          to={buildCatalogSearchUrl({
+            q: "",
+            pack: model.packId,
+            scope: "public",
+          })}
+        >
+          {t("catalog.plinth.empty.editQuery")}
+        </Link>
+      </Button>
+      <Button asChild size="sm" data-testid="plinth-public-empty-back-market">
+        <a href={STOREFRONT_MARKET_URL_EN} rel="noopener noreferrer">
+          {t("catalog.plinth.empty.backToMarket")}
+        </a>
+      </Button>
+    </div>
+  );
+}
+
+function PlinthMirrorFreshnessNote({
+  model,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  const indexedAt = model.plinthMirrorProvenance?.indexedAt;
+  if (!indexedAt) return null;
+  const display = indexedAt.replace(/\.\d{3}Z$/, "Z").slice(0, 19);
+  return (
+    <Callout
+      tone="info"
+      role="note"
+      data-testid="plinth-mirror-freshness"
+      className="text-type-14"
+    >
+      <p>{t("catalog.plinth.mirror.indexedAt", { indexedAt: display })}</p>
+      <p className="mt-space-4 text-muted-foreground">
+        {t("catalog.plinth.mirror.authorityNote")}
+      </p>
+    </Callout>
+  );
+}
+
+function PlinthPublicNoMatchBanner({
+  model,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  if (!model.scopePublic || !model.query.trim()) return null;
+  if ((model.sourceCounts?.plinth ?? 0) > 0) return null;
+  return (
+    <Callout tone="info" role="status" data-testid="plinth-public-not-found">
+      {t("catalog.plinth.match.notFound", { query: model.query })}
+    </Callout>
   );
 }
 
@@ -506,6 +587,113 @@ function CatalogAssetMatchSection({
 }
 
 export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
+  if (model.scopePublic) {
+    return <PlinthPublicCatalogSearchPanel model={model} />;
+  }
+  return <EnterpriseCatalogSearchPanel model={model} />;
+}
+
+function PlinthPublicCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
+  const { t } = useI18n();
+  const { pagination } = model;
+  const base = {
+    q: model.query,
+    intent: model.intent,
+    pack: model.packId,
+    scope: "public" as const,
+  };
+  const navigation = useNavigation();
+  const isLoading =
+    navigation.state === "loading" &&
+    navigation.location?.pathname === "/catalog-search";
+  const assetRows = model.results;
+
+  return (
+    <Stack gap="md">
+      <ProductPageHeader
+        title={t("catalog.plinth.results.title")}
+        description={t("catalog.plinth.page.lead")}
+      />
+      <PlinthMirrorFreshnessNote model={model} t={t} />
+      <PlinthPublicNoMatchBanner model={model} t={t} />
+      <div
+        className="flex flex-col gap-space-8"
+        data-testid="catalog-search-filters"
+      >
+        <CatalogSearchForm model={model} />
+      </div>
+      <ProductResultsShell
+        title={t("catalog.plinth.results.title")}
+        isLoading={isLoading}
+        isEmpty={assetRows.length === 0}
+        loadingLabel={t("results.loading")}
+        skeletonRows={3}
+        emptyMessage={t("catalog.plinth.empty.message")}
+        emptyAction={<CatalogEmptyAction model={model} />}
+        pagination={
+          <ResultsPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            prevHref={buildCatalogSearchUrl({
+              ...base,
+              page: pagination.page - 1,
+            })}
+            nextHref={buildCatalogSearchUrl({
+              ...base,
+              page: pagination.page + 1,
+            })}
+          />
+        }
+      >
+        <DataTable
+          columns={[
+            {
+              key: "name",
+              header: t("catalog.col.name"),
+              accessor: (row) =>
+                row.shopHref ? (
+                  <a
+                    href={row.shopHref}
+                    className={PRODUCT_TABLE_LINK_CLASS}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid={`catalog-plinth-shop-${row.id}`}
+                  >
+                    {row.name}
+                  </a>
+                ) : (
+                  <span className="font-medium text-foreground">
+                    {row.name}
+                  </span>
+                ),
+            },
+            {
+              key: "description",
+              header: t("catalog.col.description"),
+              accessor: (row) => (
+                <span className="line-clamp-2 text-muted-foreground">
+                  {row.description}
+                </span>
+              ),
+            },
+            {
+              key: "type",
+              header: t("catalog.col.type"),
+              align: "right",
+              accessor: (row) => (
+                <StatusChip status="info">{row.itemType}</StatusChip>
+              ),
+            },
+          ]}
+          rows={assetRows}
+          getRowKey={(row) => row.id}
+        />
+      </ProductResultsShell>
+    </Stack>
+  );
+}
+
+function EnterpriseCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
   const { t } = useI18n();
   const { pagination } = model;
   const base = {
@@ -513,7 +701,6 @@ export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
     type: model.activeType,
     intent: model.intent,
     pack: model.packId,
-    scope: model.scopePublic ? ("public" as const) : undefined,
     material: model.activeMaterial,
     standard: model.activeStandard,
     productType: model.activeProductType,

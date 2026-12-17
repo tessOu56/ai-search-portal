@@ -19,6 +19,15 @@ describe("searchPackPlinthProducts", () => {
     expect(hits.some((p) => p.standards.includes("925"))).toBe(true);
   });
 
+  it("treats storefront marketplace entry as public catalog browse", () => {
+    const hits = searchPackPlinthProducts(
+      PACK,
+      "Metalcraft studios and techniques",
+      { limit: 20 }
+    );
+    expect(hits.length).toBe(MIRROR_COUNT);
+  });
+
   it("returns all public products for Metalcraft shop catalog", () => {
     expect(isPlinthShopCatalogQuery("Metalcraft shop catalog")).toBe(true);
     const hits = searchPackPlinthProducts(

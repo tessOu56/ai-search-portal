@@ -1,174 +1,136 @@
 #!/usr/bin/env node
 /**
- * Project metalcraft-platform seed products → metalcraft-studio plinth-products.json
- * (public-tier Plinth storefront mirror for anonymous catalog search).
+ * Project metalcraft-platform public catalog → metalcraft-studio plinth-products.json.
+ * Only accepts the public-product-catalog snapshot (platform checkout or vendored copy).
  *
- * Source of truth (preferred): `metalcraft-platform`
- * `apps/storefront/data/public-product-catalog.snapshot.json` `products[]` (public
- * shop catalog). Falls back to `packages/contracts/src/fixtures/seed-snapshot.json`
- * when the public catalog file is missing. `TITLE_EN`, `SUMMARY_EN`, and
- * `PRODUCT_EXTRA` backfill EN copy / fields only for the legacy seed path.
- *
- *   METALCRAFT_ROOT=../metalcraft-platform pnpm run sync:metalcraft-plinth-products
+ *   pnpm run sync:metalcraft-plinth-products
+ *   CHECK_ONLY=1 pnpm run sync:metalcraft-plinth-products
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { STOREFRONT_BASE } from "../config/plinth-storefront.mjs";
+import {
+  assertMirrorPackFile,
+  buildMirrorProducts,
+  buildPackFile,
+  loadBundleFromPath,
+  readMetalcraftCommitSha,
+  resolvePublicCatalogSource,
+  snapshotGeneratedAtFromBundle,
+} from "./lib/plinth-products-sync-core.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const portalRoot = path.resolve(__dirname, "..");
-const outPath = path.join(
-  portalRoot,
-  "content/context-packs/metalcraft-studio/plinth-products.json"
-);
+const outPath =
+  process.env.PLINTH_MIRROR_OUT_PATH ??
+  path.join(
+    portalRoot,
+    "content/context-packs/metalcraft-studio/plinth-products.json"
+  );
 
 const METALCRAFT_ROOT = path.resolve(
   process.env.METALCRAFT_ROOT ?? path.join(portalRoot, "..", "metalcraft-platform")
 );
 
-const TITLE_EN = {
-  "prod-exp-1": "Introductory Silver Ring Forging Experience",
-  "prod-phy-1": "Folded Texture Sterling Silver Ring",
-  "prod-mat-1": "925 Sterling Silver Sheet 10×10 cm",
-  "prod-tool-1": "Bench Hammer Set (three-piece)",
-  "prod-venue-1": "Forge Bench Rental (half day)",
-  "prod-phy-2": "Tidal Copper Cuff (unique lot)",
-};
+const CHECK_ONLY = process.env.CHECK_ONLY === "1";
 
-const SUMMARY_EN = {
-  "prod-exp-1": "Four-hour session to forge your own silver ring, including annealing and polishing.",
-  "prod-phy-1": "Hand-folded texture ring; sizes available.",
-  "prod-mat-1": "Practice sheet for sawing and forging drills.",
-  "prod-tool-1": "Flat, round, and cross-peen hammers — studio grade.",
-  "prod-venue-1": "Basic tools and safety briefing; bring your own material or buy on site.",
-  "prod-phy-2": "Auction highlight with hammered surface; optional patina.",
-};
+const vendorOverride = process.env.PLINTH_CATALOG_SNAPSHOT_PATH
+  ? path.resolve(process.env.PLINTH_CATALOG_SNAPSHOT_PATH)
+  : undefined;
 
-/** Fields present in seed.ts but omitted from seed-snapshot.json. */
-const PRODUCT_EXTRA = {
-  "prod-exp-1": {
-    slug: "ring-forging-intro",
-    materials: ["sterling_silver"],
-    standards: ["925"],
-    stock: undefined,
-  },
-  "prod-phy-1": {
-    slug: "folded-band-ring",
-    materials: ["sterling_silver"],
-    standards: ["925"],
-    stock: 5,
-  },
-  "prod-mat-1": {
-    slug: "sterling-silver-sheet",
-    materials: ["sterling_silver"],
-    standards: ["925"],
-    stock: 20,
-  },
-  "prod-tool-1": {
-    slug: "bench-hammer-set",
-    materials: ["steel"],
-    standards: [],
-    stock: 8,
-  },
-  "prod-venue-1": {
-    slug: "forge-bench-rental",
-    materials: [],
-    standards: [],
-    stock: undefined,
-  },
-  "prod-phy-2": {
-    slug: "tidal-cuff",
-    materials: ["copper"],
-    standards: [],
-    stock: 1,
-  },
-};
-
-const PUBLIC_CATALOG_REL =
-  "apps/storefront/data/public-product-catalog.snapshot.json";
-const SEED_SNAPSHOT_REL =
-  "packages/contracts/src/fixtures/seed-snapshot.json";
-
-function loadProductSource() {
-  const publicPath = path.join(METALCRAFT_ROOT, PUBLIC_CATALOG_REL);
-  if (existsSync(publicPath)) {
-    const bundle = JSON.parse(readFileSync(publicPath, "utf-8"));
-    return { bundle, source: PUBLIC_CATALOG_REL, useSeedExtras: false };
+function buildExpectedPackFile() {
+  const { absolutePath, sourcePath } = resolvePublicCatalogSource({
+    portalRoot,
+    metalcraftRoot: METALCRAFT_ROOT,
+    vendorCatalogPath: vendorOverride,
+  });
+  const bundle = loadBundleFromPath(absolutePath);
+  const products = buildMirrorProducts(bundle);
+  const fromPlatform = sourcePath === "apps/storefront/data/public-product-catalog.snapshot.json";
+  const metalcraftCommitSha = fromPlatform
+    ? readMetalcraftCommitSha(METALCRAFT_ROOT)
+    : null;
+  const snapshotGeneratedAt = snapshotGeneratedAtFromBundle(bundle);
+  let indexedAt = new Date().toISOString();
+  if (existsSync(outPath)) {
+    try {
+      const current = JSON.parse(readFileSync(outPath, "utf-8"));
+      const sameProducts =
+        JSON.stringify(current.products) === JSON.stringify(products);
+      const sameSnapshot =
+        current.provenance?.snapshotGeneratedAt === snapshotGeneratedAt &&
+        current.provenance?.sourcePath === sourcePath;
+      if (sameProducts && sameSnapshot && current.provenance?.indexedAt) {
+        indexedAt = current.provenance.indexedAt;
+      }
+    } catch {
+      /* fresh write */
+    }
   }
-  const seedPath = path.join(METALCRAFT_ROOT, SEED_SNAPSHOT_REL);
-  if (!existsSync(seedPath)) {
-    throw new Error(
-      `Neither public catalog (${publicPath}) nor seed (${seedPath}) found`
-    );
-  }
-  const bundle = JSON.parse(readFileSync(seedPath, "utf-8"));
-  return { bundle, source: SEED_SNAPSHOT_REL, useSeedExtras: true };
-}
-
-function availability(product) {
-  const stock = product.stock;
-  if (typeof stock === "number" && stock <= 0) return "sold_out";
-  if (product.auctionEligible && stock === 1) return "limited";
-  if (typeof stock === "number" && stock > 0 && stock <= 3) return "limited";
-  return "in_stock";
-}
-
-function auctionStatus(product) {
-  if (product.auctionStatus === "upcoming" || product.auctionStatus === "live") {
-    return product.auctionStatus;
-  }
-  if (!product.auctionEligible) return "none";
-  return "live";
-}
-
-function mirrorRow(product) {
-  const enTitle = TITLE_EN[product.id] ?? product.title;
-  const enSummary = SUMMARY_EN[product.id] ?? product.summary;
-  const pathId = product.id;
-  return {
-    id: product.id,
-    slug: product.slug ?? product.id,
-    productType: product.productType,
-    titleZh: product.title,
-    titleEn: enTitle,
-    summaryZh: product.summary,
-    summaryEn: enSummary,
-    materials: product.materials ?? [],
-    standards: product.standards ?? [],
-    category: product.productType,
-    price: product.price,
-    currency: product.currency ?? "TWD",
-    availability: availability(product),
-    auctionEligible: Boolean(product.auctionEligible),
-    auctionStatus: auctionStatus(product),
-    storefrontUrlEn: `${STOREFRONT_BASE}/en/works/${pathId}`,
-    storefrontUrlZhTw: `${STOREFRONT_BASE}/zh-TW/works/${pathId}`,
-    mirroredFrom: "plinth-storefront",
-    mirrorSourceUrl: `${STOREFRONT_BASE}/en/works/${pathId}`,
-    studioId: product.studioId,
-    designerId: product.designerId,
-    updatedAt: new Date().toISOString(),
-  };
+  return buildPackFile({
+    sourcePath,
+    metalcraftCommitSha,
+    snapshotGeneratedAt,
+    indexedAt,
+    products,
+  });
 }
 
 function main() {
-  const { bundle, source, useSeedExtras } = loadProductSource();
-  const products = (bundle.products ?? []).map((raw) =>
-    mirrorRow(
-      useSeedExtras
-        ? { ...(PRODUCT_EXTRA[raw.id] ?? {}), ...raw }
-        : { ...raw }
-    )
-  );
-  if (products.length === 0) {
-    throw new Error(`No products in ${source}`);
+  const expected = buildExpectedPackFile();
+  assertMirrorPackFile(expected);
+
+  if (CHECK_ONLY) {
+    if (!existsSync(outPath)) {
+      console.error(`check-metalcraft-plinth-products: missing ${outPath}`);
+      process.exit(1);
+    }
+    let current;
+    try {
+      current = JSON.parse(readFileSync(outPath, "utf-8"));
+    } catch {
+      console.error(`check-metalcraft-plinth-products: unreadable ${outPath}`);
+      process.exit(1);
+    }
+    try {
+      assertMirrorPackFile(current);
+    } catch (err) {
+      console.error(
+        err instanceof Error ? err.message : "Plinth mirror check failed"
+      );
+      process.exit(1);
+    }
+
+    const expectedProducts = JSON.stringify(expected.products);
+    const currentProducts = JSON.stringify(current.products);
+    if (expectedProducts !== currentProducts) {
+      console.error(
+        `check-metalcraft-plinth-products: products out of sync with ${expected.provenance.sourcePath}. Run pnpm run sync:metalcraft-plinth-products`
+      );
+      process.exit(1);
+    }
+    if (
+      current.provenance?.sourcePath !== expected.provenance.sourcePath ||
+      current.provenance?.snapshotGeneratedAt !==
+        expected.provenance.snapshotGeneratedAt
+    ) {
+      console.error(
+        `check-metalcraft-plinth-products: provenance out of sync. Run pnpm run sync:metalcraft-plinth-products`
+      );
+      process.exit(1);
+    }
+    console.log(
+      `check-metalcraft-plinth-products: OK (${current.products.length} rows, source ${current.provenance.sourcePath})`
+    );
+    return;
   }
-  writeFileSync(outPath, `${JSON.stringify(products, null, 2)}\n`, "utf-8");
+
+  const nextJson = `${JSON.stringify(expected, null, 2)}\n`;
+  writeFileSync(outPath, nextJson, "utf-8");
   console.log(
-    `sync-metalcraft-plinth-products: ${source} → wrote ${products.length} rows → ${outPath}`
+    `sync-metalcraft-plinth-products: ${expected.provenance.sourcePath} → wrote ${expected.products.length} rows → ${outPath}`
   );
 }
 

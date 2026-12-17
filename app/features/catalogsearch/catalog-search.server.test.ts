@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { loadPackPlinthProducts } from "~/shared/services/context-pack-loader.server";
+import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
 
 import {
   getCatalogSearchPlaceholder,
@@ -80,6 +81,10 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
       scopeClassifications: ["public"],
     });
     expect(model.sourceCounts?.plinth).toBeGreaterThan(0);
+    const mat2 = searchPackPlinthProducts(METALCRAFT_PACK, "925", {
+      limit: 20,
+    }).find((p) => p.id === "prod-mat-2");
+    expect(mat2?.storefrontUrlEn).toContain("/works/prod-mat-2");
     expect(
       model.results.some(
         (r) => r.source === "plinth" && r.shopHref?.includes("/works/")
@@ -116,7 +121,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
     expect(model.results.some((r) => r.source === "plinth")).toBe(true);
   });
 
-  it("returns public order APIs for orders query in anonymous scope", () => {
+  it("returns public order APIs for orders query in anonymous scope (enterprise catalog)", () => {
     const model = getCatalogSearchViewModel("orders", {
       type: "API",
       packId: METALCRAFT_PACK,
@@ -128,7 +133,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
     expect(model.knowledgeResults?.length ?? 0).toBeGreaterThan(0);
   });
 
-  it("keeps related knowledge when a type filter excludes metadata matches", () => {
+  it("keeps related knowledge when a type filter excludes metadata matches (enterprise)", () => {
     const model = getCatalogSearchViewModel("fulfillment", {
       type: "API",
       packId: METALCRAFT_PACK,

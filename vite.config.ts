@@ -43,7 +43,10 @@ export default defineConfig((config) => {
     },
     test: {
       globals: true,
-      include: ["app/**/*.{test,spec}.{ts,tsx}"],
+      include: [
+        "app/**/*.{test,spec}.{ts,tsx}",
+        "scripts/**/*.test.ts",
+      ],
       environment: "jsdom",
       environmentOptions: {
         jsdom: { url: "http://localhost" },

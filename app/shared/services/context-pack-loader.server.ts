@@ -23,8 +23,11 @@ import {
   knowledgeOpsEntrySchema,
   type MetadataAssetDetailContract,
   metadataAssetDetailSchema,
+  parsePlinthProductsPackFile,
   type PlinthProductMirrorContract,
   plinthProductMirrorSchema,
+  type PlinthProductsPackFile,
+  type PlinthProductsProvenance,
 } from "@ai-search-portal/contracts";
 
 import { isWorkersRuntime } from "~/shared/runtime.server";
@@ -117,6 +120,7 @@ type PackCache = {
   narrative: Map<string, KnowledgeNarrativeEntryContract[]>;
   ops: Map<string, KnowledgeOpsEntryContract[]>;
   plinthProducts: Map<string, PlinthProductMirrorContract[]>;
+  plinthProvenance: Map<string, PlinthProductsProvenance>;
   manifests: ContextPackManifestContract[] | null;
 };
 
@@ -130,8 +134,30 @@ function createPackCache(): PackCache {
     narrative: new Map(),
     ops: new Map(),
     plinthProducts: new Map(),
+    plinthProvenance: new Map(),
     manifests: null,
   };
+}
+
+function readPlinthPackRaw(
+  filePath: string,
+  bundled: unknown = undefined
+): unknown {
+  const fs = nodeFs();
+  return bundled !== undefined
+    ? bundled
+    : fs?.existsSync(filePath)
+      ? readJsonFile(filePath)
+      : null;
+}
+
+function parsePlinthPackData(data: unknown): PlinthProductsPackFile {
+  if (Array.isArray(data)) {
+    throw new Error(
+      "plinth-products.json must use { provenance, products } — run pnpm run sync:metalcraft-plinth-products"
+    );
+  }
+  return parsePlinthProductsPackFile(data);
 }
 
 let cache: PackCache = createPackCache();
@@ -366,13 +392,29 @@ export function loadPackPlinthProducts(
     packDir(contentRoot, packId),
     FILE_PLINTH_PRODUCTS_JSON
   );
-  const entries = loadJsonArray(
+  const raw = readPlinthPackRaw(
     filePath,
-    (item) => plinthProductMirrorSchema.parse(item),
     bundledPackFile(packId, FILE_PLINTH_PRODUCTS_JSON)
   );
+  if (raw === null) {
+    cache.plinthProducts.set(packId, []);
+    return [];
+  }
+  const packFile = parsePlinthPackData(raw);
+  const entries = packFile.products.map((item) =>
+    plinthProductMirrorSchema.parse(item)
+  );
   cache.plinthProducts.set(packId, entries);
+  cache.plinthProvenance.set(packId, packFile.provenance);
   return entries;
+}
+
+export function loadPackPlinthMirrorProvenance(
+  packId: string,
+  contentRoot: string
+): PlinthProductsProvenance | null {
+  loadPackPlinthProducts(packId, contentRoot);
+  return cache.plinthProvenance.get(packId) ?? null;
 }
 
 export function getPackMetric(

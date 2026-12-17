@@ -26,7 +26,9 @@ test.describe("search to access request", () => {
     if ((await accessCta.count()) > 0) {
       await accessCta.click();
     } else {
-      await page.getByRole("link", { name: /Request access|申請存取/i }).click();
+      await page
+        .getByRole("link", { name: /Request access|申請存取/i })
+        .click();
     }
     await expect(page).toHaveURL(/confirm=1/);
     await page.getByRole("button", { name: /^(Confirm|確認)/ }).click();
