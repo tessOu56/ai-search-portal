@@ -45,12 +45,11 @@ describe("Plinth storefront → portal search URL", () => {
       scopePublic: true,
     });
     expect(model.sourceCounts?.plinth).toBeGreaterThan(0);
-    const mat2Row = [...model.results, ...(model.knowledgeResults ?? [])].find(
-      (r) =>
-        r.id === `plinth-${ACCEPTANCE_PRODUCT_ID}` ||
-        r.id === ACCEPTANCE_PRODUCT_ID
+    const mat2Row = model.results.find(
+      (r) => r.id === `plinth-${ACCEPTANCE_PRODUCT_ID}`
     );
     expect(mat2Row).toBeDefined();
+    expect(mat2Row?.shopHref).toContain("/works/prod-mat-2");
   });
 
   it("returns prod-mat-2 for anonymous query 925", () => {

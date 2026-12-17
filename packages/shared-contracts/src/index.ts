@@ -250,11 +250,18 @@ export {
 export type {
   PlinthProductAvailability,
   PlinthProductMirrorContract,
+  PlinthProductsPackFile,
+  PlinthProductsProvenance,
 } from "./plinth-product.contract.js";
 export {
+  parsePlinthProductsPackFile,
+  PLINTH_MIRROR_ACCEPTANCE_PRODUCT_ID,
   plinthProductAvailabilitySchema,
   plinthProductMirrorSchema,
   plinthProductsFileSchema,
+  plinthProductsFromPackFile,
+  plinthProductsPackFileSchema,
+  plinthProductsProvenanceSchema,
 } from "./plinth-product.contract.js";
 export type {
   AgentGovernedToolName,

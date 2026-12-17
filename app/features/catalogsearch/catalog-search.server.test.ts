@@ -121,7 +121,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
     expect(model.results.some((r) => r.source === "plinth")).toBe(true);
   });
 
-  it("returns public order APIs for orders query in anonymous scope", () => {
+  it("returns public order APIs for orders query in anonymous scope (enterprise catalog)", () => {
     const model = getCatalogSearchViewModel("orders", {
       type: "API",
       packId: METALCRAFT_PACK,
@@ -133,7 +133,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
     expect(model.knowledgeResults?.length ?? 0).toBeGreaterThan(0);
   });
 
-  it("keeps related knowledge when a type filter excludes metadata matches", () => {
+  it("keeps related knowledge when a type filter excludes metadata matches (enterprise)", () => {
     const model = getCatalogSearchViewModel("fulfillment", {
       type: "API",
       packId: METALCRAFT_PACK,

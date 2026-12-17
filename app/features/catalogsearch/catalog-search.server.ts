@@ -6,6 +6,10 @@ import { DEFAULT_CONTEXT_PACK_ID } from "@ai-search-portal/contracts";
 
 import { searchKnowledge } from "~/services/knowledge-search.server";
 import { listMetadataAssets } from "~/services/metadata.server";
+import {
+  loadPackPlinthMirrorProvenance,
+  resolveContentRoot,
+} from "~/shared/services/context-pack-loader.server";
 import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
@@ -187,6 +191,14 @@ export function getCatalogSearchViewModel(
   const page = Math.max(1, params.page ?? 1);
   const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
 
+  if (params.scopePublic) {
+    return getPlinthPublicCatalogSearchViewModel(trimmedQuery, {
+      ...params,
+      page,
+      packId,
+    });
+  }
+
   const knowledgeResult = searchKnowledge({
     q: trimmedQuery,
     packId,
@@ -325,5 +337,80 @@ export function getCatalogSearchViewModel(
       : undefined,
     packId,
     scopePublic: params.scopePublic,
+  };
+}
+
+function mapPlinthProductsToRows(
+  packId: string,
+  trimmedQuery: string,
+  params: CatalogSearchParams
+): CatalogApiRow[] {
+  const plinthMatches = searchPackPlinthProducts(packId, trimmedQuery, {
+    limit: 20,
+    browseAllWhenEmpty: params.plinthPublicBrowse === true,
+  });
+  return plinthMatches.map((product) => ({
+    id: `plinth-${product.id}`,
+    name: product.titleZh,
+    description: product.summaryZh,
+    itemType: "product",
+    source: "plinth" as const,
+    shopHref: product.storefrontUrlEn,
+    facets: {
+      materials: product.materials,
+      techniques: [],
+      standards: product.standards,
+      productTypes: [product.productType],
+      auctionEligible: product.auctionEligible,
+      classification: product.auctionEligible ? "auction" : "commerce",
+    },
+    classification: "public",
+    updatedAt: product.updatedAt,
+  }));
+}
+
+function getPlinthPublicCatalogSearchViewModel(
+  trimmedQuery: string,
+  params: CatalogSearchParams & { page: number; packId: string }
+): CatalogSearchViewModel {
+  const plinthRows = mapPlinthProductsToRows(
+    params.packId,
+    trimmedQuery,
+    params
+  );
+  const contentRoot = resolveContentRoot();
+  const plinthMirrorProvenance =
+    loadPackPlinthMirrorProvenance(params.packId, contentRoot) ?? undefined;
+  const { results, pagination } = paginateRows(plinthRows, params.page);
+  const phase = plinthRows.length > 0 ? "hybrid" : "placeholder";
+
+  return {
+    phase,
+    query: trimmedQuery,
+    intent: params.intent,
+    activeType: undefined,
+    activeMaterial: undefined,
+    activeStandard: undefined,
+    activeProductType: undefined,
+    activeAuctionEligible: undefined,
+    facetWarning: undefined,
+    filters: [],
+    results,
+    pagination,
+    sourceCounts: {
+      metadata: 0,
+      catalog: 0,
+      knowledge: 0,
+      plinth: plinthRows.length,
+    },
+    assetMatch: { status: "none", exactAssetId: null },
+    relatedSuggestions: [],
+    knowledgeResults: [],
+    scopeClassifications: params.scopeClassifications
+      ? [...params.scopeClassifications]
+      : undefined,
+    packId: params.packId,
+    scopePublic: true,
+    plinthMirrorProvenance,
   };
 }

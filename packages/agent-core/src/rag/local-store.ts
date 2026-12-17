@@ -66,6 +66,20 @@ function readJsonArray(filePath: string): unknown[] {
   return Array.isArray(raw) ? raw : [];
 }
 
+function readPlinthProductsArray(filePath: string): unknown[] {
+  if (!existsSync(filePath)) return [];
+  const raw = JSON.parse(readFileSync(filePath, "utf-8")) as unknown;
+  if (Array.isArray(raw)) return raw;
+  if (
+    raw &&
+    typeof raw === "object" &&
+    Array.isArray((raw as { products?: unknown[] }).products)
+  ) {
+    return (raw as { products: unknown[] }).products;
+  }
+  return [];
+}
+
 function resolveDefaultContentRoot(start = process.cwd()): string {
   let dir = path.resolve(start);
   for (let i = 0; i < 6; i++) {
@@ -283,7 +297,9 @@ export function loadPackDocs(
     glossary: readJsonArray(path.join(dir, "glossary.json")),
     narrative: readJsonArray(path.join(dir, "narrative.json")),
     ops: readJsonArray(path.join(dir, "ops.json")),
-    plinthProducts: readJsonArray(path.join(dir, "plinth-products.json")),
+    plinthProducts: readPlinthProductsArray(
+      path.join(dir, "plinth-products.json")
+    ),
   });
 }
 

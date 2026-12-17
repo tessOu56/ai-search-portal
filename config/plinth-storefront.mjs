@@ -10,3 +10,6 @@ export const PLINTH_SHOP_CATALOG_QUERY = "Metalcraft shop catalog";
 /** Storefront `/market` knowledge-search entry (metalcraft-storefront). */
 export const PLINTH_MARKETPLACE_SEARCH_QUERY =
   "Metalcraft studios and techniques";
+
+/** Plinth storefront market browse (anonymous public tier). */
+export const STOREFRONT_MARKET_URL_EN = `${STOREFRONT_BASE}/en/market`;

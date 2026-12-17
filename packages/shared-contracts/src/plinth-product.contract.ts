@@ -48,5 +48,45 @@ export type PlinthProductMirrorContract = z.infer<
   typeof plinthProductMirrorSchema
 >;
 
+/** Stable acceptance id for Plinth public catalog mirror checks. */
+export const PLINTH_MIRROR_ACCEPTANCE_PRODUCT_ID = "prod-mat-2";
+
+export const plinthProductsProvenanceSchema = z.object({
+  /** Path to the public catalog snapshot used for this mirror (relative or absolute). */
+  sourcePath: z.string().min(1),
+  /** metalcraft-platform git HEAD when the snapshot was read from a checkout; null for vendored-only. */
+  metalcraftCommitSha: z.string().min(1).nullable(),
+  /** When the upstream public catalog snapshot was generated (from bundle metadata). */
+  snapshotGeneratedAt: z.string().datetime(),
+  /** When this portal mirror file was last indexed by sync. */
+  indexedAt: z.string().datetime(),
+});
+
+export type PlinthProductsProvenance = z.infer<
+  typeof plinthProductsProvenanceSchema
+>;
+
 /** Pack fixture: content/context-packs/<pack>/plinth-products.json */
+export const plinthProductsPackFileSchema = z.object({
+  provenance: plinthProductsProvenanceSchema,
+  products: z.array(plinthProductMirrorSchema).min(1),
+});
+
+export type PlinthProductsPackFile = z.infer<
+  typeof plinthProductsPackFileSchema
+>;
+
+/** @deprecated Prefer {@link plinthProductsPackFileSchema} — legacy array-only fixtures. */
 export const plinthProductsFileSchema = z.array(plinthProductMirrorSchema);
+
+export function parsePlinthProductsPackFile(
+  data: unknown
+): PlinthProductsPackFile {
+  return plinthProductsPackFileSchema.parse(data);
+}
+
+export function plinthProductsFromPackFile(
+  file: PlinthProductsPackFile
+): PlinthProductMirrorContract[] {
+  return file.products;
+}

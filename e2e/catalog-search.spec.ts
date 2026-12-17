@@ -56,24 +56,50 @@ test.describe("catalog search journey", () => {
     ).toBeVisible();
   });
 
-  test("public scope lists Plinth products for 925 search", async ({
+  test("public scope lists Plinth prod-mat-2 for 925 search", async ({
     page,
   }) => {
     await page.goto(`${CATALOG}?q=925&scope=public&pack=metalcraft-studio`, {
       waitUntil: WAIT_DOM,
     });
+    await expect(page.getByTestId("plinth-mirror-freshness")).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(
-      page.getByTestId("catalog-plinth-shop-plinth-prod-mat-1")
+      page.getByTestId("catalog-plinth-shop-plinth-prod-mat-2")
     ).toBeVisible({ timeout: 30_000 });
     await expect(
-      page.getByTestId("catalog-plinth-shop-plinth-prod-mat-1")
+      page.getByTestId("catalog-plinth-shop-plinth-prod-mat-2")
     ).toHaveAttribute(
       "href",
-      /metalcraft-storefront-eta\.vercel\.app\/en\/works\/prod-mat-1/
+      /metalcraft-storefront-eta\.vercel\.app\/en\/works\/prod-mat-2/
     );
   });
 
-  test("orders with API filter surfaces public order API in anonymous scope", async ({
+  test("public scope no-match shows Plinth empty actions not metadata", async ({
+    page,
+  }) => {
+    await page.goto(
+      `${CATALOG}?q=zzz-no-plinth-match-xyz&scope=public&pack=metalcraft-studio`,
+      { waitUntil: WAIT_DOM }
+    );
+    await expect(page.getByTestId("plinth-public-not-found")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId("plinth-public-empty-actions")).toBeVisible();
+    await expect(
+      page.getByTestId("plinth-public-empty-edit-query")
+    ).toBeVisible();
+    await expect(
+      page.getByTestId("plinth-public-empty-back-market")
+    ).toBeVisible();
+    await expect(page.getByTestId("catalog-knowledge-section")).toHaveCount(0);
+    await expect(page.getByTestId("catalog-related-suggestions")).toHaveCount(
+      0
+    );
+  });
+
+  test("orders with API in public scope stays Plinth-only (no enterprise API row)", async ({
     page,
   }) => {
     await page.goto(
@@ -82,22 +108,10 @@ test.describe("catalog search journey", () => {
     );
     await expect(
       page.getByRole("link", { name: /\/api\/v2\/orders\/status/i })
-    ).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("catalog-asset-not-found")).toHaveCount(0);
-  });
-
-  test("fulfillment with API filter shows no-type banner not generic not-found", async ({
-    page,
-  }) => {
-    await page.goto(
-      `${CATALOG}?q=fulfillment&type=API&scope=public&pack=metalcraft-studio`,
-      { waitUntil: WAIT_DOM }
-    );
-    await expect(page.getByTestId("catalog-asset-no-type-match")).toBeVisible({
+    ).toHaveCount(0);
+    await expect(page.getByTestId("plinth-public-not-found")).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByTestId("catalog-asset-not-found")).toHaveCount(0);
-    await expect(page.getByTestId("catalog-related-suggestions")).toBeVisible();
   });
 
   test("embed-style public entry shows Plinth catalog without query", async ({

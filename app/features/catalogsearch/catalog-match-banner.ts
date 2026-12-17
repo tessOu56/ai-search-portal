@@ -52,6 +52,7 @@ function assetMatchBanner(
   counts: CatalogMatchCounts
 ): CatalogMatchBannerState {
   if (!model.query) return null;
+  if (model.scopePublic) return null;
   const status = model.assetMatch?.status;
   if (status === "none" && noPrimaryAssetHits(counts)) {
     return { kind: "notFound" };
