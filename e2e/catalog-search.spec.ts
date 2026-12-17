@@ -42,12 +42,9 @@ test.describe("catalog search journey", () => {
     page,
   }) => {
     await signIn(page, E2E_REQUESTER_TOKEN);
-    await page.goto(
-      `${CATALOG}?q=customer&type=Table&pack=metalcraft-studio`,
-      {
-        waitUntil: WAIT_DOM,
-      }
-    );
+    await page.goto(`${CATALOG}?q=customer&type=Table&pack=metalcraft-studio`, {
+      waitUntil: WAIT_DOM,
+    });
     await expect(page).toHaveURL(/type=Table/);
     await expect(page.getByText("type=Table")).toBeVisible({
       timeout: 30_000,

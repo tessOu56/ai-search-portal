@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Sync Plinth public catalog mirror
+        run: pnpm run sync:metalcraft-plinth-products
+
       - name: Build Workers bundle
         run: pnpm run build
 

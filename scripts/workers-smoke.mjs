@@ -45,6 +45,30 @@ for (const route of paths) {
   }
 }
 
+try {
+  const plinthUrl = `${base}/en/search?q=925&pack=metalcraft-studio&scope=public`;
+  const plinthRes = await fetch(plinthUrl);
+  const plinthBody = await plinthRes.text();
+  if (plinthRes.status !== 200) {
+    console.error(`FAIL plinth-search: HTTP ${plinthRes.status}`);
+    failed += 1;
+  } else if (!plinthBody.includes("plinth-prod-mat-2")) {
+    console.error("FAIL plinth-search: missing prod-mat-2 in HTML");
+    failed += 1;
+  } else if (!plinthBody.includes("/works/prod-mat-2")) {
+    console.error("FAIL plinth-search: missing storefront deep link");
+    failed += 1;
+  } else {
+    console.log("OK   plinth anonymous search (925 → prod-mat-2)");
+  }
+} catch (error) {
+  console.error(
+    "FAIL plinth-search:",
+    error instanceof Error ? error.message : error
+  );
+  failed += 1;
+}
+
 if (failed > 0) {
   console.error(`workers-smoke: ${failed} failure(s)`);
   process.exit(1);

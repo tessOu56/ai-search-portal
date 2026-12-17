@@ -13,11 +13,21 @@ import {
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
 
-/** Keep aligned with `config/plinth-storefront.mjs` PLINTH_SHOP_CATALOG_QUERY. */
-export const PLINTH_SHOP_CATALOG_QUERY = "Metalcraft shop catalog";
+import {
+  PLINTH_MARKETPLACE_SEARCH_QUERY,
+  PLINTH_SHOP_CATALOG_QUERY,
+} from "../../../config/plinth-storefront.mjs";
 
-const SHOP_CATALOG_QUERY =
-  /metalcraft\s+shop\s+catalog|plinth\s+(shop|storefront)\s+catalog|shop\s+catalog/i;
+export { PLINTH_SHOP_CATALOG_QUERY };
+
+const PLINTH_CATALOG_ALIASES = new Set(
+  [PLINTH_SHOP_CATALOG_QUERY, PLINTH_MARKETPLACE_SEARCH_QUERY].map((q) =>
+    q.toLowerCase()
+  )
+);
+
+const SHOP_CATALOG_PATTERN =
+  /plinth\s+(shop|storefront)\s+catalog|^shop\s+catalog$/i;
 
 function productHaystack(product: PlinthProductMirrorContract): string {
   return [
@@ -57,7 +67,7 @@ function scoreProduct(
   tokens: string[],
   product: PlinthProductMirrorContract
 ): number {
-  if (SHOP_CATALOG_QUERY.test(query)) return 1;
+  if (isPlinthShopCatalogQuery(query)) return 1;
   const hay = productHaystack(product);
   let score = 0;
   for (const t of tokens) {
@@ -72,7 +82,9 @@ function scoreProduct(
 }
 
 export function isPlinthShopCatalogQuery(query: string): boolean {
-  return SHOP_CATALOG_QUERY.test(query.trim());
+  const trimmed = query.trim();
+  if (PLINTH_CATALOG_ALIASES.has(trimmed.toLowerCase())) return true;
+  return SHOP_CATALOG_PATTERN.test(trimmed);
 }
 
 export function searchPackPlinthProducts(
@@ -107,7 +119,10 @@ export function searchPackPlinthProducts(
       score: scoreProduct(q, tokens, product),
     }))
     .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.product.id.localeCompare(b.product.id);
+    });
   return scored.slice(0, limit).map((s) => s.product);
 }
 

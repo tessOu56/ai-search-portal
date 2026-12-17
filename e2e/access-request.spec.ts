@@ -35,8 +35,9 @@ test.describe("manual access-request path", () => {
     await page.goto(
       `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}`,
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
 
     // State assertion: policy decision values (machine state, not copy).
     await expect(page.getByText("allow: false")).toBeVisible({
@@ -60,8 +61,9 @@ test.describe("manual access-request path", () => {
     await page.goto(
       `${PII_ASSET}?purpose=analytics&role=data_admin&pack=${PACK}`,
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
 
     await expect(page.getByText("allow: true")).toBeVisible({
       timeout: 30_000,
@@ -84,8 +86,9 @@ test.describe("manual access-request path", () => {
     await page.goto(
       "/metadata/dash-executive?purpose=analytics&role=data_admin&pack=metalcraft-studio",
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
 
     const { alreadyPending } = await openAccessConfirmOrAssertPending(page);
     expect(alreadyPending).toBe(false);
@@ -104,8 +107,9 @@ test.describe("manual access-request path", () => {
     await page.goto(
       `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}`,
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
     await expect(page.getByText(NEED_APPROVAL_TRUE)).toBeVisible({
       timeout: 30_000,
     });
@@ -113,8 +117,9 @@ test.describe("manual access-request path", () => {
     await page.goto(
       `${PII_ASSET}?purpose=analytics&role=data_admin&pack=${PACK}`,
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
     await expect(page.getByText("allow: true")).toBeVisible({
       timeout: 30_000,
     });
@@ -130,8 +135,9 @@ test.describe("AI-assisted access-request path", () => {
     await page.goto(
       `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}&aiFill=1`,
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
 
     await expect(page.getByText("AI-assisted access request")).toBeVisible({
       timeout: 30_000,
@@ -160,8 +166,9 @@ test.describe("AI-assisted access-request path", () => {
     await page.goto(
       `${PII_ASSET}?purpose=marketing&role=analyst&pack=${PACK}&aiFill=invalid`,
       {
-      waitUntil: WAIT_DOM,
-    });
+        waitUntil: WAIT_DOM,
+      }
+    );
 
     await expect(page.getByTestId("ai-fallback-panel")).toBeVisible({
       timeout: 30_000,
