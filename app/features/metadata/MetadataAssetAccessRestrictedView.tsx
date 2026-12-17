@@ -1,0 +1,74 @@
+import { Link } from "react-router";
+
+import { Button } from "~/components/ui/Button";
+import { Callout } from "~/components/ui/Callout";
+import { Panel } from "~/components/ui/Panel";
+import type { MetadataAssetSummaryContract } from "~/shared/contracts";
+import { useI18n } from "~/shared/i18n/context";
+
+function metadataPackHref(assetId: string, packId?: string): string {
+  const base = `/metadata/${assetId}`;
+  if (!packId) return base;
+  return `${base}?pack=${encodeURIComponent(packId)}`;
+}
+
+function catalogSearchHref(query: string, packId?: string): string {
+  const params = new URLSearchParams({ q: query });
+  if (packId) params.set("pack", packId);
+  return `/catalog-search?${params.toString()}`;
+}
+
+export type MetadataAssetAccessRestrictedProps = {
+  asset: MetadataAssetSummaryContract;
+  packId?: string;
+  scopeClassifications: readonly string[];
+};
+
+export function MetadataAssetAccessRestrictedView({
+  asset,
+  packId,
+  scopeClassifications,
+}: MetadataAssetAccessRestrictedProps) {
+  const { t } = useI18n();
+  const loginNext = metadataPackHref(asset.id, packId);
+
+  return (
+    <div className="space-y-6" data-testid="metadata-access-restricted">
+      <Callout tone="warning" role="status">
+        <p className="font-medium text-foreground">
+          {t("metadata.asset.accessRestricted.title")}
+        </p>
+        <p className="mt-space-4 text-type-14 text-muted-foreground">
+          {t("metadata.asset.accessRestricted.body", {
+            asset: asset.name,
+            classification: asset.classification,
+            scope: scopeClassifications.join(", "),
+          })}
+        </p>
+      </Callout>
+      <Panel>
+        <h1 className="text-type-20 font-semibold text-foreground">
+          {asset.name}
+        </h1>
+        <p className="mt-space-4 text-type-14 text-muted-foreground">
+          {asset.description}
+        </p>
+        <p className="mt-space-8 text-type-14">
+          {t("metadata.asset.accessRestricted.requiredRole")}
+        </p>
+        <div className="mt-space-12 flex flex-wrap gap-space-8">
+          <Button asChild>
+            <Link to={`/login?next=${encodeURIComponent(loginNext)}`}>
+              {t("metadata.asset.accessRestricted.signIn")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to={catalogSearchHref(asset.name, packId)}>
+              {t("metadata.asset.accessRestricted.backToCatalog")}
+            </Link>
+          </Button>
+        </div>
+      </Panel>
+    </div>
+  );
+}

@@ -80,6 +80,33 @@ function uniqueLineageNodes(
   });
 }
 
+/** Search pack assets without classification scope (for access / scope derivation). */
+export function searchMetadataAssetsUnscoped(
+  params: Omit<ListMetadataParams, "scopeClassifications" | "page"> & {
+    limit?: number;
+  } = {}
+): MetadataAssetSummaryContract[] {
+  const q = params.q?.trim().toLowerCase() ?? "";
+  const typeFilter = params.type?.trim();
+  const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
+  const limit = params.limit ?? 20;
+
+  let rows = loadAssetsForPack(packId);
+  if (q.length > 0) {
+    rows = rows.filter((row) => {
+      const hay =
+        `${row.id} ${row.name} ${row.description} ${row.fqn ?? ""} ${row.tags.join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  if (typeFilter) {
+    rows = rows.filter(
+      (row) => row.assetType.toLowerCase() === typeFilter.toLowerCase()
+    );
+  }
+  return rows.slice(0, limit).map(toSummary);
+}
+
 export function listMetadataAssets(
   params: ListMetadataParams = {}
 ): ListMetadataResult {

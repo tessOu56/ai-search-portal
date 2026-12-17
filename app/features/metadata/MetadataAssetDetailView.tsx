@@ -617,6 +617,102 @@ function AiAccessRequestPanel({
   );
 }
 
+function DatasetCatalogProfileCard({
+  asset,
+}: {
+  asset: MetadataAssetDetailContract;
+}) {
+  const { t } = useI18n();
+  const profile = asset.datasetCatalogProfile;
+  if (!profile) return null;
+  return (
+    <Panel data-testid="dataset-catalog-profile">
+      <h2 className="text-type-16 font-semibold text-foreground">
+        {t("metadata.datasetProfile.title")}
+      </h2>
+      <p className="mt-space-4 text-type-14 text-muted-foreground">
+        {t("metadata.datasetProfile.desc")}
+      </p>
+      <dl className="mt-space-16 grid gap-space-16 sm:grid-cols-2">
+        <div>
+          <dt className="text-type-12 font-medium text-muted-foreground">
+            {t("metadata.datasetProfile.authoritativeTable")}
+          </dt>
+          <dd className="text-type-14 text-foreground">
+            <code className="text-type-13">
+              {profile.authoritativeTable.schemaName}.
+              {profile.authoritativeTable.tableName}
+            </code>
+            <p className="mt-space-4 text-muted-foreground">
+              {profile.authoritativeTable.fqn}
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-type-12 font-medium text-muted-foreground">
+            {t("metadata.datasetProfile.refreshCadence")}
+          </dt>
+          <dd className="text-type-14 text-foreground">
+            {profile.refreshCadence.scheduleLabel}
+            <p className="text-muted-foreground">
+              {t("metadata.datasetProfile.sla", {
+                sla: profile.refreshCadence.slaLabel,
+              })}
+            </p>
+            <p className="text-muted-foreground">
+              {t("metadata.datasetProfile.lastRefreshed", {
+                at: profile.refreshCadence.lastRefreshedAt,
+                job: profile.refreshCadence.provenanceJobId,
+              })}
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-type-12 font-medium text-muted-foreground">
+            {t("metadata.datasetProfile.rowGrain")}
+          </dt>
+          <dd className="text-type-14 text-foreground">
+            {profile.rowGrain.summary}
+            <p className="mt-space-4 text-muted-foreground">
+              {t("metadata.datasetProfile.primaryKey", {
+                keys: profile.rowGrain.primaryKeyColumns.join(", "),
+              })}
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-type-12 font-medium text-muted-foreground">
+            {t("metadata.datasetProfile.accessPolicy")}
+          </dt>
+          <dd className="text-type-14 text-foreground">
+            <p>
+              {t("metadata.datasetProfile.directQuery", {
+                roles: profile.accessPolicy.directQueryRoles.join(", "),
+              })}
+            </p>
+            <p className="mt-space-4">
+              {t("metadata.datasetProfile.requestRequired", {
+                roles: profile.accessPolicy.requestRequiredRoles.join(", "),
+              })}
+            </p>
+            <p className="mt-space-4">
+              <Link
+                to={profile.accessPolicy.requestPath}
+                className={PRODUCT_TABLE_LINK_CLASS}
+              >
+                {t("metadata.datasetProfile.requestPath")}
+              </Link>
+            </p>
+            <p className="mt-space-4 text-muted-foreground">
+              {profile.accessPolicy.approvalQueueLabel}
+            </p>
+          </dd>
+        </div>
+      </dl>
+    </Panel>
+  );
+}
+
 function DataContractCard({ asset }: { asset: MetadataAssetDetailContract }) {
   const { t } = useI18n();
   return (
@@ -868,6 +964,8 @@ export function MetadataAssetDetailView({
   return (
     <div className="space-y-6">
       <GenUiRenderer document={genUiDocument} />
+
+      <DatasetCatalogProfileCard asset={asset} />
 
       <DataContractCard asset={asset} />
 

@@ -19,6 +19,7 @@ import type {
   CatalogSearchIntent,
   CatalogSearchViewModel,
 } from "./catalog-search.types";
+import { resolveEnterpriseCatalogState } from "./enterprise-catalog-state";
 
 const PAGE_SIZE = 5;
 
@@ -338,6 +339,23 @@ export function getCatalogSearchViewModel(
     packId,
     scopePublic: params.scopePublic,
   };
+}
+
+export function withEnterpriseCatalogState(
+  model: CatalogSearchViewModel,
+  ctx: {
+    packId: string;
+    scopeClassifications: readonly string[];
+  }
+): CatalogSearchViewModel {
+  const enterpriseCatalogState = resolveEnterpriseCatalogState({
+    model,
+    packId: ctx.packId,
+    scopeClassifications: ctx.scopeClassifications as (
+      "public" | "internal" | "PII" | "confidential"
+    )[],
+  });
+  return { ...model, enterpriseCatalogState };
 }
 
 function mapPlinthProductsToRows(

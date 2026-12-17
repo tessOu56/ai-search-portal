@@ -1,5 +1,7 @@
 import type { PlinthProductsProvenance } from "@ai-search-portal/contracts";
 
+import type { EnterpriseCatalogState } from "./enterprise-catalog-state";
+
 /** Placeholder types — align with the internal reference catalog when porting. */
 
 export type CatalogSearchFilter = {
@@ -93,4 +95,6 @@ export type CatalogSearchViewModel = {
   scopePublic?: boolean;
   /** Provenance for the mirrored Plinth product index (scope=public / metalcraft pack). */
   plinthMirrorProvenance?: PlinthProductsProvenance;
+  /** Primary enterprise catalog outcome when structured assets are absent. */
+  enterpriseCatalogState?: EnterpriseCatalogState | null;
 };

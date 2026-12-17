@@ -2,7 +2,10 @@ import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { useLoaderData } from "react-router";
 
 import { CatalogSearchPanel } from "~/features/catalogsearch";
-import { getCatalogSearchViewModel } from "~/features/catalogsearch/catalog-search.server";
+import {
+  getCatalogSearchViewModel,
+  withEnterpriseCatalogState,
+} from "~/features/catalogsearch/catalog-search.server";
 import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
 import {
@@ -45,20 +48,31 @@ export async function loader({ request }: LoaderFunctionArgs) {
     description,
     canonical,
     locale: locale.replace("-", "_"),
-    model: getCatalogSearchViewModel(query, {
-      type,
-      page: Number.isFinite(page) ? page : 1,
-      packId,
-      intent,
-      material,
-      standard,
-      productType,
-      auctionEligible,
-      facetWarning,
-      scopeClassifications,
-      plinthPublicBrowse,
-      scopePublic: scopePublic || undefined,
-    }),
+    model: withEnterpriseCatalogState(
+      getCatalogSearchViewModel(query, {
+        type,
+        page: Number.isFinite(page) ? page : 1,
+        packId,
+        intent,
+        material,
+        standard,
+        productType,
+        auctionEligible,
+        facetWarning,
+        scopeClassifications,
+        plinthPublicBrowse,
+        scopePublic: scopePublic || undefined,
+      }),
+      {
+        packId,
+        scopeClassifications: scopeClassifications ?? [
+          "public",
+          "internal",
+          "PII",
+          "confidential",
+        ],
+      }
+    ),
   };
 }
 

@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 
+import { datasetCatalogProfileSchema } from "./dataset-catalog-profile.contract.js";
 import { domainFacetsSchema } from "./domain-facets.contract.js";
 
 export const metadataAssetTypeSchema = z.enum([
@@ -59,6 +60,8 @@ export const metadataAssetDetailSchema = metadataAssetSummarySchema.extend({
   /** From specs/datacontracts when available (G1 api-detail). */
   termsOfUse: z.array(z.string()).optional(),
   dataContractId: z.string().optional(),
+  /** Enterprise catalog governance block (orders / fact tables). */
+  datasetCatalogProfile: datasetCatalogProfileSchema.optional(),
 });
 
 export type MetadataAssetDetailContract = z.infer<

@@ -370,6 +370,30 @@ export interface components {
             fqn: string;
             upstreamIds: string[];
             downstreamIds: string[];
+            /** @description Enterprise dataset governance block (orders / fact tables). */
+            datasetCatalogProfile?: {
+                authoritativeTable?: {
+                    schemaName: string;
+                    tableName: string;
+                    fqn: string;
+                };
+                refreshCadence?: {
+                    scheduleLabel: string;
+                    slaLabel: string;
+                    lastRefreshedAt: string;
+                    provenanceJobId: string;
+                };
+                rowGrain?: {
+                    summary: string;
+                    primaryKeyColumns: string[];
+                };
+                accessPolicy?: {
+                    directQueryRoles: string[];
+                    requestRequiredRoles: string[];
+                    requestPath: string;
+                    approvalQueueLabel: string;
+                };
+            };
         };
         GetMetadataAssetResponse: {
             data: components["schemas"]["MetadataAssetDetail"];
