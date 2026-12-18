@@ -2,7 +2,10 @@ import type { AuthRole } from "@ai-search-portal/contracts";
 import { useState } from "react";
 import { Form, Link, useFetcher, useNavigation } from "react-router";
 
-import { AccessRequestLifecycleStepper } from "~/components/shared/governance";
+import {
+  AccessRequestLifecycleStepper,
+  GovernanceExportActions,
+} from "~/components/shared/governance";
 import { Badge } from "~/components/ui/Badge";
 import { Button } from "~/components/ui/Button";
 import { Callout } from "~/components/ui/Callout";
@@ -308,7 +311,10 @@ export function MyApisPanel({
             {t("my-apis.lead")}
           </p>
         </div>
-        <SessionRoleSwitcher sessionRole={sessionRole} />
+        <div className="flex flex-col items-end gap-space-8">
+          <GovernanceExportActions kind="access" />
+          <SessionRoleSwitcher sessionRole={sessionRole} />
+        </div>
       </div>
 
       {actionMessage ? <StatusMessage {...actionMessage} /> : null}
@@ -520,7 +526,10 @@ export function AccessRequestReviewPanel({
             {t("access-review.lead")}
           </p>
         </div>
-        <SessionRoleSwitcher sessionRole={sessionRole} />
+        <div className="flex flex-col items-end gap-space-8">
+          <GovernanceExportActions kind="access" pendingOnly />
+          <SessionRoleSwitcher sessionRole={sessionRole} />
+        </div>
       </div>
 
       {actionMessage ? (

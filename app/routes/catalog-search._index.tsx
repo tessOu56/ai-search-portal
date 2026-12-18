@@ -8,6 +8,7 @@ import {
   withEnterpriseCatalogState,
 } from "~/features/catalogsearch/catalog-search.server";
 import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
+import { catalogTransparencyFromRequest } from "~/services/catalog-transparency.server";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
 import {
   isEmbedFriendlyRequest,
@@ -67,6 +68,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     image: `${origin}/og-image.png`,
     locale: ogLocale,
     structuredData,
+    transparency: catalogTransparencyFromRequest(request),
     model: withEnterpriseCatalogState(
       getCatalogSearchViewModel(query, {
         type,
@@ -112,8 +114,8 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 };
 
 export default function CatalogSearchPage() {
-  const { model } = useLoaderData<typeof loader>();
-  return <CatalogSearchPanel model={model} />;
+  const { model, transparency } = useLoaderData<typeof loader>();
+  return <CatalogSearchPanel model={model} transparency={transparency} />;
 }
 
 /**

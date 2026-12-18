@@ -16,6 +16,7 @@ type RootScopeData = {
     opaRole: string | null;
     allowedClassifications: readonly string[];
   };
+  agentDataPlane?: "offline_pack" | "live_llm";
 };
 
 type QueryScopeBarProps = {
@@ -37,6 +38,11 @@ export function QueryScopeBar({ className }: QueryScopeBarProps) {
         }
       : null;
   const scope: QueryScopeView = resolveQueryScope(principal, t);
+  const dataPlane = root?.agentDataPlane ?? "offline_pack";
+  const dataPlaneLabel =
+    dataPlane === "live_llm"
+      ? t("transparency.dataPlane.liveLlm")
+      : t("transparency.dataPlane.offlinePack");
 
   return (
     <div
@@ -57,6 +63,11 @@ export function QueryScopeBar({ className }: QueryScopeBarProps) {
             {t("queryScope.currentScope")}:
           </span>{" "}
           {scope.allowedClassifications.join(", ")}
+          {" · "}
+          <span className="font-medium text-foreground">
+            {t("transparency.chat.agent")}:
+          </span>{" "}
+          {dataPlaneLabel}
         </p>
         <Button
           type="button"

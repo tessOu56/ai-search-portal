@@ -25,6 +25,11 @@ import {
   metadataAccessRequestSchema,
   submitAccessResponseSchema,
 } from "~/shared/contracts";
+import {
+  accessApplicationsToCsv,
+  accessApplicationsToExportJson,
+  governanceExportFilename,
+} from "~/shared/governance/governance-export";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
@@ -44,6 +49,45 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     context
   );
   const body = listAccessApplicationsResponseSchema.parse({ data: rows });
+  const format = url.searchParams.get("format")?.trim().toLowerCase();
+  if (format === "csv") {
+    const restricted =
+      auth.user.authRole === "requester"
+        ? rows.every((row) => row.requesterId === auth.user.id)
+        : true;
+    if (!restricted) {
+      return Response.json(
+        { error: "Export scope violation" },
+        { status: 403 }
+      );
+    }
+    return new Response(accessApplicationsToCsv(body.data), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${governanceExportFilename("access", "csv")}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+  if (format === "json") {
+    const restricted =
+      auth.user.authRole === "requester"
+        ? rows.every((row) => row.requesterId === auth.user.id)
+        : true;
+    if (!restricted) {
+      return Response.json(
+        { error: "Export scope violation" },
+        { status: 403 }
+      );
+    }
+    return new Response(accessApplicationsToExportJson(body.data), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${governanceExportFilename("access", "json")}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
   return Response.json(body);
 }
 

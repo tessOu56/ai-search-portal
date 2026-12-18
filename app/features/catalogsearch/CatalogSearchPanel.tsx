@@ -14,6 +14,7 @@ import { StatusChip } from "~/components/ui/StatusChip";
 import { Toolbar } from "~/components/ui/Toolbar";
 import { trackSearchSubmitted } from "~/lib/analytics/track";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
+import type { CatalogTransparencyContext } from "~/shared/governance/catalog-transparency";
 import { useI18n } from "~/shared/i18n/context";
 import { buildMetadataSearchUrl } from "~/shared/navigation";
 import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
@@ -25,10 +26,12 @@ import {
   buildCatalogSearchUrl,
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
+import { CatalogScopeTransparency } from "./CatalogScopeTransparency";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
 
 export type CatalogSearchPanelProps = {
   model: CatalogSearchViewModel;
+  transparency?: CatalogTransparencyContext;
 };
 
 const MATERIAL_VALUES = [
@@ -636,14 +639,27 @@ function CatalogAssetMatchSection({
   );
 }
 
-export function CatalogSearchPanel({ model }: CatalogSearchPanelProps) {
+export function CatalogSearchPanel({
+  model,
+  transparency,
+}: CatalogSearchPanelProps) {
   if (model.scopePublic) {
-    return <PlinthPublicCatalogSearchPanel model={model} />;
+    return (
+      <PlinthPublicCatalogSearchPanel
+        model={model}
+        transparency={transparency}
+      />
+    );
   }
-  return <EnterpriseCatalogSearchPanel model={model} />;
+  return (
+    <EnterpriseCatalogSearchPanel model={model} transparency={transparency} />
+  );
 }
 
-function PlinthPublicCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
+function PlinthPublicCatalogSearchPanel({
+  model,
+  transparency,
+}: CatalogSearchPanelProps) {
   const { t } = useI18n();
   const { pagination } = model;
   const base = {
@@ -664,6 +680,7 @@ function PlinthPublicCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
         title={t("catalog.plinth.results.title")}
         description={t("catalog.plinth.page.lead")}
       />
+      <CatalogScopeTransparency model={model} transparency={transparency} />
       <PlinthMirrorFreshnessNote model={model} t={t} />
       {model.enterpriseCatalogState ? (
         <EnterpriseCatalogStatePanel
@@ -751,7 +768,10 @@ function PlinthPublicCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
   );
 }
 
-function EnterpriseCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
+function EnterpriseCatalogSearchPanel({
+  model,
+  transparency,
+}: CatalogSearchPanelProps) {
   const { t } = useI18n();
   const { pagination } = model;
   const base = {
@@ -798,6 +818,7 @@ function EnterpriseCatalogSearchPanel({ model }: CatalogSearchPanelProps) {
           </>
         }
       />
+      <CatalogScopeTransparency model={model} transparency={transparency} />
       {model.facetWarning ? (
         <Callout tone="warning" role="status">
           {model.facetWarning}

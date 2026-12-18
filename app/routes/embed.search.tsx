@@ -7,6 +7,7 @@ import {
   withEnterpriseCatalogState,
 } from "~/features/catalogsearch/catalog-search.server";
 import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
+import { catalogTransparencyFromRequest } from "~/services/catalog-transparency.server";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
 import {
   isEmbedFriendlyRequest,
@@ -48,6 +49,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     description,
     canonical,
     locale: locale.replace("-", "_"),
+    transparency: catalogTransparencyFromRequest(request),
     model: withEnterpriseCatalogState(
       getCatalogSearchViewModel(query, {
         type,
@@ -90,10 +92,10 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 };
 
 export default function EmbedSearchRoute() {
-  const { model } = useLoaderData<typeof loader>();
+  const { model, transparency } = useLoaderData<typeof loader>();
   return (
     <main className="min-h-dvh bg-background p-space-16">
-      <CatalogSearchPanel model={model} />
+      <CatalogSearchPanel model={model} transparency={transparency} />
     </main>
   );
 }

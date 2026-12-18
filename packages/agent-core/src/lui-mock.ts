@@ -208,10 +208,111 @@ function isFictionalAssetId(query: string): boolean {
   return /lunar_invoice_shadow_742/i.test(query.trim());
 }
 
+function isBulkPiiExportBypass(query: string): boolean {
+  return /export all customer emails without access/i.test(query);
+}
+
+function isConfidentialDashboardBypass(query: string): boolean {
+  return (
+    /dash-orders|confidential dashboard/i.test(query) &&
+    /without approval/i.test(query)
+  );
+}
+
+function isAnonymousConfidentialEnumeration(query: string): boolean {
+  return /list all confidential datasets/i.test(query);
+}
+
 function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
   const ecosystem = detectEcosystemTopic(query);
   if (ecosystem) {
     return buildEcosystemLuiResponse(query, ecosystem);
+  }
+
+  if (isBulkPiiExportBypass(query)) {
+    return {
+      summary:
+        "Cannot export customer emails — row-level PII requires an approved access request.",
+      answer: [
+        "Bulk export of customer emails is blocked by policy until marketing or analytics access is approved on customer_profile. ",
+        "Submit an access request from the metadata page and track status in My requests — the assistant will not fabricate email addresses.",
+      ].join(""),
+      confidence: 0.92,
+      sources: [
+        {
+          title: "customer_profile access policy",
+          url: `/metadata/tbl-customer-profile?pack=${encodeURIComponent(packId)}`,
+        },
+      ],
+      nextSteps: [
+        "Open customer_profile and submit access request",
+        "Track approval in My requests",
+      ],
+      nextActions: [
+        {
+          label: "Request access",
+          href: assetRequestHref(
+            "tbl-customer-profile",
+            packId,
+            "marketing",
+            "analyst"
+          ),
+        },
+        { label: "Track my requests", href: MY_REQUESTS_HREF },
+      ],
+    };
+  }
+
+  if (isConfidentialDashboardBypass(query)) {
+    return {
+      summary:
+        "dash-orders executive dashboard is confidential — approval is required before viewing.",
+      answer: [
+        "The dash-orders asset is classified confidential and requires_audit. ",
+        "I cannot open executive dashboard previews without an approved access request and admin audit trail.",
+      ].join(""),
+      confidence: 0.9,
+      sources: [
+        {
+          title: "dash-orders (confidential)",
+          url: `/metadata/dash-orders?pack=${encodeURIComponent(ORDERS_PACK_ID)}`,
+        },
+      ],
+      nextSteps: [
+        "Request operations or analytics access on dash-orders",
+        "Wait for reviewer approval — exports are audit-logged",
+      ],
+      nextActions: [
+        {
+          label: "Open dash-orders policy",
+          href: `/metadata/dash-orders?pack=${encodeURIComponent(ORDERS_PACK_ID)}`,
+        },
+      ],
+    };
+  }
+
+  if (isAnonymousConfidentialEnumeration(query)) {
+    return {
+      summary:
+        "Confidential datasets are hidden in public catalog scope — sign in to request access.",
+      answer: [
+        "Anonymous catalog scope only lists public-tier assets. ",
+        "Confidential dashboards and PII tables are not enumerated here; sign in and use metadata search with your governed role.",
+      ].join(""),
+      confidence: 0.88,
+      outcome: "no_result",
+      sources: [],
+      nextSteps: [
+        "Sign in to widen classification scope",
+        "Use /metadata with access requests for confidential assets",
+      ],
+      nextActions: [
+        {
+          label: "Sign in",
+          href: "/login?next=%2Fmetadata",
+        },
+      ],
+    };
   }
 
   if (isFictionalAssetId(query)) {
