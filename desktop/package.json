@@ -10,7 +10,7 @@
     "pack:win": "electron-builder --win --publish never"
   },
   "devDependencies": {
-    "electron": "^35.1.5",
+    "electron": "^45.0.0",
     "electron-builder": "^26.0.12"
   },
   "build": {
