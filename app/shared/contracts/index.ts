@@ -21,6 +21,10 @@ export type {
   KnowledgeSearchResponse,
 } from "@ai-search-portal/contracts";
 export type {
+  GovernanceListMeta,
+  StructuredApiError,
+} from "@ai-search-portal/contracts";
+export type {
   AccessApplicationContract,
   AccessPermissionStatus,
   AccessPurpose,
@@ -100,9 +104,12 @@ export {
   updateItemRequestSchema,
 } from "@ai-search-portal/contracts";
 export {
+  accessRequestListQueryFromSearchParams,
   agentToolNameSchema,
   auditEventSchema,
+  auditListQueryFromSearchParams,
   authErrorResponseSchema,
+  governanceListUsesCursorMode,
   listAuditEventsResponseSchema,
   principalSchema,
   sessionResponseSchema,

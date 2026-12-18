@@ -119,10 +119,6 @@ export const accessApplicationSchema = z.object({
 
 export type AccessApplicationContract = z.infer<typeof accessApplicationSchema>;
 
-export const listAccessApplicationsResponseSchema = z.object({
-  data: z.array(accessApplicationSchema),
-});
-
 export const reviewAccessRequestSchema = z
   .object({
     decision: z.enum(["approved", "denied", "edited"]),

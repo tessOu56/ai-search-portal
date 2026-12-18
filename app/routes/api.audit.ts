@@ -1,11 +1,10 @@
 import type { LoaderFunctionArgs } from "react-router";
 
-import { listAuditEventsAsync } from "~/services/audit-log.server";
+import { queryAuditEventsForHttp } from "~/services/governance-list.server";
 import {
   rejectIfRateLimited,
   requirePrincipal,
 } from "~/services/route-guard.server";
-import { listAuditEventsResponseSchema } from "~/shared/contracts";
 import {
   auditEventsToCsv,
   auditEventsToExportJson,
@@ -26,17 +25,14 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   if ("response" in auth) return auth.response;
 
   const url = new URL(request.url);
-  const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
-  const limit = Number.isNaN(rawLimit)
-    ? 50
-    : Math.min(500, Math.max(0, rawLimit));
   const format = url.searchParams.get("format")?.trim().toLowerCase();
   const requestId = resolveHttpRequestId(request);
   logApiCorrelation({ type: "api.audit.list", requestId, route: "/api/audit" });
 
-  const body = listAuditEventsResponseSchema.parse(
-    await listAuditEventsAsync(limit, context)
-  );
+  const result = await queryAuditEventsForHttp(request, context);
+  if (!result.ok) return result.response;
+
+  const body = result.body;
 
   if (format === "csv") {
     return new Response(auditEventsToCsv(body.data), {
@@ -48,13 +44,16 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     });
   }
   if (format === "json") {
-    return new Response(auditEventsToExportJson(body.data, body.total), {
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${governanceExportFilename("audit", "json")}"`,
-        "Cache-Control": "no-store",
-      },
-    });
+    return new Response(
+      auditEventsToExportJson(body.data, body.total, body.meta),
+      {
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${governanceExportFilename("audit", "json")}"`,
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   }
 
   return jsonApiResponse(request, body);

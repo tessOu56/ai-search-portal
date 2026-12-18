@@ -1,10 +1,19 @@
 import type { AuthRole } from "@ai-search-portal/contracts";
 import { useState } from "react";
-import { Form, Link, useFetcher, useNavigation } from "react-router";
+import {
+  Form,
+  Link,
+  useFetcher,
+  useLocation,
+  useNavigation,
+} from "react-router";
 
+import { ApiErrorDiagnostics } from "~/components/shared/diagnostics/ApiErrorDiagnostics";
 import {
   AccessRequestLifecycleStepper,
+  GovernanceCursorPagination,
   GovernanceExportActions,
+  GovernanceListControls,
 } from "~/components/shared/governance";
 import { Badge } from "~/components/ui/Badge";
 import { Button } from "~/components/ui/Button";
@@ -18,7 +27,9 @@ import { apiMetadataAccessRequestCancel } from "~/shared/api/paths";
 import type {
   AccessApplicationContract,
   AccessRequestLifecycleStatus,
+  GovernanceListMeta,
   GovernanceSessionRole,
+  StructuredApiError,
 } from "~/shared/contracts";
 import { useI18n } from "~/shared/i18n/context";
 import { myApisHighlightHref } from "~/shared/navigation";
@@ -288,18 +299,24 @@ function MyApisApplicationCard({
 
 export function MyApisPanel({
   applications,
+  applicationsMeta,
+  listError,
   sessionRole,
   loading = false,
   actionMessage,
   highlightId,
 }: {
   applications: AccessApplicationContract[];
+  applicationsMeta?: GovernanceListMeta;
+  listError?: StructuredApiError;
   sessionRole: GovernanceSessionRole;
   loading?: boolean;
   actionMessage?: { ok: boolean; text: string };
   highlightId?: string;
 }) {
   const { t } = useI18n();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
   return (
     <div className="space-y-section-dense" data-surface="product">
       <div className="flex flex-wrap items-end justify-between gap-stack">
@@ -318,6 +335,15 @@ export function MyApisPanel({
       </div>
 
       {actionMessage ? <StatusMessage {...actionMessage} /> : null}
+
+      <GovernanceListControls kind="access" />
+
+      {listError ? (
+        <ApiErrorDiagnostics
+          message={listError.error}
+          requestId={listError.requestId}
+        />
+      ) : null}
 
       {sessionRole !== "requester" ? (
         <p className="text-sm text-muted-foreground" role="status">
@@ -357,16 +383,23 @@ export function MyApisPanel({
           />
         </div>
       ) : (
-        <ul className="grid gap-stack sm:grid-cols-2">
-          {applications.map((app) => (
-            <li key={app.id}>
-              <MyApisApplicationCard
-                app={app}
-                highlighted={highlightId === app.id}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="grid gap-stack sm:grid-cols-2">
+            {applications.map((app) => (
+              <li key={app.id}>
+                <MyApisApplicationCard
+                  app={app}
+                  highlighted={highlightId === app.id}
+                />
+              </li>
+            ))}
+          </ul>
+          <GovernanceCursorPagination
+            pathname={location.pathname}
+            searchParams={searchParams}
+            meta={applicationsMeta}
+          />
+        </>
       )}
     </div>
   );

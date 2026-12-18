@@ -115,6 +115,13 @@ export async function appendAuditEventAsync(
   return event;
 }
 
+const AUDIT_QUERY_FETCH_CAP = 5_000;
+
+/** All events newest-first (bounded for in-process governance queries). */
+export function listAllAuditEvents(): AuditEventContract[] {
+  return [...memoryStore].reverse();
+}
+
 /** 由新到舊列出事件（本機 / 無 D1）。 */
 export function listAuditEvents(limit = 50): {
   data: AuditEventContract[];
@@ -122,9 +129,25 @@ export function listAuditEvents(limit = 50): {
 } {
   const bounded = Math.max(1, Math.min(limit, 200));
   return {
-    data: [...memoryStore].reverse().slice(0, bounded),
+    data: listAllAuditEvents().slice(0, bounded),
     total: memoryStore.length,
   };
+}
+
+async function listAllAuditEventsFromD1(
+  context?: unknown
+): Promise<AuditEventContract[] | null> {
+  const db = getD1FromContext(context);
+  if (!db) return null;
+  try {
+    const repo = new D1AuditLog(db);
+    const rows = await repo.listRows(AUDIT_QUERY_FETCH_CAP);
+    return rows
+      .map((row) => rowToContract(row))
+      .filter((event): event is AuditEventContract => event !== null);
+  } catch {
+    return null;
+  }
 }
 
 /** 列出事件；有 D1 時從 D1 讀取（跨 isolate 可見）。 */
@@ -148,6 +171,24 @@ export async function listAuditEventsAsync(
   } catch {
     return listAuditEvents(bounded);
   }
+}
+
+/** Full audit inventory for server-side facet filter + cursor slice. */
+export async function listAllAuditEventsAsync(
+  context?: unknown
+): Promise<{ events: AuditEventContract[]; total: number }> {
+  const fromD1 = await listAllAuditEventsFromD1(context);
+  if (fromD1) {
+    try {
+      const db = getD1FromContext(context);
+      const total = db ? await new D1AuditLog(db).count() : fromD1.length;
+      return { events: fromD1, total };
+    } catch {
+      // fall through
+    }
+  }
+  const events = listAllAuditEvents();
+  return { events, total: memoryStore.length };
 }
 
 /** 測試用：清空 in-memory store。 */
