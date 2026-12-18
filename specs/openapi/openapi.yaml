@@ -336,6 +336,51 @@ paths:
           schema:
             type: string
             enum: ["0", "1"]
+        - name: listMode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [cursor]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: actor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
       responses:
         "200":
           description: OK
@@ -343,6 +388,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ListAccessApplicationsResponse"
+        "400":
+          description: Invalid cursor, limit, or facet query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Authentication required
           content:
@@ -572,8 +623,51 @@ paths:
           schema:
             type: integer
             minimum: 1
-            maximum: 200
+            maximum: 500
             default: 50
+        - name: listMode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [cursor]
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: action
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: actor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
       responses:
         "200":
           description: OK
@@ -581,6 +675,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ListAuditEventsResponse"
+        "400":
+          description: Invalid cursor, limit, or facet query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Authentication required
           content:
@@ -1047,6 +1147,25 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccessApplication"
+        meta:
+          $ref: "#/components/schemas/GovernanceListMeta"
+
+    GovernanceListMeta:
+      type: object
+      required: [hasMore, totalMatched, appliedFilters]
+      properties:
+        nextCursor:
+          type: string
+        prevCursor:
+          type: string
+        hasMore:
+          type: boolean
+        totalMatched:
+          type: integer
+          minimum: 0
+        appliedFilters:
+          type: object
+          additionalProperties: true
 
     ReviewAccessRequest:
       type: object
@@ -1292,3 +1411,5 @@ components:
         total:
           type: integer
           minimum: 0
+        meta:
+          $ref: "#/components/schemas/GovernanceListMeta"

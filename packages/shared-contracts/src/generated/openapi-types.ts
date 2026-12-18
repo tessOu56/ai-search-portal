@@ -450,6 +450,16 @@ export interface components {
         };
         ListAccessApplicationsResponse: {
             data: components["schemas"]["AccessApplication"][];
+            meta?: components["schemas"]["GovernanceListMeta"];
+        };
+        GovernanceListMeta: {
+            nextCursor?: string;
+            prevCursor?: string;
+            hasMore: boolean;
+            totalMatched: number;
+            appliedFilters: {
+                [key: string]: unknown;
+            };
         };
         ReviewAccessRequest: {
             /** @enum {string} */
@@ -553,6 +563,7 @@ export interface components {
         ListAuditEventsResponse: {
             data: components["schemas"]["AuditEvent"][];
             total: number;
+            meta?: components["schemas"]["GovernanceListMeta"];
         };
     };
     responses: never;
@@ -999,6 +1010,14 @@ export interface operations {
         parameters: {
             query?: {
                 pendingOnly?: "0" | "1";
+                listMode?: "cursor";
+                limit?: number;
+                cursor?: string;
+                status?: string;
+                actor?: string;
+                q?: string;
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -1013,6 +1032,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListAccessApplicationsResponse"];
+                };
+            };
+            /** @description Invalid cursor, limit, or facet query */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Authentication required */
@@ -1284,6 +1312,14 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                listMode?: "cursor";
+                cursor?: string;
+                action?: string;
+                status?: string;
+                actor?: string;
+                q?: string;
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -1298,6 +1334,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListAuditEventsResponse"];
+                };
+            };
+            /** @description Invalid cursor, limit, or facet query */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Authentication required */

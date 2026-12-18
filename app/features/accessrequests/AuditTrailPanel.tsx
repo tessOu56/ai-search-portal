@@ -1,19 +1,37 @@
-import { GovernanceExportActions } from "~/components/shared/governance";
+import { useLocation } from "react-router";
+
+import { ApiErrorDiagnostics } from "~/components/shared/diagnostics/ApiErrorDiagnostics";
+import {
+  GovernanceCursorPagination,
+  GovernanceExportActions,
+  GovernanceListControls,
+} from "~/components/shared/governance";
 import { Badge } from "~/components/ui/Badge";
 import { DataTable } from "~/components/ui/DataTable";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Panel } from "~/components/ui/Panel";
-import type { AuditEventContract } from "~/shared/contracts";
+import type {
+  AuditEventContract,
+  GovernanceListMeta,
+  StructuredApiError,
+} from "~/shared/contracts";
 import { useI18n } from "~/shared/i18n/context";
 
 export function AuditTrailPanel({
   events,
   total,
+  meta,
+  listError,
 }: {
   events: AuditEventContract[];
   total: number;
+  meta?: GovernanceListMeta;
+  listError?: StructuredApiError;
 }) {
   const { t } = useI18n();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const matched = meta?.totalMatched ?? events.length;
 
   return (
     <div className="space-y-section-dense" data-surface="product">
@@ -29,12 +47,27 @@ export function AuditTrailPanel({
         <GovernanceExportActions kind="audit" />
       </header>
 
+      <GovernanceListControls kind="audit" />
+
+      {listError ? (
+        <ApiErrorDiagnostics
+          message={listError.error}
+          requestId={listError.requestId}
+        />
+      ) : null}
+
       <Panel>
         <p className="mb-space-12 text-type-14 text-muted-foreground">
-          {t("audit.page.count", {
-            shown: String(events.length),
-            total: String(total),
-          })}
+          {meta
+            ? t("governance.list.showingMatched", {
+                shown: String(events.length),
+                matched: String(matched),
+                total: String(total),
+              })
+            : t("audit.page.count", {
+                shown: String(events.length),
+                total: String(total),
+              })}
         </p>
         {events.length === 0 ? (
           <EmptyState
@@ -96,6 +129,13 @@ export function AuditTrailPanel({
             />
           </div>
         )}
+        <div className="mt-space-16">
+          <GovernanceCursorPagination
+            pathname={location.pathname}
+            searchParams={searchParams}
+            meta={meta}
+          />
+        </div>
       </Panel>
     </div>
   );

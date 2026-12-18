@@ -1,4 +1,13 @@
 export {
+  type CursorListSlice,
+  type CursorPayload,
+  decodeGovernanceCursor,
+  encodeGovernanceCursor,
+  InvalidGovernanceCursorError,
+  sliceCursorPage,
+  type SortedRow,
+} from "./cursor-list.js";
+export {
   type AuditEvent,
   type AuditEventRow,
   D1AccessRequestRepository,

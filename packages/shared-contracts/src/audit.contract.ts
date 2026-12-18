@@ -44,8 +44,3 @@ export const auditEventSchema = z.object({
 });
 
 export type AuditEventContract = z.infer<typeof auditEventSchema>;
-
-export const listAuditEventsResponseSchema = z.object({
-  data: z.array(auditEventSchema),
-  total: z.number().int().nonnegative(),
-});

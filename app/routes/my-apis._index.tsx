@@ -17,7 +17,6 @@ import { MyApisPanel } from "~/features/accessrequests";
 import {
   expireStaleAccessApplicationsAsync,
   getAccessApplicationAsync,
-  listAccessApplicationsAsync,
   submitDraftAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import {
@@ -25,11 +24,16 @@ import {
   authenticateRequest,
   requireAuthRole,
 } from "~/services/auth.server";
+import { queryAccessApplicationsForHttp } from "~/services/governance-list.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
 import {
+  type AccessApplicationContract,
+  type GovernanceListMeta,
   type GovernanceSessionRole,
   governanceSessionRoleSchema,
   type Principal,
+  type StructuredApiError,
+  structuredApiErrorSchema,
 } from "~/shared/contracts";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
@@ -105,14 +109,25 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
   const principal = authenticateRequest(request);
-  const applications = principal.ok
-    ? await listAccessApplicationsAsync(
-        principal.user.authRole === "requester"
-          ? { requesterId: principal.user.id }
-          : undefined,
-        context
-      )
-    : [];
+  let applications: AccessApplicationContract[] = [];
+  let applicationsMeta: GovernanceListMeta | undefined;
+  let listError: StructuredApiError | undefined;
+  if (principal.ok) {
+    const listResult = await queryAccessApplicationsForHttp(
+      request,
+      principal.user,
+      context
+    );
+    if (listResult.ok) {
+      applications = listResult.body.data;
+      applicationsMeta = listResult.body.meta;
+    } else {
+      const payload = structuredApiErrorSchema.safeParse(
+        await listResult.response.json()
+      );
+      listError = payload.success ? payload.data : undefined;
+    }
+  }
   const highlightId = url.searchParams.get("highlight") ?? undefined;
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
@@ -120,6 +135,8 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   return data({
     sessionRole,
     applications,
+    applicationsMeta,
+    listError,
     highlightId,
     title: t(translations, MY_REQUESTS_TITLE_KEY),
     description: t(translations, "my-apis.page.description"),
@@ -141,8 +158,13 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 
 export default function MyApisRoute() {
   const { t } = useI18n();
-  const { sessionRole, applications, highlightId } =
-    useLoaderData<typeof loader>();
+  const {
+    sessionRole,
+    applications,
+    applicationsMeta,
+    listError,
+    highlightId,
+  } = useLoaderData<typeof loader>();
   const actionMessage = useActionData<typeof action>();
   const navigation = useNavigation();
   const loading =
@@ -153,6 +175,8 @@ export default function MyApisRoute() {
     <ProductPageShell current={t(MY_REQUESTS_TITLE_KEY)}>
       <MyApisPanel
         applications={applications}
+        applicationsMeta={applicationsMeta}
+        listError={listError}
         sessionRole={sessionRole}
         loading={loading}
         actionMessage={actionMessage}

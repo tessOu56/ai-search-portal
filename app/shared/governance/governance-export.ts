@@ -63,10 +63,16 @@ export function auditEventsToCsv(
 
 export function auditEventsToExportJson(
   events: readonly AuditEventContract[],
-  total: number
+  total: number,
+  meta?: Record<string, unknown>
 ): string {
   return JSON.stringify(
-    { data: events, total, exportedAt: new Date().toISOString() },
+    {
+      data: events,
+      total,
+      ...(meta ? { meta } : {}),
+      exportedAt: new Date().toISOString(),
+    },
     null,
     2
   );

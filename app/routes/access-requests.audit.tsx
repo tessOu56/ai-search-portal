@@ -5,9 +5,9 @@ import { ProductPageShell } from "~/components/shared/product/ProductPageShell";
 import { Button } from "~/components/ui/Button";
 import { Callout } from "~/components/ui/Callout";
 import { AuditTrailPanel } from "~/features/accessrequests/AuditTrailPanel";
-import { listAuditEventsAsync } from "~/services/audit-log.server";
 import { authenticateRequest, requireAuthRole } from "~/services/auth.server";
-import { listAuditEventsResponseSchema } from "~/shared/contracts";
+import { queryAuditEventsForHttp } from "~/services/governance-list.server";
+import { structuredApiErrorSchema } from "~/shared/contracts";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
@@ -42,16 +42,28 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
 
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
-  const url = new URL(request.url);
-  const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
-  const limit = Number.isNaN(rawLimit) ? 50 : rawLimit;
-  const body = listAuditEventsResponseSchema.parse(
-    await listAuditEventsAsync(limit, context)
-  );
+  const listResult = await queryAuditEventsForHttp(request, context);
+  if (!listResult.ok) {
+    const payload = structuredApiErrorSchema.safeParse(
+      await listResult.response.json()
+    );
+    return data({
+      denied: false as const,
+      listError: payload.success ? payload.data : undefined,
+      data: [],
+      total: 0,
+      meta: undefined,
+      title: t(translations, "audit.page.title"),
+      description: t(translations, "audit.page.description"),
+      canonical: getCanonicalUrl(request),
+      locale: locale.replace("-", "_"),
+    });
+  }
 
   return data({
     denied: false as const,
-    ...body,
+    ...listResult.body,
+    listError: undefined,
     title: t(translations, "audit.page.title"),
     description: t(translations, "audit.page.description"),
     canonical: getCanonicalUrl(request),
@@ -93,7 +105,12 @@ export default function AccessRequestsAuditRoute() {
 
   return (
     <ProductPageShell current={t("nav.audit-trail")}>
-      <AuditTrailPanel events={loaderData.data} total={loaderData.total} />
+      <AuditTrailPanel
+        events={loaderData.data}
+        total={loaderData.total}
+        meta={loaderData.meta}
+        listError={loaderData.listError}
+      />
     </ProductPageShell>
   );
 }

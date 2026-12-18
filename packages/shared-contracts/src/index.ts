@@ -29,7 +29,6 @@ export {
   governancePolicyErrorCodeSchema,
   governancePolicyErrorSchema,
   governanceSessionRoleSchema,
-  listAccessApplicationsResponseSchema,
   metadataAccessEvaluateRequestSchema,
   metadataAccessRequestSchema,
   policyDecisionSchema,
@@ -66,7 +65,6 @@ export {
   auditActionSchema,
   auditEventSchema,
   auditOutcomeSchema,
-  listAuditEventsResponseSchema,
 } from "./audit.contract.js";
 export type {
   AuthErrorCode,
@@ -162,6 +160,32 @@ export {
   metadataColumnsTablePropsSchema,
   metadataSummaryCardPropsSchema,
 } from "./genui.contract.js";
+export type {
+  AccessRequestListFacetQuery,
+  AuditListFacetQuery,
+  GovernanceAccessListQuery,
+  GovernanceAppliedFilters,
+  GovernanceAuditListQuery,
+  GovernanceListMeta,
+} from "./governance-list.contract.js";
+export {
+  accessRequestListFacetQuerySchema,
+  accessRequestListQueryFromSearchParams,
+  auditListFacetQuerySchema,
+  auditListQueryFromSearchParams,
+  GOVERNANCE_LIST_LIMIT_MAX,
+  GOVERNANCE_LIST_LIMIT_MIN,
+  governanceAppliedFiltersSchema,
+  governanceDateWindowQuerySchema,
+  governanceListLimitSchema,
+  governanceListMetaSchema,
+  governanceListQueryErrorCodeSchema,
+  governanceListQuerySchema,
+  governanceListUsesCursorMode,
+  governanceOpaqueCursorSchema,
+  listAccessApplicationsResponseSchema,
+  listAuditEventsResponseSchema,
+} from "./governance-list.contract.js";
 export type {
   IndustryStandardEntry,
   KnowledgeIndustryStandardCode,

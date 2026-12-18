@@ -18,15 +18,18 @@ import {
   assertCanReview,
   authenticateRequest,
   authFailureResponse,
-  listVisibleRequesterId,
 } from "~/services/auth.server";
+import { queryAccessApplicationsForHttp } from "~/services/governance-list.server";
 import {
+  auditEventSchema,
+  auditListQueryFromSearchParams,
   cancelAccessResponseSchema,
   evaluateAccessResponseSchema,
   getMetadataAssetResponseSchema,
   governanceDeniedError,
   governanceHitlError,
   governanceInvalidTransitionError,
+  governanceListUsesCursorMode,
   governancePolicyErrorSchema,
   listAccessApplicationsResponseSchema,
   listAuditEventsResponseSchema,
@@ -38,6 +41,11 @@ import {
   reviewAccessResponseSchema,
   submitAccessResponseSchema,
 } from "~/shared/contracts";
+import {
+  isGovernanceListLimitInvalid,
+  paginateAuditEvents,
+} from "~/shared/governance/governance-cursor-list.server";
+import { jsonStructuredErrorResponse } from "~/shared/observability/request-id.server";
 import {
   loadPackAssets,
   resolveActivePackId,
@@ -327,15 +335,13 @@ export const metadataHandlers = [
   }),
 
   // Must precede `/api/metadata/:assetId` or `access-requests` is captured as an id.
-  http.get("/api/metadata/access-requests", ({ request }) => {
+  http.get("/api/metadata/access-requests", async ({ request }) => {
     const auth = mswAuth(request);
     if ("response" in auth) return auth.response;
-    const url = new URL(request.url);
-    const pendingOnly = url.searchParams.get("pendingOnly") === "1";
-    const requesterId = listVisibleRequesterId(auth.user);
-    const rows = listAccessApplications({ requesterId, pendingOnly });
+    const result = await queryAccessApplicationsForHttp(request, auth.user);
+    if (!result.ok) return result.response;
     return HttpResponse.json(
-      listAccessApplicationsResponseSchema.parse({ data: rows })
+      listAccessApplicationsResponseSchema.parse(result.body)
     );
   }),
 
@@ -684,15 +690,55 @@ export const metadataHandlers = [
         code: "FORBIDDEN",
       });
     }
+    const events = MOCK_AUDIT_EVENTS.map((row) => auditEventSchema.parse(row));
     const url = new URL(request.url);
+    if (governanceListUsesCursorMode(url.searchParams)) {
+      if (isGovernanceListLimitInvalid(url.searchParams.get("limit"))) {
+        return jsonStructuredErrorResponse(request, {
+          error: "limit must be an integer between 1 and 100",
+          code: "INVALID_LIMIT",
+          status: 400,
+        });
+      }
+      const parsed = auditListQueryFromSearchParams(url.searchParams);
+      if (!parsed.success) {
+        return jsonStructuredErrorResponse(request, {
+          error: "Invalid audit list query",
+          code: "INVALID_QUERY",
+          status: 400,
+        });
+      }
+      try {
+        const paged = paginateAuditEvents({
+          events,
+          facets: parsed.data,
+          limit: parsed.data.limit,
+          cursor: parsed.data.cursor,
+        });
+        return HttpResponse.json(
+          listAuditEventsResponseSchema.parse({
+            data: paged.data,
+            total: events.length,
+            meta: paged.meta,
+          })
+        );
+      } catch {
+        return jsonStructuredErrorResponse(request, {
+          error: "Invalid or expired cursor",
+          code: "INVALID_CURSOR",
+          status: 400,
+        });
+      }
+    }
     const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
     const limit = Number.isNaN(rawLimit) ? 50 : Math.max(0, rawLimit);
-    const data = MOCK_AUDIT_EVENTS.slice(0, limit);
-    const body = listAuditEventsResponseSchema.parse({
-      data,
-      total: MOCK_AUDIT_EVENTS.length,
-    });
-    return HttpResponse.json(body);
+    const data = events.slice(0, limit);
+    return HttpResponse.json(
+      listAuditEventsResponseSchema.parse({
+        data,
+        total: events.length,
+      })
+    );
   }),
 
   http.post("/api/mcp/gateway", async ({ request }) => {

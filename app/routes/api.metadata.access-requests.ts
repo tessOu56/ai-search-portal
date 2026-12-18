@@ -5,11 +5,10 @@ import {
   submitMetadataAccessRequestAsync,
 } from "~/services/access-policy.server";
 import {
-  listAccessApplicationsAsync,
   rememberIdempotencyKey,
   resolveIdempotencyKey,
 } from "~/services/access-request-store.server";
-import { listVisibleRequesterId } from "~/services/auth.server";
+import { queryAccessApplicationsForHttp } from "~/services/governance-list.server";
 import {
   jsonBodyErrorResponse,
   readJsonBody,
@@ -21,7 +20,6 @@ import {
 import {
   governanceDeniedError,
   governanceHitlError,
-  listAccessApplicationsResponseSchema,
   metadataAccessRequestSchema,
   submitAccessResponseSchema,
 } from "~/shared/contracts";
@@ -45,21 +43,18 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   if ("response" in auth) return auth.response;
 
   const url = new URL(request.url);
-  const pendingOnly = url.searchParams.get("pendingOnly") === "1";
-  const requesterId = listVisibleRequesterId(auth.user);
-  const rows = await listAccessApplicationsAsync(
-    {
-      requesterId,
-      pendingOnly,
-    },
+  const format = url.searchParams.get("format")?.trim().toLowerCase();
+  const result = await queryAccessApplicationsForHttp(
+    request,
+    auth.user,
     context
   );
-  const body = listAccessApplicationsResponseSchema.parse({ data: rows });
-  const format = url.searchParams.get("format")?.trim().toLowerCase();
+  if (!result.ok) return result.response;
+  const body = result.body;
   if (format === "csv") {
     const restricted =
       auth.user.authRole === "requester"
-        ? rows.every((row) => row.requesterId === auth.user.id)
+        ? body.data.every((row) => row.requesterId === auth.user.id)
         : true;
     if (!restricted) {
       return jsonStructuredErrorResponse(request, {
@@ -79,7 +74,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   if (format === "json") {
     const restricted =
       auth.user.authRole === "requester"
-        ? rows.every((row) => row.requesterId === auth.user.id)
+        ? body.data.every((row) => row.requesterId === auth.user.id)
         : true;
     if (!restricted) {
       return jsonStructuredErrorResponse(request, {

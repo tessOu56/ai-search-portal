@@ -98,6 +98,38 @@ flowchart LR
 
 匯出：`GET /api/audit?format=csv|json`、`GET /api/metadata/access-requests?format=...`（requester 僅能匯出自己的列）。
 
+### 3.4 Wave-3：Cursor 分頁與多維度 server-side 篩選（Audit + Access requests）
+
+**契約**：`packages/shared-contracts/src/governance-list.contract.ts` — `governanceListMetaSchema`（`nextCursor` / `prevCursor` / `hasMore` / `totalMatched` / `appliedFilters`）、facet query（`action`、`status`→audit outcome、`actor`、`q`、`from`/`to`）、`limit` 1–100、`listMode=cursor` 或任一 facet/cursor 觸發 cursor mode。
+
+**資料層**：
+
+- Domain：`packages/governance-domain/src/cursor-list.ts` — opaque base64url cursor（`sortKey` + `id` tie-break）、`sliceCursorPage`
+- App：`app/shared/governance/governance-cursor-list.server.ts` — in-memory / D1 讀出後 **server-side filter + deterministic slice**（audit 依 `at` desc；access 依 `updatedAt` desc）
+- HTTP 集中：`app/services/governance-list.server.ts` — `queryAuditEventsForHttp` / `queryAccessApplicationsForHttp`；無 cursor/facet 時維持 **legacy** 回應形狀（audit `{ data, total }`；access 全量 `{ data }`）
+
+**API**：
+
+- `GET /api/audit`、`GET /api/metadata/access-requests` — cursor mode 下回 `meta`；`INVALID_CURSOR` / `INVALID_LIMIT` / `INVALID_QUERY` → **400** + `structuredApiErrorSchema` + **`X-Request-Id`**
+- MSW：`app/test/metadata-handlers.ts` audit 仍用 `MOCK_AUDIT_EVENTS` fixture，但分頁邏輯與 production 相同 helper
+
+**Frontend（URL-synced）**：
+
+- `/access-requests/audit`、`/my-apis` — `GovernanceListControls` + `GovernanceCursorPagination`；`searchParams` 驅動 Remix loader（可分享、可 reload）
+- 結構化錯誤：`ApiErrorDiagnostics` + i18n `governance.list.*`
+- Reset：`GovernanceListControls` 連結 + **Escape** 鍵（非輸入焦點時）
+
+**取捨**：
+
+- Cursor 模式目前對 audit/access 採 **讀取上限後 filter**（demo 規模；D1 全表 cap 5k audit rows），非 DB 原生 keyset；換取與 in-memory seed 一致、實作可測
+- Legacy `GET /api/audit?limit=` 仍允許大於 100（最大 500）；cursor mode 才強制 1–100
+
+**除錯**：
+
+1. 確認 URL 含 `listMode=cursor` 或 facet 參數
+2. Network 檢查 `meta.appliedFilters` 與 `400` body 的 `requestId`
+3. Vitest：`app/test/routes/governance-cursor-list.route.test.ts`；E2E：`e2e/governance-cursor-list.spec.ts`
+
 ---
 
 ## 4. Observability, Request Tracing & Root-Cause Debugging
@@ -138,6 +170,7 @@ flowchart LR
 | ------------------------- | --------------------------------------- | ------------------------------------------------------------- |
 | Chat 逾時 / 失敗          | 可複製 request id                       | `ChatRequestIdCopy.tsx`、`AiFallbackPanel.tsx`                |
 | Metadata 表單 action 失敗 | `ApiErrorDiagnostics` + `correlationId` | `MetadataAssetDetailView.tsx`、`metadata.$assetId.tsx` action |
+| Governance list 400       | `ApiErrorDiagnostics` + `requestId`     | `AuditTrailPanel.tsx`、`AccessRequestPanels.tsx`（My APIs）   |
 | 程式化 fetch              | `parseApiErrorResponse`                 | `app/shared/api/parse-api-error.ts`                           |
 
 ### 4.6 建議排錯流程（playbook）
