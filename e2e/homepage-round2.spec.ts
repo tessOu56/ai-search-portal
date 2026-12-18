@@ -32,10 +32,11 @@ test.describe("homepage round-2 UX", () => {
       await expect(page.getByText(/No applications yet/i)).toBeVisible();
     } else {
       await expect(page.getByText(/No applications yet/i)).toHaveCount(0);
-      // Pending rows are a subset of applications; at least one status chip exists.
-      await expect(page.getByText(/pending_approval/i).first()).toBeVisible({
-        timeout: 15_000,
-      });
+      await expect(
+        page.locator(
+          '[data-testid="my-apis-application-card"][data-status="pending_approval"]'
+        ).first()
+      ).toBeVisible({ timeout: 15_000 });
     }
   });
 
