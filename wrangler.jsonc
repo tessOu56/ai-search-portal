@@ -7,6 +7,9 @@
   "vars": {
     "AGENT_RAG_MODE": "local",
     "DEMO_LOGIN_ENABLED": "true",
+    "AI_SEARCH_BASE_URL": "https://ai.tess-portfolio.workers.dev",
+    "STOREFRONT_BASE_URL": "https://metalcraft-storefront-eta.vercel.app",
+    "EVENT_PORTAL_BASE_URL": "https://nx-event-portal.vercel.app"
   },
   "d1_databases": [
     {

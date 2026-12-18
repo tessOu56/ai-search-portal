@@ -46,6 +46,21 @@ describe("searchPackPlinthProducts", () => {
     expect(hits.length).toBe(MIRROR_COUNT);
   });
 
+  it("matches ring and CJK product titles for public shelf search", () => {
+    for (const q of ["ring", "摺紋純銀戒指"]) {
+      const hits = searchPackPlinthProducts(PACK, q, {
+        limit: 10,
+      });
+      expect(hits.length, `query ${q}`).toBeGreaterThan(0);
+    }
+    const ringHits = searchPackPlinthProducts(PACK, "ring", {
+      limit: 10,
+    });
+    expect(
+      ringHits.some((p) => p.id === "prod-phy-1" || p.id === "prod-exp-1")
+    ).toBe(true);
+  });
+
   it("matches English product title", () => {
     const hits = searchPackPlinthProducts(
       "metalcraft-studio",

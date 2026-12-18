@@ -3,17 +3,19 @@
  * Portal stays directory + RAG — not a second events admin or event CMS.
  */
 
-export const NX_EVENT_PORTAL_LIVE =
-  "https://nx-event-portal.vercel.app/zh-TW/events";
+import {
+  DEFAULT_STOREFRONT_LOCALE_EN,
+  EVENT_PORTAL_BASE_URL,
+  STOREFRONT_BASE_URL,
+} from "./deployment-urls.js";
 
-export const PLINTH_STOREFRONT_LIVE =
-  "https://metalcraft-storefront-eta.vercel.app/en";
+export const NX_EVENT_PORTAL_LIVE = `${EVENT_PORTAL_BASE_URL}/zh-TW/events`;
 
-export const PLINTH_LOT_LIVE =
-  "https://metalcraft-storefront-eta.vercel.app/en/lots/lot-1";
+export const PLINTH_STOREFRONT_LIVE = `${STOREFRONT_BASE_URL}/${DEFAULT_STOREFRONT_LOCALE_EN}`;
 
-export const PLINTH_AUCTIONS_LIVE =
-  "https://metalcraft-storefront-eta.vercel.app/en/auctions";
+export const PLINTH_LOT_LIVE = `${STOREFRONT_BASE_URL}/${DEFAULT_STOREFRONT_LOCALE_EN}/lots/lot-1`;
+
+export const PLINTH_AUCTIONS_LIVE = `${STOREFRONT_BASE_URL}/${DEFAULT_STOREFRONT_LOCALE_EN}/auctions`;
 
 export const VUE_MOTION_LAB_LIVE =
   "https://tessou56.github.io/vue-motion-sandbox/recipes";

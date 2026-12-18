@@ -1,5 +1,10 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
-import { Link, useLocation, useSearchParams } from "react-router";
+import {
+  Link,
+  useLocation,
+  useRouteLoaderData,
+  useSearchParams,
+} from "react-router";
 
 import { BrandMark } from "~/components/ui/BrandMark";
 import {
@@ -26,6 +31,9 @@ export function WorkspaceTopbar({
   className,
 }: WorkspaceTopbarProps) {
   const { t } = useI18n();
+  const root = useRouteLoaderData("root") as
+    { sessionAuthRole?: "requester" | "reviewer" | "admin" | null } | undefined;
+  const sessionAuthRole = root?.sessionAuthRole ?? null;
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const mode = workspaceModeFromLocation(pathname, searchParams);
@@ -82,6 +90,15 @@ export function WorkspaceTopbar({
         </Link>
         <div className="flex min-w-0 max-w-full shrink-0 flex-wrap items-center justify-end gap-space-4 sm:flex-nowrap">
           {trailingStart}
+          {sessionAuthRole === "admin" ? (
+            <Link
+              to="/access-requests/audit"
+              className="text-type-14 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="topnav-admin-audit"
+            >
+              {t("nav.audit-trail")}
+            </Link>
+          ) : null}
           {trailing}
           <WorkspaceViewSwitcher />
         </div>

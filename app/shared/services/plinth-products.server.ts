@@ -30,6 +30,12 @@ const SHOP_CATALOG_PATTERN =
   /plinth\s+(shop|storefront)\s+catalog|^shop\s+catalog$/i;
 
 function productHaystack(product: PlinthProductMirrorContract): string {
+  const ringAliases =
+    product.slug.includes("ring") ||
+    product.titleEn.toLowerCase().includes("ring") ||
+    product.titleZh.includes("戒")
+      ? ["ring", "戒指", "銀戒"]
+      : [];
   return [
     product.id,
     product.slug,
@@ -43,15 +49,34 @@ function productHaystack(product: PlinthProductMirrorContract): string {
     ...product.standards,
     product.availability,
     product.auctionStatus,
+    ...ringAliases,
     "plinth",
     "storefront",
     "metalcraft shop catalog",
     "925 silver",
     "sterling silver",
     "銀",
+    "純銀",
   ]
     .join(" ")
     .toLowerCase();
+}
+
+function matchesCjkPhrase(
+  query: string,
+  product: PlinthProductMirrorContract
+): boolean {
+  if (!/[\u3400-\u9fff]/.test(query)) return false;
+  const q = query.trim();
+  if (!q) return false;
+  return [
+    product.titleZh,
+    product.summaryZh,
+    product.titleEn,
+    product.summaryEn,
+  ]
+    .filter(Boolean)
+    .some((field) => field.includes(q));
 }
 
 function queryTokens(q: string): string[] {
@@ -60,6 +85,34 @@ function queryTokens(q: string): string[] {
     .toLowerCase()
     .split(/[\s,，/]+/)
     .filter((t) => t.length > 0);
+}
+
+function sterlingQueryBoost(
+  query: string,
+  product: PlinthProductMirrorContract
+): number {
+  if (/925|sterling|銀/.test(query) && product.standards.includes("925")) {
+    return 4;
+  }
+  return 0;
+}
+
+function fallbackPhraseBoost(
+  query: string,
+  product: PlinthProductMirrorContract,
+  score: number
+): number {
+  if (score > 0) return 0;
+  if (matchesCjkPhrase(query, product)) return 10;
+  const q = query.trim().toLowerCase();
+  if (
+    q === "ring" &&
+    (product.slug.includes("ring") ||
+      product.titleEn.toLowerCase().includes("ring"))
+  ) {
+    return 8;
+  }
+  return 0;
 }
 
 function scoreProduct(
@@ -75,9 +128,8 @@ function scoreProduct(
     const std = normalizeIndustryStandard(t);
     if (std && standardsMatch(product.standards, std)) score += 5;
   }
-  if (/925|sterling|銀/.test(query) && product.standards.includes("925")) {
-    score += 4;
-  }
+  score += sterlingQueryBoost(query, product);
+  score += fallbackPhraseBoost(query, product, score);
   return score;
 }
 

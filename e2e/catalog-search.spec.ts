@@ -76,6 +76,20 @@ test.describe("catalog search journey", () => {
     );
   });
 
+  for (const query of ["ring", "925", "摺紋純銀戒指"] as const) {
+    test(`public scope finds Plinth products for ${query}`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `${CATALOG}?q=${encodeURIComponent(query)}&scope=public&pack=metalcraft-studio`,
+        { waitUntil: WAIT_DOM }
+      );
+      await expect(
+        page.locator("[data-testid^='catalog-plinth-shop-plinth-']").first()
+      ).toBeVisible({ timeout: 30_000 });
+    });
+  }
+
   test("public scope no-match shows Plinth empty actions not metadata", async ({
     page,
   }) => {
@@ -93,6 +107,12 @@ test.describe("catalog search journey", () => {
     await expect(
       page.getByTestId("plinth-public-empty-back-market")
     ).toBeVisible();
+    await expect(
+      page.getByTestId("plinth-public-empty-back-market")
+    ).toHaveAttribute("href", /\/en\/shop$/);
+    await expect(
+      page.getByTestId("plinth-public-empty-back-market")
+    ).not.toHaveAttribute("href", /\/market/);
     await expect(page.getByTestId("catalog-knowledge-section")).toHaveCount(0);
     await expect(page.getByTestId("catalog-related-suggestions")).toHaveCount(
       0

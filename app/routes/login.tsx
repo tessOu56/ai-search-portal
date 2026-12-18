@@ -31,6 +31,20 @@ function notFound(): Response {
   return new Response("Not Found", { status: 404, statusText: "Not Found" });
 }
 
+function defaultDemoLoginDestination(
+  role: DemoLoginRole,
+  next: string
+): string {
+  const useRoleHome = next === "/" || !next;
+  if (useRoleHome && role === "reviewer") {
+    return "/access-requests/review?sessionRole=owner";
+  }
+  if (useRoleHome && role === "admin") {
+    return "/access-requests/audit";
+  }
+  return next;
+}
+
 function nextPathFrom(request: Request, form?: FormData): string {
   const url = new URL(request.url);
   const raw =
@@ -119,11 +133,7 @@ export async function action({ request }: ActionFunctionArgs) {
     return new Response(minted.error, { status: minted.status });
   }
 
-  // Reviewer lands on the review queue by default if no deeper next was supplied
-  let destination = next;
-  if (role === "reviewer" && (next === "/" || !next)) {
-    destination = "/access-requests/review?sessionRole=owner";
-  }
+  const destination = defaultDemoLoginDestination(role, next);
 
   return redirect(destination, {
     headers: { "Set-Cookie": minted.setCookie },

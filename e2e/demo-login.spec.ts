@@ -66,6 +66,22 @@ test.describe("demo login", () => {
     ).toBeVisible({ timeout: 30_000 });
   });
 
+  test("admin login lands on audit trail and shows top nav entry", async ({
+    page,
+  }) => {
+    await page.goto("/login", { waitUntil: WAIT_DOM });
+    await waitForHydration(page);
+    await page.getByTestId("demo-login-admin").click();
+    await expect(page).toHaveURL(/\/access-requests\/audit/);
+    await expect(page.getByTestId("topnav-admin-audit")).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.goto("/", { waitUntil: WAIT_DOM });
+    await expect(page.getByTestId("topnav-admin-audit")).toBeVisible({
+      timeout: 60_000,
+    });
+  });
+
   test("login page shows role descriptions", async ({ page }) => {
     await page.goto("/login", { waitUntil: WAIT_DOM });
     await waitForHydration(page);

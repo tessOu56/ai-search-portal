@@ -11,6 +11,7 @@ import {
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
 import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
+import { resolvePlinthStorefrontWorksUrl } from "~/shared/services/plinth-storefront-url.server";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
 import { resolveCatalogAssetMatch } from "./catalog-asset-match";
@@ -258,7 +259,7 @@ export function getCatalogSearchViewModel(
     description: `${product.summaryZh} · ${product.price} ${product.currency} · mirrored from Plinth storefront`,
     itemType: "product",
     source: "plinth" as const,
-    shopHref: product.storefrontUrlEn,
+    shopHref: resolvePlinthStorefrontWorksUrl(product),
     detailHref: `/metadata/ds-plinth-products-public?pack=${encodeURIComponent(packId)}`,
     facets: {
       materials: product.materials,
@@ -373,7 +374,7 @@ function mapPlinthProductsToRows(
     description: product.summaryZh,
     itemType: "product",
     source: "plinth" as const,
-    shopHref: product.storefrontUrlEn,
+    shopHref: resolvePlinthStorefrontWorksUrl(product),
     facets: {
       materials: product.materials,
       techniques: [],
