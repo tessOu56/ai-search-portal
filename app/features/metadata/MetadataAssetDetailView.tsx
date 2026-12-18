@@ -6,6 +6,7 @@ const AiFallbackPanel = lazy(async () => {
   const mod = await import("~/components/shared/chat/AiFallbackPanel");
   return { default: mod.AiFallbackPanel };
 });
+import { ApiErrorDiagnostics } from "~/components/shared/diagnostics/ApiErrorDiagnostics";
 import { GenUiRenderer } from "~/components/shared/genui";
 import { AccessRequestLifecycleStepper } from "~/components/shared/governance";
 import { Badge } from "~/components/ui/Badge";
@@ -42,6 +43,8 @@ export type MetadataAssetSubmitResult = {
   ok: boolean;
   message: string;
   requestId?: string;
+  /** HTTP correlation id when the Remix action fails (distinct from access-application requestId). */
+  correlationId?: string;
   status?: string;
 };
 
@@ -118,6 +121,14 @@ function SubmitResultBanner({
 }) {
   const { t } = useI18n();
   if (!result) return null;
+  if (!result.ok && result.correlationId) {
+    return (
+      <ApiErrorDiagnostics
+        message={result.message}
+        requestId={result.correlationId}
+      />
+    );
+  }
   return (
     <div className="space-y-2">
       <p

@@ -4,7 +4,10 @@
  */
 
 import {
+  CHAT_REQUEST_ID_HEADER,
+  healthResponseSchema,
   type Principal,
+  resolveChatRequestId,
   sessionResponseSchema,
 } from "@ai-search-portal/contracts";
 import { http, HttpResponse } from "msw";
@@ -24,6 +27,7 @@ import {
   mockItemSchema,
   updateItemRequestSchema,
 } from "~/shared/contracts";
+import { buildRuntimeHealthPayload } from "~/shared/observability/runtime-diagnostics.server";
 
 import { contextHandlers } from "./context-handlers";
 import { knowledgeHandlers } from "./knowledge-handlers";
@@ -161,20 +165,23 @@ const authHandlers = [
   // Literal path keeps `pnpm run lint:handlers` matched; constant used below.
   http.get("/api/auth/session", ({ request }) => {
     const auth = authenticateRequest(request);
-    if (!auth.ok) return authFailureResponse(auth);
+    if (!auth.ok) return authFailureResponse(auth, request);
     return HttpResponse.json(sessionBody(auth.user));
   }),
   http.post(API_AUTH_SESSION, ({ request }) => {
     const auth = authenticateRequest(request);
-    if (!auth.ok) return authFailureResponse(auth);
+    if (!auth.ok) return authFailureResponse(auth, request);
     const cookie = sessionCookieValue(auth.user);
     if (!cookie) {
-      return authFailureResponse({
-        ok: false,
-        status: 503,
-        error: "Admin API token is not configured",
-        code: "AUTH_NOT_CONFIGURED",
-      });
+      return authFailureResponse(
+        {
+          ok: false,
+          status: 503,
+          error: "Admin API token is not configured",
+          code: "AUTH_NOT_CONFIGURED",
+        },
+        request
+      );
     }
     return HttpResponse.json(sessionBody(auth.user), {
       headers: { "Set-Cookie": sessionSetCookie(cookie) },
@@ -188,8 +195,26 @@ const authHandlers = [
   }),
 ];
 
+const healthHandlers = [
+  http.get("/api/health", ({ request }) => {
+    const requestId = resolveChatRequestId({
+      header: request.headers.get(CHAT_REQUEST_ID_HEADER),
+    });
+    const body = healthResponseSchema.parse({
+      data: buildRuntimeHealthPayload(requestId, {}),
+    });
+    return HttpResponse.json(body, {
+      headers: {
+        [CHAT_REQUEST_ID_HEADER]: requestId,
+        "Cache-Control": "no-store",
+      },
+    });
+  }),
+];
+
 // ---------- 匯總：註冊所有 API handlers ----------
 export const handlers = [
+  ...healthHandlers,
   ...authHandlers,
   ...itemsHandlers,
   ...metadataHandlers,

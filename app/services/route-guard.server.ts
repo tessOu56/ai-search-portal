@@ -16,7 +16,7 @@ export function rejectIfRateLimited(
   bucket: RateLimitBucket
 ): Response | null {
   const decision = consumeRateLimit(request, bucket);
-  if (!decision.ok) return rateLimitResponse(decision);
+  if (!decision.ok) return rateLimitResponse(decision, request);
   return null;
 }
 
@@ -25,10 +25,10 @@ export function requirePrincipal(
   roles?: readonly AuthRole[]
 ): { user: Principal } | { response: Response } {
   const auth = authenticateRequest(request);
-  if (!auth.ok) return { response: authFailureResponse(auth) };
+  if (!auth.ok) return { response: authFailureResponse(auth, request) };
   if (roles) {
     const gate = requireAuthRole(auth.user, roles);
-    if (!gate.ok) return { response: authFailureResponse(gate) };
+    if (!gate.ok) return { response: authFailureResponse(gate, request) };
   }
   return { user: auth.user };
 }

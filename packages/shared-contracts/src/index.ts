@@ -250,6 +250,18 @@ export {
   metadataPaginationSchema,
 } from "./metadata.contract.js";
 export type {
+  HealthResponse,
+  StructuredApiError,
+} from "./observability.contract.js";
+export {
+  apiAgentModeSchema,
+  apiAuthModeSchema,
+  apiStorageModeSchema,
+  buildStructuredApiError,
+  healthResponseSchema,
+  structuredApiErrorSchema,
+} from "./observability.contract.js";
+export type {
   PlinthProductAvailability,
   PlinthProductMirrorContract,
   PlinthProductsPackFile,

@@ -32,6 +32,7 @@ remixBffPaths:
   - /api/context/metrics/{metricId}
   - /api/context/pack-select
   - /api/context/packs
+  - /api/health
   - /api/items
   - /api/items/{itemId}
   - /api/knowledge/search
@@ -86,6 +87,7 @@ drift:
     - /api/auth/session
     - /api/chat
     - /api/context/pack-select
+    - /api/health
     - /api/knowledge/search
     - /api/locale
     - /api/mcp/gateway

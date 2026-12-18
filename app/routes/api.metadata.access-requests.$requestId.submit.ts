@@ -48,7 +48,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   const contentType = request.headers.get("Content-Type") ?? "";
   if (contentType.includes("application/json")) {
     const parsedBody = await readJsonBody(request);
-    if (!parsedBody.ok) return jsonBodyErrorResponse(parsedBody);
+    if (!parsedBody.ok) return jsonBodyErrorResponse(parsedBody, request);
     raw = parsedBody.value;
   }
 
@@ -69,7 +69,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   }
 
   const ownGate = assertCanMutateOwn(auth.user, current);
-  if (!ownGate.ok) return authFailureResponse(ownGate);
+  if (!ownGate.ok) return authFailureResponse(ownGate, request);
 
   const updated = await submitDraftAccessApplicationAsync(requestId, context);
   if (!updated.ok) {

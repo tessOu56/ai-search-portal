@@ -72,10 +72,12 @@ export {
   userRoleSchema,
 } from "@ai-search-portal/contracts";
 export {
+  buildStructuredApiError,
   chatQueryParamsSchema,
   createItemRequestSchema,
   errorResponseSchema,
   getItemResponseSchema,
+  healthResponseSchema,
   inferIndustryFacetsFromText,
   knowledgeChunkKindSchema,
   knowledgeChunkSchema,
@@ -94,6 +96,7 @@ export {
   stableChatMetaSchema,
   stableToolStatusSchema,
   standardsMatch,
+  structuredApiErrorSchema,
   updateItemRequestSchema,
 } from "@ai-search-portal/contracts";
 export {

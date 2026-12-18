@@ -9,6 +9,16 @@
  * is documented. Swap the store behind RateLimitStore when Redis is available.
  */
 
+import {
+  buildStructuredApiError,
+  resolveChatRequestId,
+} from "@ai-search-portal/contracts";
+
+import {
+  mergeRequestIdHeaders,
+  resolveHttpRequestId,
+} from "~/shared/observability/request-id.server";
+
 const DEFAULT_WINDOW_MS = 60_000;
 const DEFAULT_MAX = 40;
 const MAX_KEYS = 10_000;
@@ -218,15 +228,22 @@ export function resetRateLimitForTests(): void {
   defaultStore.reset();
 }
 
-export function rateLimitResponse(decision: RateLimitDecision): Response {
-  return Response.json(
-    { error: "Too many requests", code: "RATE_LIMITED" },
-    {
-      status: 429,
-      headers: {
-        "Retry-After": String(decision.retryAfterSec),
-        "Content-Type": "application/json",
-      },
-    }
+export function rateLimitResponse(
+  decision: RateLimitDecision,
+  request?: Request
+): Response {
+  const requestId = request
+    ? resolveHttpRequestId(request)
+    : resolveChatRequestId({});
+  const body = buildStructuredApiError({
+    error: "Too many requests",
+    code: "RATE_LIMITED",
+    requestId,
+  });
+  const headers = new Headers(
+    mergeRequestIdHeaders(requestId, { status: 429 }).headers
   );
+  headers.set("Retry-After", String(decision.retryAfterSec));
+  headers.set("Content-Type", "application/json");
+  return Response.json(body, { status: 429, headers });
 }

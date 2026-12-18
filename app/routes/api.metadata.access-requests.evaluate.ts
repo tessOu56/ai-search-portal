@@ -26,7 +26,7 @@ export async function action({ request }: ActionFunctionArgs) {
   if ("response" in auth) return auth.response;
 
   const raw = await readJsonBody(request);
-  if (!raw.ok) return jsonBodyErrorResponse(raw);
+  if (!raw.ok) return jsonBodyErrorResponse(raw, request);
 
   const parsed = metadataAccessEvaluateRequestSchema.safeParse(raw.value);
   if (!parsed.success) {

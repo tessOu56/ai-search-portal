@@ -1,3 +1,4 @@
+import { CHAT_REQUEST_ID_HEADER } from "@ai-search-portal/contracts";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -10,7 +11,11 @@ import {
   resetAccessApplicationStore,
 } from "~/services/access-request-store.server";
 import { API_AUDIT, API_METADATA_ACCESS_REQUESTS } from "~/shared/api/paths";
-import { policyDecisionSchema, type UserRole } from "~/shared/contracts";
+import {
+  policyDecisionSchema,
+  structuredApiErrorSchema,
+  type UserRole,
+} from "~/shared/contracts";
 import {
   authHeaders,
   TEST_ADMIN_TOKEN,
@@ -87,8 +92,13 @@ describe("governance + audit route auth", () => {
   });
 
   it("GET /api/audit is 401 without credentials and 403 for non-admins", async () => {
-    const anon = await auditLoader(loaderArgs(AUDIT_URL));
+    const correlation = "00000000-0000-4000-8000-0000000000a1";
+    const anon = await auditLoader(
+      loaderArgs(AUDIT_URL, { [CHAT_REQUEST_ID_HEADER]: correlation })
+    );
     expect(anon.status).toBe(401);
+    expect(anon.headers.get(CHAT_REQUEST_ID_HEADER)).toBe(correlation);
+    structuredApiErrorSchema.parse(await anon.json());
 
     const requester = await auditLoader(
       loaderArgs(AUDIT_URL, authHeaders(TEST_REQUESTER_TOKEN))

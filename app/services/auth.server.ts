@@ -10,12 +10,18 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import {
   type AuthErrorCode,
-  authErrorResponseSchema,
   type AuthRole,
+  buildStructuredApiError,
   type Principal,
   principalSchema,
+  resolveChatRequestId,
   type UserRole,
 } from "@ai-search-portal/contracts";
+
+import {
+  mergeRequestIdHeaders,
+  resolveHttpRequestId,
+} from "~/shared/observability/request-id.server";
 
 export const SESSION_COOKIE_NAME = "portal_session";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -304,12 +310,22 @@ export function authenticateRequest(request: Request): AuthResult {
   };
 }
 
-export function authFailureResponse(failure: AuthFailure): Response {
-  const body = authErrorResponseSchema.parse({
+export function authFailureResponse(
+  failure: AuthFailure,
+  request?: Request
+): Response {
+  const requestId = request
+    ? resolveHttpRequestId(request)
+    : resolveChatRequestId({});
+  const body = buildStructuredApiError({
     error: failure.error,
     code: failure.code,
+    requestId,
   });
-  return Response.json(body, { status: failure.status });
+  return Response.json(
+    body,
+    mergeRequestIdHeaders(requestId, { status: failure.status })
+  );
 }
 
 export function requireAuthRole(

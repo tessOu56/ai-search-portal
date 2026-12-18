@@ -1,5 +1,15 @@
 /** Bounded JSON body reader — reject oversized payloads before parse. */
 
+import {
+  buildStructuredApiError,
+  resolveChatRequestId,
+} from "@ai-search-portal/contracts";
+
+import {
+  mergeRequestIdHeaders,
+  resolveHttpRequestId,
+} from "~/shared/observability/request-id.server";
+
 export const DEFAULT_MAX_JSON_BYTES = 64 * 1024;
 
 export type JsonBodyResult =
@@ -67,10 +77,19 @@ export async function readJsonBody(
 }
 
 export function jsonBodyErrorResponse(
-  result: Extract<JsonBodyResult, { ok: false }>
+  result: Extract<JsonBodyResult, { ok: false }>,
+  request?: Request
 ): Response {
+  const requestId = request
+    ? resolveHttpRequestId(request)
+    : resolveChatRequestId({});
+  const body = buildStructuredApiError({
+    error: result.error,
+    code: result.code,
+    requestId,
+  });
   return Response.json(
-    { error: result.error, code: result.code },
-    { status: result.status }
+    body,
+    mergeRequestIdHeaders(requestId, { status: result.status })
   );
 }

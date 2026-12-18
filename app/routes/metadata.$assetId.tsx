@@ -45,6 +45,7 @@ import {
 } from "~/shared/contracts";
 import type { ClassificationTier } from "~/shared/governance/query-scope";
 import { useI18n } from "~/shared/i18n/context";
+import { resolveHttpRequestId } from "~/shared/observability/request-id.server";
 import {
   buildJsonLdDataset,
   buildJsonLdFaqPage,
@@ -287,13 +288,14 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
   ];
 };
 
-function actionError(message: string, httpStatus: number) {
+function actionError(request: Request, message: string, httpStatus: number) {
   return data(
     {
       ok: false,
       message,
       status: undefined as AccessRequestLifecycleStatus | undefined,
       requestId: undefined as string | undefined,
+      correlationId: resolveHttpRequestId(request),
     },
     { status: httpStatus }
   );
@@ -302,22 +304,22 @@ function actionError(message: string, httpStatus: number) {
 export async function action({ params, request, context }: ActionFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) {
-    return actionError("Too many requests", 429);
+    return actionError(request, "Too many requests", 429);
   }
 
   const auth = authenticateRequest(request);
   if (!auth.ok) {
-    return actionError(auth.error, auth.status);
+    return actionError(request, auth.error, auth.status);
   }
 
   const assetId = params.assetId;
   if (!assetId) {
-    return actionError("Missing assetId", 400);
+    return actionError(request, "Missing assetId", 400);
   }
 
   const form = await request.formData();
   if (form.get("intent") !== "access-request") {
-    return actionError("Unknown intent", 400);
+    return actionError(request, "Unknown intent", 400);
   }
 
   const purpose = form.get("purpose");
@@ -330,7 +332,7 @@ export async function action({ params, request, context }: ActionFunctionArgs) {
     purpose !== "marketing" &&
     purpose !== "operations"
   ) {
-    return actionError("Invalid purpose", 400);
+    return actionError(request, "Invalid purpose", 400);
   }
 
   const role =
@@ -354,7 +356,7 @@ export async function action({ params, request, context }: ActionFunctionArgs) {
   );
 
   if (!result.ok) {
-    return actionError(result.error, result.status);
+    return actionError(request, result.error, result.status);
   }
 
   return data({

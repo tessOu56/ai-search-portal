@@ -156,6 +156,8 @@
   "chat.requestId.label": "Request ID",
   "chat.requestId.copy": "Copy",
   "chat.requestId.copied": "Copied",
+  "diagnostics.error.title": "Request failed",
+  "diagnostics.error.noRequestId": "No correlation ID was returned. Retry the action or check /api/health.",
   "chat.retry": "Try AI again",
   "chat.badge.mock": "Mock agent — no live LLM",
   "chat.badge.live_llm": "Live LLM",
