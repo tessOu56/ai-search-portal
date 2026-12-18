@@ -12,16 +12,23 @@ function stripTrailingSlash(value) {
   return out;
 }
 
+/** @param {string} name */
+function readEnv(name) {
+  if (typeof process === "undefined" || !process.env) return undefined;
+  const raw = process.env[name];
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 /**
  * @param {string[]} envNames
  * @param {string} fallback
  */
 function readBaseUrl(envNames, fallback) {
   for (const name of envNames) {
-    const raw = process.env[name];
-    if (typeof raw === "string" && raw.trim().length > 0) {
-      return stripTrailingSlash(raw.trim());
-    }
+    const raw = readEnv(name);
+    if (raw) return stripTrailingSlash(raw);
   }
   return stripTrailingSlash(fallback);
 }
