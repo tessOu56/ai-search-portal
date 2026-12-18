@@ -212,7 +212,7 @@ flowchart LR
 
 ### 4.8 Electron Windows 桌面殼（`desktop/`）
 
-- **隔離**：workspace package `@ai-search-portal/desktop`，不進 React Router / Workers bundle。
+- **隔離**：`desktop/` 自帶 `package.json`（**不在** root `pnpm-workspace`），不進 React Router / Workers bundle；Windows CI 於該目錄執行 `npm install` + `npm run pack:win`。
 - **安全**：`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`；`preload.mjs` 僅暴露唯讀 `portalDesktop.version`。
 - **URL**：啟動 URL 與導航 allowlist 來自 `config/deployment-urls.mjs`（`PORTAL_APP_URL`）與 `config/desktop-allowlist.mjs`；外部 origin 以 `shell.openExternal` 開啟。
 - **離線**：載入失敗 → `desktop/src/offline.html`。

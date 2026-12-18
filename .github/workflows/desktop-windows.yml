@@ -29,14 +29,15 @@ jobs:
           cache: "pnpm"
           cache-dependency-path: pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
 
       - name: Build Windows installer and portable exe
         working-directory: desktop
         env:
           PORTAL_APP_URL: https://ai.tess-portfolio.workers.dev
-        run: pnpm run pack:win
+        run: npm run pack:win
 
       - name: Upload desktop artifacts
         uses: actions/upload-artifact@ea165b8d65b6e75b540449e92b4886f43607fa02
