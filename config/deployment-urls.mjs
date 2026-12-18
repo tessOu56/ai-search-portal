@@ -38,6 +38,14 @@ export const AI_SEARCH_BASE_URL = readBaseUrl(
   "https://ai.tess-portfolio.workers.dev"
 );
 
+/** Electron shell + local dev default; override in desktop CI or `.env`. */
+export const PORTAL_APP_URL = readBaseUrl(
+  ["PORTAL_APP_URL", "PUBLIC_PORTAL_APP_URL"],
+  process.env.NODE_ENV === "production"
+    ? AI_SEARCH_BASE_URL
+    : "http://localhost:5173"
+);
+
 export const STOREFRONT_BASE_URL = readBaseUrl(
   ["STOREFRONT_BASE_URL", "PUBLIC_STOREFRONT_BASE_URL"],
   "https://metalcraft-storefront-eta.vercel.app"

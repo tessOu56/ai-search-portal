@@ -81,6 +81,21 @@ export {
   sessionResponseSchema,
 } from "./auth.contract.js";
 export type {
+  CatalogSearchBffResponse,
+  CatalogSearchBffRow,
+  CatalogSearchTraceHop,
+  SearchTimeoutIncidentArtifact,
+} from "./catalog-search-trace.contract.js";
+export {
+  catalogSearchBffResponseSchema,
+  catalogSearchBffRowSchema,
+  catalogSearchOutcomeSchema,
+  catalogSearchTraceHopSchema,
+  catalogSearchTraceLayerSchema,
+  searchTimeoutIncidentArtifactSchema,
+  searchTimeoutIncidentRowSchema,
+} from "./catalog-search-trace.contract.js";
+export type {
   ChatAgentMode,
   ChatQueryParams,
   InternalRagStepPayload,

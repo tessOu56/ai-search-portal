@@ -27,6 +27,7 @@ export const API_AUTH_SESSION = "/api/auth/session";
 export const API_MCP_GATEWAY = "/api/mcp/gateway";
 export const API_CHAT = "/api/chat";
 export const API_KNOWLEDGE_SEARCH = "/api/knowledge/search";
+export const API_CATALOG_SEARCH = "/api/catalog/search";
 export const API_LOCALE = "/api/locale";
 export const API_RELEASE_NOTES = "/api/release-notes";
 export const API_SITE_META = "/api/site-meta";

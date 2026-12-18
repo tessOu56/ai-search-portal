@@ -55,6 +55,7 @@
     "test:e2e:ai-search": "playwright test e2e/acceptance-ai-search.spec.ts e2e/chat.spec.ts",
     "test:e2e:ai-search:timeout": "E2E_CHAT_TIMEOUT_CASE=1 AGENT_CHAT_INJECT_DELAY_MS=8000 VITE_CHAT_STREAM_TIMEOUT_MS=3000 playwright test e2e/acceptance-ai-search.spec.ts -g timeout",
     "debug:chat-stages": "pnpm run build:agent-core && node scripts/chat-stage-timings.mjs",
+    "repro:search-timeout": "pnpm run build:contracts && node scripts/search-timeout-incident.mjs",
     "test:e2e:ui": "playwright test --ui",
     "test:a11y": "playwright test e2e/a11y.spec.ts",
     "lighthouse": "node scripts/lighthouse-report.mjs",

@@ -1,6 +1,7 @@
 packages:
   - "."
   - "backend"
+  - "desktop"
   - "packages/*"
   - "services/*"
   - "labs/*"
@@ -20,6 +21,8 @@ allowBuilds:
   workerd: true
   sharp: true
   "@parcel/watcher": true
+  electron: true
+  electron-winstaller: true
 
 overrides:
   vite: "^8.3.7"

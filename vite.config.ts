@@ -47,6 +47,9 @@ export default defineConfig((config) => {
         "app/**/*.{test,spec}.{ts,tsx}",
         "scripts/**/*.test.ts",
       ],
+      exclude: process.env.VITEST_INCLUDE_REPRO
+        ? []
+        : ["**/*.harness.test.ts"],
       environment: "jsdom",
       environmentOptions: {
         jsdom: { url: "http://localhost" },

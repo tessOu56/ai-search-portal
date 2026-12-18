@@ -162,6 +162,7 @@
   "chat.badge.mock": "Mock agent——非真實 LLM",
   "chat.badge.live_llm": "Live LLM",
   "chat.badge.offline_fixture": "示範資料",
+  "footer.case_study_search_timeout": "搜尋逾時案例研究",
   "footer.vitals": "Web Vitals",
   "banner.sample.title": "示範工作區 · Metalcraft 合成資料",
   "banner.sample.body": "Metalcraft／Plinth 為虛構品牌。所有人物、訂單與指標皆為合成示範資料。本目錄僅展示存取治理流程。",
