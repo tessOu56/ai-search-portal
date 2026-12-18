@@ -2,6 +2,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { loader as auditLoader } from "~/routes/api.audit";
+import { loader as accessListLoader } from "~/routes/api.metadata.access-requests";
 import { action as submitAction } from "~/routes/api.metadata.access-requests";
 import { action as reviewAction } from "~/routes/api.metadata.access-requests.$requestId.review";
 import {
@@ -98,6 +99,33 @@ describe("governance + audit route auth", () => {
       loaderArgs(AUDIT_URL, authHeaders(TEST_ADMIN_TOKEN))
     );
     expect(admin.status).toBe(200);
+  });
+
+  it("GET /api/audit?format=csv returns attachment for admin only", async () => {
+    const requester = await auditLoader(
+      loaderArgs(`${AUDIT_URL}?format=csv`, authHeaders(TEST_REQUESTER_TOKEN))
+    );
+    expect(requester.status).toBe(403);
+
+    const admin = await auditLoader(
+      loaderArgs(`${AUDIT_URL}?format=csv`, authHeaders(TEST_ADMIN_TOKEN))
+    );
+    expect(admin.status).toBe(200);
+    expect(admin.headers.get("Content-Type")).toContain("text/csv");
+    const text = await admin.text();
+    expect(text.startsWith("id,at,action")).toBe(true);
+  });
+
+  it("GET /api/metadata/access-requests?format=csv requires auth", async () => {
+    const listUrl = `http://localhost${API_METADATA_ACCESS_REQUESTS}?format=csv`;
+    const anon = await accessListLoader(loaderArgs(listUrl));
+    expect(anon.status).toBe(401);
+
+    const requester = await accessListLoader(
+      loaderArgs(listUrl, authHeaders(TEST_REQUESTER_TOKEN))
+    );
+    expect(requester.status).toBe(200);
+    expect(requester.headers.get("Content-Type")).toContain("text/csv");
   });
 
   it("anonymous POST cannot approve an access request", async () => {

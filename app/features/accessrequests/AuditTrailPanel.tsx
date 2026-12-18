@@ -1,3 +1,4 @@
+import { GovernanceExportActions } from "~/components/shared/governance";
 import { Badge } from "~/components/ui/Badge";
 import { DataTable } from "~/components/ui/DataTable";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -16,13 +17,16 @@ export function AuditTrailPanel({
 
   return (
     <div className="space-y-section-dense" data-surface="product">
-      <header>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">
-          {t("audit.page.title")}
-        </h1>
-        <p className="mt-space-4 text-sm text-muted-foreground">
-          {t("audit.page.lead")}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-stack">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">
+            {t("audit.page.title")}
+          </h1>
+          <p className="mt-space-4 text-sm text-muted-foreground">
+            {t("audit.page.lead")}
+          </p>
+        </div>
+        <GovernanceExportActions kind="audit" />
       </header>
 
       <Panel>

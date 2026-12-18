@@ -16,6 +16,7 @@ import { ErrorBoundaryFallback } from "~/components/app/errorboundary";
 import { AppChrome } from "~/components/app/workspace/AppChrome";
 import { DeferredChrome } from "~/components/shared/chrome/DeferredChrome";
 import { authenticateRequest } from "~/services/auth.server";
+import { resolveAgentRuntimeUrl } from "~/services/chat-gateway.server";
 import { isDemoLoginEnabled } from "~/services/demo-login.server";
 import { getLocale, getTranslations, type Locale } from "~/shared/i18n";
 import { I18nProvider } from "~/shared/i18n/context";
@@ -62,6 +63,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
         opaRole: null,
         allowedClassifications: ["public"] as const,
       };
+  const agentDataPlane = resolveAgentRuntimeUrl()
+    ? ("live_llm" as const)
+    : ("offline_pack" as const);
+
   return {
     locale,
     translations,
@@ -69,6 +74,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     demoLoginEnabled,
     sessionAuthRole,
     queryScope,
+    agentDataPlane,
   };
 }
 
