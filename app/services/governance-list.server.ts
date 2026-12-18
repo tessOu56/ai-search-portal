@@ -84,10 +84,19 @@ export async function queryAuditEventsForHttp(
     }
   }
 
-  const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
-  const limit = Number.isNaN(rawLimit)
-    ? 50
-    : Math.min(500, Math.max(0, rawLimit));
+  const limitParam = url.searchParams.get("limit");
+  const rawLimit = limitParam === null ? 50 : Number.parseInt(limitParam, 10);
+  if (Number.isNaN(rawLimit) || rawLimit < 1) {
+    return {
+      ok: false,
+      response: jsonStructuredErrorResponse(request, {
+        error: "limit must be an integer between 1 and 500",
+        code: "INVALID_LIMIT",
+        status: 400,
+      }),
+    };
+  }
+  const limit = Math.min(500, rawLimit);
   return {
     ok: true,
     body: listAuditEventsResponseSchema.parse(
