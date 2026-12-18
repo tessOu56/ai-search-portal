@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-18T10:44:32.902Z",
+  "nodeVersion": "v24.22.2",
+  "command": "pnpm run repro:search-timeout",
+  "fixtureRequestId": "00000000-0000-4000-8000-0000ca5e7001",
+  "rows": [
+    {
+      "mode": "before_fix",
+      "requestId": "00000000-0000-4000-8000-0000ca5e7001",
+      "outcome": "ok",
+      "stageTimingsMs": {
+        "middleware": 0,
+        "upstream": 8002,
+        "fallback": 0,
+        "total": 8002
+      },
+      "bffDeadlineMs": 3000,
+      "upstreamInjectMs": 8000,
+      "upstreamTimeoutMs": 2500,
+      "observedWaitMs": 8006
+    },
+    {
+      "mode": "after_fix",
+      "requestId": "00000000-0000-4000-8000-0000ca5e7001",
+      "outcome": "upstream_timeout",
+      "stageTimingsMs": {
+        "middleware": 0,
+        "upstream": 3001,
+        "fallback": 0,
+        "total": 3001
+      },
+      "bffDeadlineMs": 3000,
+      "upstreamInjectMs": 8000,
+      "upstreamTimeoutMs": 2500,
+      "observedWaitMs": 3002
+    }
+  ]
+}

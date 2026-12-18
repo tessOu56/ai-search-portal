@@ -29,6 +29,7 @@ import {
 } from "~/shared/contracts";
 import { buildRuntimeHealthPayload } from "~/shared/observability/runtime-diagnostics.server";
 
+import { catalogSearchHandlers } from "./catalog-handlers";
 import { contextHandlers } from "./context-handlers";
 import { knowledgeHandlers } from "./knowledge-handlers";
 import { metadataHandlers } from "./metadata-handlers";
@@ -220,4 +221,5 @@ export const handlers = [
   ...metadataHandlers,
   ...contextHandlers,
   ...knowledgeHandlers,
+  ...catalogSearchHandlers,
 ];

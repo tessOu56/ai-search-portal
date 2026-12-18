@@ -93,6 +93,15 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
             {t("footer.vitals")}
           </Link>
         </p>
+        <p className="hidden md:block">
+          <Link
+            to="/case-study/search-timeout"
+            className="text-primary underline underline-offset-4"
+            data-testid="footer-case-study-search-timeout"
+          >
+            {t("footer.case_study_search_timeout")}
+          </Link>
+        </p>
         {demoLoginEnabled ? (
           sessionAuthRole ? (
             <Form

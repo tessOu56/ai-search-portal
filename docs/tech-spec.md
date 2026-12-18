@@ -156,7 +156,8 @@ flowchart LR
 1. Browser 產生 UUID → `GET /api/chat?requestId=...`
 2. `api.chat.ts` 記錄 `{"type":"chat.request",...}` 並在 SSE 回應 echo header
 3. `agent-core` 在 `meta` / `final` 事件帶 `requestId`；tool HTTP 帶 `X-Request-Id`（`packages/agent-core/src/tools/execute.ts`）
-4. 案例說明：`docs/case-studies/ai-search-timeout.md`
+4. Chat 案例說明：`docs/case-studies/ai-search-timeout.md`
+5. Catalog search 跨層逾時案例（頁面 + harness）：`/case-study/search-timeout`、`pnpm run repro:search-timeout` → `reports/search-timeout-incident.json`
 
 ### 4.3 Governance / Audit API 路徑
 
@@ -194,10 +195,34 @@ flowchart LR
 
 ---
 
+### 4.7 Catalog search 跨層逾時（Browser → BFF middleware → upstream adapter）
+
+| 層級             | 職責                                                                                                         | 主要檔案                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Browser          | `fetch` + `X-Request-Id` / `requestId` query                                                                 | `SearchTimeoutCaseStudyPage.tsx`（developer surface）    |
+| BFF middleware   | 結構化 log、`stageTimingsMs`、deadline + abort                                                               | `app/middleware/catalog-search-bff.server.ts`            |
+| Upstream adapter | 可注入延遲的模擬搜尋服務；`legacy` vs `fixed` abort 傳播                                                     | `app/services/upstream-search-adapter.server.ts`         |
+| HTTP             | `GET /api/catalog/search`                                                                                    | `app/routes/api.catalog.search.ts`                       |
+| 可驗證輸出       | `content/case-studies/search-timeout-incident.json`（禁止手寫數字；須 `pnpm run repro:search-timeout` 再生） | `app/middleware/search-timeout-incident.harness.test.ts` |
+| 敘事頁           | `/case-study/search-timeout`（footer 連結 `footer.case_study_search_timeout`）                               | `app/routes/case-study.search-timeout.tsx`               |
+
+**環境（除錯注入）**：`UPSTREAM_SEARCH_INJECT_DELAY_MS`、`CATALOG_SEARCH_BFF_DEADLINE_MS`、`UPSTREAM_SEARCH_TIMEOUT_MS`、`CATALOG_SEARCH_TIMEOUT_FIX`（`0` = 重現修復前行為）。
+
+**迴歸**：`app/services/upstream-search-adapter.server.test.ts`、`app/test/routes/api.catalog.search.route.test.ts`、`e2e/case-study-search-timeout.spec.ts`。
+
+### 4.8 Electron Windows 桌面殼（`desktop/`）
+
+- **隔離**：`desktop/` 自帶 `package.json`（**不在** root `pnpm-workspace`），不進 React Router / Workers bundle；Windows CI 於該目錄執行 `npm install` + `npm run pack:win`。
+- **安全**：`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`；`preload.mjs` 僅暴露唯讀 `portalDesktop.version`。
+- **URL**：啟動 URL 與導航 allowlist 來自 `config/deployment-urls.mjs`（`PORTAL_APP_URL`）與 `config/desktop-allowlist.mjs`；外部 origin 以 `shell.openExternal` 開啟。
+- **離線**：載入失敗 → `desktop/src/offline.html`。
+- **建置**：`pnpm --filter @ai-search-portal/desktop run pack:win`；CI：`.github/workflows/desktop-windows.yml`（`workflow_dispatch` + `desktop/**` 變更）上傳 `.exe` artifact。
+- **測試**：`scripts/desktop-allowlist.test.ts`。
+
 ## 4.1 Cross-app deployment URLs
 
 - **Module**: `config/deployment-urls.mjs`（腳本與 app 共用；`config/plinth-storefront.mjs` 僅 re-export）。
-- **Env（可選）**：`AI_SEARCH_BASE_URL` / `PUBLIC_AI_SEARCH_BASE_URL`、`STOREFRONT_BASE_URL` / `PUBLIC_STOREFRONT_BASE_URL`、`EVENT_PORTAL_BASE_URL` / `PUBLIC_EVENT_PORTAL_BASE_URL`。尾端 `/` 以字串 `endsWith` 迴圈剥除（無 ReDoS regex）。
+- **Env（可選）**：`AI_SEARCH_BASE_URL` / `PUBLIC_AI_SEARCH_BASE_URL`、`STOREFRONT_BASE_URL` / `PUBLIC_STOREFRONT_BASE_URL`、`EVENT_PORTAL_BASE_URL` / `PUBLIC_EVENT_PORTAL_BASE_URL`、`PORTAL_APP_URL` / `PUBLIC_PORTAL_APP_URL`（Electron + 本機 dev 預設 `http://localhost:5173`）。尾端 `/` 以字串 `endsWith` 迴圈剥除（無 ReDoS regex）。
 - **路徑常數**：`STOREFRONT_SHOP_PATH = '/shop'`；店鋪 browse 為 `buildStorefrontShopUrl(locale)` → `/{locale}/shop`（**禁止** `/market`）。
 - **商品深鏈**：`buildStorefrontWorksUrl(locale, id|slug)`；catalog 列 `shopHref` 由 `app/shared/services/plinth-storefront-url.server.ts` 執行期組裝，不信賴 JSON 內硬編碼 origin。
 - **Workers**：`wrangler.jsonc` `vars` 含上述 base URL 預設值；見 `.env.example`。
@@ -219,16 +244,19 @@ flowchart LR
 
 以下指令於 **Node 24.22.1**（`.nvmrc`）環境執行通過（本 PR 驗證 run）。
 
-| 指令                                                    | 用途                                                              | 本 run 結果                                                                      |
-| ------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `pnpm run build:contracts && pnpm run build:agent-core` | 產生 `packages/*/dist`（typecheck/lint 前置）                     | 成功                                                                             |
-| `pnpm run pr-gate`                                      | build + test + lint:ci（push 前單一入口）                         | 成功                                                                             |
-| `pnpm run test`                                         | Vitest 單元/路由 + governance-domain + agent-core + agent-runtime | **387** app + **24** governance-domain + **59** agent-core + **3** agent-runtime |
-| `pnpm run lint:ci`                                      | filenames、handlers、openapi、eslint strict、typecheck            | 成功                                                                             |
-| `pnpm run eval:offline`                                 | `labs/eval-runner` golden                                         | **15/15** passed（`reports/eval-2026-12-18.json`）                               |
-| `pnpm exec playwright test e2e/api-tracing.spec.ts`     | API tracing E2E                                                   | **2/2** passed                                                                   |
+| 指令                                                              | 用途                                                                              | 本 run 結果                                                                      |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm run build:contracts && pnpm run build:agent-core`           | 產生 `packages/*/dist`（typecheck/lint 前置）                                     | 成功                                                                             |
+| `pnpm run pr-gate`                                                | build + test + lint:ci（push 前單一入口）                                         | 成功                                                                             |
+| `pnpm run test`                                                   | Vitest 單元/路由 + governance-domain + agent-core + agent-runtime                 | **387** app + **24** governance-domain + **59** agent-core + **3** agent-runtime |
+| `pnpm run lint:ci`                                                | filenames、handlers、openapi、eslint strict、typecheck                            | 成功                                                                             |
+| `pnpm run eval:offline`                                           | `labs/eval-runner` golden                                                         | **15/15** passed（`reports/eval-2026-12-18.json`）                               |
+| `pnpm exec playwright test e2e/api-tracing.spec.ts`               | API tracing E2E                                                                   | **2/2** passed                                                                   |
+| `pnpm run repro:search-timeout`                                   | Catalog search 逾時 harness → `content/case-studies/search-timeout-incident.json` | 實測 before/after（約 11s）                                                      |
+| `pnpm exec playwright test e2e/case-study-search-timeout.spec.ts` | 案例頁 + footer 連結                                                              | **1/1** passed                                                                   |
+| `pnpm exec vitest run scripts/desktop-allowlist.test.ts`          | Electron allowlist                                                                | **1/1** passed                                                                   |
 
-其他常用指令（見 `package.json`）：`pnpm run test:e2e`、`pnpm run test:policies`、`pnpm run smoke:workers`、`pnpm run debug:chat-stages`。
+其他常用指令（見 `package.json`）：`pnpm run test:e2e`、`pnpm run test:policies`、`pnpm run smoke:workers`、`pnpm run debug:chat-stages`；桌面建置 `pnpm --filter @ai-search-portal/desktop run pack:win`（Windows）。
 
 ---
 
@@ -247,5 +275,6 @@ flowchart LR
 
 - `docs/architecture/system-overview.md`、`docs/architecture/repo-layers.md`
 - `docs/conventions/data-test-driven.md`、`docs/conventions/error-handling.md`
-- `docs/case-studies/ai-search-timeout.md`
+- `docs/case-studies/ai-search-timeout.md`（chat SSE）
+- `/case-study/search-timeout`（catalog search 跨層 trace + harness artifact）
 - `AGENTS.md`、`AGENT_CAPABILITIES.md`

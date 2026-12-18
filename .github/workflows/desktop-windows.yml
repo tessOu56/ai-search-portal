@@ -1,0 +1,49 @@
+name: Desktop Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop/**"
+      - "config/deployment-urls.mjs"
+      - "config/desktop-allowlist.mjs"
+    tags:
+      - "desktop-v*"
+
+jobs:
+  build-exe:
+    name: Package Windows .exe
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows installer and portable exe
+        working-directory: desktop
+        env:
+          PORTAL_APP_URL: https://ai.tess-portfolio.workers.dev
+        run: npm run pack:win
+
+      - name: Upload desktop artifacts
+        uses: actions/upload-artifact@ea165b8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-search-portal-windows
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.msi
+          if-no-files-found: error

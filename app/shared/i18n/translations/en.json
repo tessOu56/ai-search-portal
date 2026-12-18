@@ -162,6 +162,7 @@
   "chat.badge.mock": "Mock agent — no live LLM",
   "chat.badge.live_llm": "Live LLM",
   "chat.badge.offline_fixture": "Demo data",
+  "footer.case_study_search_timeout": "Search timeout case study",
   "footer.vitals": "Web Vitals",
   "banner.sample.title": "Sample workspace · synthetic Metalcraft data",
   "banner.sample.body": "Metalcraft and Plinth are fictional. All people, orders, and metrics are synthetic. This catalog demonstrates access governance only.",

@@ -18,6 +18,7 @@ const extraHandlerFiles = [
   "metadata-handlers.ts",
   "context-handlers.ts",
   "knowledge-handlers.ts",
+  "catalog-handlers.ts",
 ];
 
 function getApiPathPrefixes() {
