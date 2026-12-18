@@ -89,12 +89,12 @@ flowchart LR
 
 ### 3.3 治理資料面
 
-| 關注點              | 儲存模式                                | 程式位置                                                                    |
-| ------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
-| Access applications | D1（Workers + `PORTAL_DB`）或 in-memory | `app/services/access-request-store.server.ts`、`packages/governance-domain` |
-| Audit events        | memory + optional JSONL + D1 同步       | `app/services/audit-log.server.ts`                                          |
-| Policy evaluation   | OPA bundle / mock                       | `app/services/access-policy.server.ts`、`pnpm run test:policies`            |
-| Idempotency         | in-memory key → application id          | `rememberIdempotencyKey` / `resolveIdempotencyKey`                          |
+| 關注點              | 儲存模式                                | 程式位置                                                                             |
+| ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
+| Access applications | D1（Workers + `PORTAL_DB`）或 in-memory | `app/services/access-request-store.server.ts`、`packages/governance-domain`          |
+| Audit events        | memory + optional JSONL + D1 同步       | `app/services/audit-log.server.ts`                                                   |
+| Policy evaluation   | OPA bundle / mock                       | `app/services/access-policy.server.ts`、`pnpm run test:policies`                     |
+| Idempotency         | D1 `idempotency_keys` 或 in-memory      | `rememberIdempotencyKeyAsync` / `resolveIdempotencyKeyAsync`（`D1IdempotencyIndex`） |
 
 匯出：`GET /api/audit?format=csv|json`、`GET /api/metadata/access-requests?format=...`（requester 僅能匯出自己的列）。
 
@@ -122,7 +122,17 @@ flowchart LR
 **取捨**：
 
 - Cursor 模式目前對 audit/access 採 **讀取上限後 filter**（demo 規模；D1 全表 cap 5k audit rows），非 DB 原生 keyset；換取與 in-memory seed 一致、實作可測
-- Legacy `GET /api/audit?limit=` 仍允許大於 100（最大 500）；cursor mode 才強制 1–100
+- Legacy `GET /api/audit?limit=` 允許 1–500；`limit=0` 或非法值 → **400 `INVALID_LIMIT`**；cursor mode 強制 1–100
+
+### 3.5 後端讀取邊界與 Workers 耐久性（2026-12-18）
+
+| 能力                | 行為                                                                                                                            | 主要檔案                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Metadata API scope  | `GET /api/metadata/:assetId` 與 `.../lineage` 與 UI loader 一致：匿名僅 `public` classification；越權以 **404** 回應（防 IDOR） | `app/services/metadata-scope.server.ts`、`api.metadata.$assetId*.ts` |
+| Metadata rate limit | 與 knowledge 同級 bucket（60/min/IP）                                                                                           | `rate-limit.server.ts` → `metadata`                                  |
+| Access submit 耐久  | Workers 上 idempotency、draft、`access_request.submit` audit 皆走 D1 async 路徑                                                 | `access-request-store.server.ts`、`access-policy.server.ts`          |
+| D1 列損壞容錯       | `decision_json` / `terms_accepted_json` 解析失敗列略過，不拖垮整次 list                                                         | `packages/governance-domain/src/d1-repository.ts`                    |
+| Pack cookie         | `POST` pack-select 僅接受 `sanitizePackId` 白名單                                                                               | `api.context.pack-select.ts`                                         |
 
 **除錯**：
 
@@ -209,14 +219,14 @@ flowchart LR
 
 以下指令於 **Node 24.22.1**（`.nvmrc`）環境執行通過（本 PR 驗證 run）。
 
-| 指令                                                    | 用途                                                              | 本 run 結果                                                       |
-| ------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `pnpm run build:contracts && pnpm run build:agent-core` | 產生 `packages/*/dist`（typecheck/lint 前置）                     | 成功                                                              |
-| `pnpm run pr-gate`                                      | build + test + lint:ci（push 前單一入口）                         | 成功                                                              |
-| `pnpm run test`                                         | Vitest 單元/路由 + governance-domain + agent-core + agent-runtime | **369** tests passed（83 + 14 + 59 + … vitest 檔案統計見 CI log） |
-| `pnpm run lint:ci`                                      | filenames、handlers、openapi、eslint strict、typecheck            | 成功                                                              |
-| `pnpm run eval:offline`                                 | `labs/eval-runner` golden                                         | **15/15** passed（`reports/eval-2026-12-18.json`）                |
-| `pnpm exec playwright test e2e/api-tracing.spec.ts`     | API tracing E2E                                                   | **2/2** passed                                                    |
+| 指令                                                    | 用途                                                              | 本 run 結果                                                                      |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm run build:contracts && pnpm run build:agent-core` | 產生 `packages/*/dist`（typecheck/lint 前置）                     | 成功                                                                             |
+| `pnpm run pr-gate`                                      | build + test + lint:ci（push 前單一入口）                         | 成功                                                                             |
+| `pnpm run test`                                         | Vitest 單元/路由 + governance-domain + agent-core + agent-runtime | **387** app + **24** governance-domain + **59** agent-core + **3** agent-runtime |
+| `pnpm run lint:ci`                                      | filenames、handlers、openapi、eslint strict、typecheck            | 成功                                                                             |
+| `pnpm run eval:offline`                                 | `labs/eval-runner` golden                                         | **15/15** passed（`reports/eval-2026-12-18.json`）                               |
+| `pnpm exec playwright test e2e/api-tracing.spec.ts`     | API tracing E2E                                                   | **2/2** passed                                                                   |
 
 其他常用指令（見 `package.json`）：`pnpm run test:e2e`、`pnpm run test:policies`、`pnpm run smoke:workers`、`pnpm run debug:chat-stages`。
 

@@ -24,6 +24,7 @@ import {
   createAccessRequestStore,
   D1AccessRequestRepository,
   type D1Database,
+  D1IdempotencyIndex,
   nextStatus,
   permissionFor,
   reviewActionForDecision,
@@ -69,6 +70,32 @@ export function resolveIdempotencyKey(
   key: string
 ): AccessApplicationContract | null {
   return store.resolveIdempotencyKey(key);
+}
+
+export async function resolveIdempotencyKeyAsync(
+  key: string,
+  context?: unknown
+): Promise<AccessApplicationContract | null> {
+  const db = getD1FromContext(context);
+  if (db) {
+    const requestId = await new D1IdempotencyIndex(db).resolve(key);
+    if (!requestId) return null;
+    return getAccessApplicationAsync(requestId, context);
+  }
+  return store.resolveIdempotencyKey(key);
+}
+
+export async function rememberIdempotencyKeyAsync(
+  key: string,
+  requestId: string,
+  context?: unknown
+): Promise<void> {
+  const db = getD1FromContext(context);
+  if (db) {
+    await new D1IdempotencyIndex(db).remember(key, requestId);
+    return;
+  }
+  store.rememberIdempotencyKey(key, requestId);
 }
 
 export function listAccessApplications(filter?: {

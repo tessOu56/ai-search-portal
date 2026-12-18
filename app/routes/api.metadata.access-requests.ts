@@ -5,8 +5,8 @@ import {
   submitMetadataAccessRequestAsync,
 } from "~/services/access-policy.server";
 import {
-  rememberIdempotencyKey,
-  resolveIdempotencyKey,
+  rememberIdempotencyKeyAsync,
+  resolveIdempotencyKeyAsync,
 } from "~/services/access-request-store.server";
 import { queryAccessApplicationsForHttp } from "~/services/governance-list.server";
 import {
@@ -141,7 +141,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
   const idempotencyKey = request.headers.get("Idempotency-Key")?.trim();
   if (idempotencyKey) {
-    const existing = resolveIdempotencyKey(idempotencyKey);
+    const existing = await resolveIdempotencyKeyAsync(idempotencyKey, context);
     if (existing?.decision) {
       const body = submitAccessResponseSchema.parse({
         data: {
@@ -180,7 +180,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (!result.ok) return submitFailureResponse(request, result);
 
   if (idempotencyKey) {
-    rememberIdempotencyKey(idempotencyKey, result.data.requestId);
+    await rememberIdempotencyKeyAsync(
+      idempotencyKey,
+      result.data.requestId,
+      context
+    );
   }
 
   const requestId = resolveHttpRequestId(request);

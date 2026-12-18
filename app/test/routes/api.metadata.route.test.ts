@@ -58,6 +58,17 @@ describe("GET /api/metadata", () => {
 });
 
 describe("GET /api/metadata/:assetId", () => {
+  it("returns 404 for out-of-scope assets when anonymous", async () => {
+    const response = await asResponse(
+      assetLoader(
+        asLoader(`http://localhost/api/metadata/${CUSTOMERS}`, {
+          assetId: CUSTOMERS,
+        })
+      )
+    );
+    expect(response.status).toBe(404);
+  });
+
   it("returns the customer_profile asset", async () => {
     const response = await asResponse(
       assetLoader(
@@ -93,6 +104,17 @@ describe("GET /api/metadata/:assetId", () => {
 });
 
 describe("GET /api/metadata/:assetId/lineage", () => {
+  it("returns 404 for out-of-scope assets when anonymous", async () => {
+    const response = await asResponse(
+      lineageLoader(
+        asLoader(`http://localhost/api/metadata/${CUSTOMERS}/lineage`, {
+          assetId: CUSTOMERS,
+        })
+      )
+    );
+    expect(response.status).toBe(404);
+  });
+
   it("returns upstream/downstream for customer_profile", async () => {
     const response = await asResponse(
       lineageLoader(

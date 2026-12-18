@@ -8,7 +8,10 @@ import {
   createAccessApplication,
   createAccessApplicationAsync,
 } from "~/services/access-request-store.server";
-import { appendAuditEvent } from "~/services/audit-log.server";
+import {
+  appendAuditEvent,
+  appendAuditEventAsync,
+} from "~/services/audit-log.server";
 import { getMetadataAsset } from "~/services/metadata.server";
 
 export type EvaluateAccessInput = {
@@ -83,6 +86,56 @@ function submitDraftAccessRequest(args: {
     decision: args.decision,
     termsAccepted: asset.termsOfUse,
   });
+  return {
+    ok: true as const,
+    status: 201,
+    data: {
+      requestId,
+      status: "draft" as const,
+      decision: args.decision,
+      auditLogged: false,
+    },
+  };
+}
+
+async function submitDraftAccessRequestAsync(
+  args: {
+    assetId: string;
+    purpose: EvaluateAccessInput["purpose"];
+    role?: EvaluateAccessInput["role"];
+    packId?: string;
+    requesterId?: string;
+    decision: PolicyDecisionContract;
+  },
+  context?: unknown
+) {
+  const requestId = randomUUID();
+  const asset = getMetadataAsset(args.assetId, args.packId);
+  const role = args.role ?? "analyst";
+  const requesterId = args.requesterId ?? `requester:${role}`;
+  if (!asset) {
+    return {
+      ok: false as const,
+      status: 404,
+      error: "Asset not found",
+      decision: args.decision,
+    };
+  }
+  await createAccessApplicationAsync(
+    {
+      id: requestId,
+      assetId: args.assetId,
+      assetName: asset.name,
+      purpose: args.purpose,
+      role,
+      requesterId,
+      status: "draft",
+      owner: asset.owner,
+      decision: args.decision,
+      termsAccepted: asset.termsOfUse,
+    },
+    context
+  );
   return {
     ok: true as const,
     status: 201,
@@ -214,14 +267,17 @@ export async function submitMetadataAccessRequestAsync(
   });
 
   if (args.asDraft) {
-    return submitDraftAccessRequest({
-      assetId: args.assetId,
-      purpose: args.purpose,
-      role: args.role,
-      packId: args.packId,
-      requesterId: args.requesterId,
-      decision,
-    });
+    return submitDraftAccessRequestAsync(
+      {
+        assetId: args.assetId,
+        purpose: args.purpose,
+        role: args.role,
+        packId: args.packId,
+        requesterId: args.requesterId,
+        decision,
+      },
+      context
+    );
   }
 
   if (decision.need_approval && !args.approved) {
@@ -273,16 +329,19 @@ export async function submitMetadataAccessRequestAsync(
   }
 
   const auditLogged = decision.require_audit
-    ? appendAuditEvent({
-        action: "access_request.submit",
-        actor: { role, id: requesterId },
-        resource: { type: "metadata_asset", id: args.assetId },
-        decisionId: decision.decision_id,
-        requestId,
-        outcome: status,
-        requireAudit: decision.require_audit,
-        reasons: decision.reasons,
-      }) !== null
+    ? (await appendAuditEventAsync(
+        {
+          action: "access_request.submit",
+          actor: { role, id: requesterId },
+          resource: { type: "metadata_asset", id: args.assetId },
+          decisionId: decision.decision_id,
+          requestId,
+          outcome: status,
+          requireAudit: decision.require_audit,
+          reasons: decision.reasons,
+        },
+        context
+      )) !== null
     : false;
 
   return {

@@ -61,29 +61,35 @@ interface AccessRequestRow {
   terms_accepted_json: string | null;
 }
 
-function rowToContract(row: AccessRequestRow): AccessApplicationContract {
-  const decision = row.decision_json
-    ? (JSON.parse(row.decision_json) as PolicyDecisionContract)
-    : undefined;
-  const termsAccepted = row.terms_accepted_json
-    ? (JSON.parse(row.terms_accepted_json) as string[])
-    : undefined;
+function rowToContract(
+  row: AccessRequestRow
+): AccessApplicationContract | null {
+  try {
+    const decision = row.decision_json
+      ? (JSON.parse(row.decision_json) as PolicyDecisionContract)
+      : undefined;
+    const termsAccepted = row.terms_accepted_json
+      ? (JSON.parse(row.terms_accepted_json) as string[])
+      : undefined;
 
-  return accessApplicationSchema.parse({
-    id: row.id,
-    assetId: row.asset_id,
-    assetName: row.asset_name,
-    purpose: row.purpose,
-    role: row.role,
-    requesterId: row.requester_id,
-    status: row.status,
-    permissionStatus: row.permission_status,
-    owner: row.owner,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    decision,
-    termsAccepted,
-  });
+    return accessApplicationSchema.parse({
+      id: row.id,
+      assetId: row.asset_id,
+      assetName: row.asset_name,
+      purpose: row.purpose,
+      role: row.role,
+      requesterId: row.requester_id,
+      status: row.status,
+      permissionStatus: row.permission_status,
+      owner: row.owner,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      decision,
+      termsAccepted,
+    });
+  } catch {
+    return null;
+  }
 }
 
 function contractToRow(contract: AccessApplicationContract): Omit<
@@ -128,7 +134,7 @@ export class D1AccessRequestRepository implements AccessRequestRepository {
       .first<AccessRequestRow>();
 
     if (!row) return null;
-    return rowToContract(row);
+    return rowToContract(row) ?? null;
   }
 
   list(_filter?: AccessApplicationListFilter): AccessApplicationContract[] {
@@ -170,7 +176,9 @@ export class D1AccessRequestRepository implements AccessRequestRepository {
     );
     const result = await boundStmt.all<AccessRequestRow>();
 
-    return result.results.map(rowToContract);
+    return result.results
+      .map(rowToContract)
+      .filter((row): row is AccessApplicationContract => row !== null);
   }
 
   save(_record: AccessApplicationContract): void {

@@ -182,6 +182,7 @@ export const RATE_LIMITS = {
   chat: { windowMs: DEFAULT_WINDOW_MS, max: DEFAULT_MAX },
   mcp: { windowMs: DEFAULT_WINDOW_MS, max: 30 },
   knowledge: { windowMs: DEFAULT_WINDOW_MS, max: 60 },
+  metadata: { windowMs: DEFAULT_WINDOW_MS, max: 60 },
   governanceWrite: { windowMs: DEFAULT_WINDOW_MS, max: 40 },
   audit: { windowMs: DEFAULT_WINDOW_MS, max: 30 },
   auth: { windowMs: DEFAULT_WINDOW_MS, max: 20 },
@@ -197,6 +198,8 @@ function specForBucket(bucket: RateLimitBucket) {
       return RATE_LIMITS.mcp;
     case "knowledge":
       return RATE_LIMITS.knowledge;
+    case "metadata":
+      return RATE_LIMITS.metadata;
     case "governanceWrite":
       return RATE_LIMITS.governanceWrite;
     case "audit":
