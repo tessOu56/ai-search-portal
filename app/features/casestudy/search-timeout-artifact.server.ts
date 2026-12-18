@@ -1,19 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
+import { searchTimeoutIncidentArtifactSchema } from "@ai-search-portal/contracts";
 
-import {
-  type SearchTimeoutIncidentArtifact,
-  searchTimeoutIncidentArtifactSchema,
-} from "@ai-search-portal/contracts";
+import searchTimeoutIncidentArtifact from "../../../content/case-studies/search-timeout-incident.json";
 
-const ARTIFACT_PATH = path.join(
-  process.cwd(),
-  "content",
-  "case-studies",
-  "search-timeout-incident.json"
-);
-
-export function loadSearchTimeoutIncidentArtifact(): SearchTimeoutIncidentArtifact {
-  const raw = fs.readFileSync(ARTIFACT_PATH, "utf8");
-  return searchTimeoutIncidentArtifactSchema.parse(JSON.parse(raw));
+/** Bundled at build time so Workers runtime does not rely on fs.readFileSync. */
+export function loadSearchTimeoutIncidentArtifact() {
+  return searchTimeoutIncidentArtifactSchema.parse(searchTimeoutIncidentArtifact);
 }
