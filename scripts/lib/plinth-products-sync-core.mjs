@@ -7,7 +7,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import path from "node:path";
 
-import { STOREFRONT_BASE } from "../../config/plinth-storefront.mjs";
+import {
+  buildStorefrontWorksUrl,
+  DEFAULT_STOREFRONT_LOCALE_EN,
+  DEFAULT_STOREFRONT_LOCALE_ZH_TW,
+} from "../../config/deployment-urls.mjs";
 
 export const ACCEPTANCE_PRODUCT_ID = "prod-mat-2";
 
@@ -144,10 +148,19 @@ export function buildMirrorProducts(bundle) {
       availability: availability(product),
       auctionEligible: Boolean(product.auctionEligible),
       auctionStatus: auctionStatus(product),
-      storefrontUrlEn: `${STOREFRONT_BASE}/en/works/${pathId}`,
-      storefrontUrlZhTw: `${STOREFRONT_BASE}/zh-TW/works/${pathId}`,
+      storefrontUrlEn: buildStorefrontWorksUrl(
+        DEFAULT_STOREFRONT_LOCALE_EN,
+        pathId
+      ),
+      storefrontUrlZhTw: buildStorefrontWorksUrl(
+        DEFAULT_STOREFRONT_LOCALE_ZH_TW,
+        pathId
+      ),
       mirroredFrom: "plinth-storefront",
-      mirrorSourceUrl: `${STOREFRONT_BASE}/en/works/${pathId}`,
+      mirrorSourceUrl: buildStorefrontWorksUrl(
+        DEFAULT_STOREFRONT_LOCALE_EN,
+        pathId
+      ),
       studioId: product.studioId,
       designerId: product.designerId,
       updatedAt: stableUpdatedAt,

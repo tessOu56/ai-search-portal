@@ -33,9 +33,11 @@ test.describe("homepage round-2 UX", () => {
     } else {
       await expect(page.getByText(/No applications yet/i)).toHaveCount(0);
       await expect(
-        page.locator(
-          '[data-testid="my-apis-application-card"][data-status="pending_approval"]'
-        ).first()
+        page
+          .locator(
+            '[data-testid="my-apis-application-card"][data-status="pending_approval"]'
+          )
+          .first()
       ).toBeVisible({ timeout: 15_000 });
     }
   });

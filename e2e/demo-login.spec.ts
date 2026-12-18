@@ -15,6 +15,10 @@ async function waitForHydration(page: Page) {
   });
 }
 
+function footerDemoLogout(page: Page) {
+  return page.getByRole("contentinfo").getByTestId("demo-logout");
+}
+
 async function assertNoHorizontalOverflow(page: Page) {
   const result = await page.evaluate(() => {
     const width = window.innerWidth;
@@ -53,7 +57,7 @@ test.describe("demo login", () => {
     await expect(page.getByTestId("demo-login-banner")).toBeVisible();
     await page.getByTestId("demo-login-requester").click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByTestId("demo-logout")).toBeVisible();
+    await expect(footerDemoLogout(page)).toBeVisible();
   });
 
   test("reviewer login lands on the review queue", async ({ page }) => {
@@ -64,6 +68,22 @@ test.describe("demo login", () => {
     await expect(
       page.getByRole("heading", { name: "Access review" })
     ).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("admin login lands on audit trail and shows top nav entry", async ({
+    page,
+  }) => {
+    await page.goto("/login", { waitUntil: WAIT_DOM });
+    await waitForHydration(page);
+    await page.getByTestId("demo-login-admin").click();
+    await expect(page).toHaveURL(/\/access-requests\/audit/);
+    await expect(page.getByTestId("topnav-admin-audit")).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.goto("/", { waitUntil: WAIT_DOM });
+    await expect(page.getByTestId("topnav-admin-audit")).toBeVisible({
+      timeout: 60_000,
+    });
   });
 
   test("login page shows role descriptions", async ({ page }) => {
@@ -152,7 +172,7 @@ test.describe("mobile Ask viewport", () => {
     await page.goto("/login", { waitUntil: WAIT_DOM });
     await waitForHydration(page);
     await page.getByTestId("demo-login-requester").click();
-    await expect(page.getByTestId("demo-logout")).toBeVisible({
+    await expect(footerDemoLogout(page)).toBeVisible({
       timeout: 30_000,
     });
     await page.goto(`/?q=${encodeURIComponent(PII_QUESTION)}`, {

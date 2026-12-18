@@ -3,14 +3,9 @@
  * Keep in sync with packages/agent-core/src/ecosystem-live-links.ts
  */
 
-export const NX_EVENT_PORTAL_LIVE =
-  "https://nx-event-portal.vercel.app/zh-TW/events";
-
-export const PLINTH_LOT_LIVE =
-  "https://metalcraft-storefront-eta.vercel.app/en/lots/lot-1";
-
-export const PLINTH_AUCTIONS_LIVE =
-  "https://metalcraft-storefront-eta.vercel.app/en/auctions";
-
-export const VUE_MOTION_LAB_LIVE =
-  "https://tessou56.github.io/vue-motion-sandbox/recipes";
+export {
+  NX_EVENT_PORTAL_EVENTS_LIVE as NX_EVENT_PORTAL_LIVE,
+  PLINTH_AUCTIONS_LIVE,
+  PLINTH_LOT_LIVE,
+  VUE_MOTION_LAB_LIVE,
+} from "../../config/deployment-urls.mjs";

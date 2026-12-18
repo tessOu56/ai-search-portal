@@ -68,6 +68,15 @@ describe("/login demo route", () => {
     }
   });
 
+  it("lands reviewer and admin on governance views when next is absent", async () => {
+    const reviewer = await postLogin({ intent: "enter", role: "reviewer" });
+    expect(reviewer.headers.get("Location")).toBe(
+      "/access-requests/review?sessionRole=owner"
+    );
+    const admin = await postLogin({ intent: "enter", role: "admin" });
+    expect(admin.headers.get("Location")).toBe("/access-requests/audit");
+  });
+
   it("rejects an invalid role", async () => {
     const response = await postLogin({ intent: "enter", role: "superuser" });
     expect(response.status).toBe(400);

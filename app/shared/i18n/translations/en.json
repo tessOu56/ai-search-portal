@@ -376,7 +376,7 @@
   "queryScope.hideDetail": "Hide scope detail",
   "queryScope.identity.anonymous": "Anonymous visitor",
   "queryScope.identity.signedIn": "Signed in · {role} (OPA {opa})",
-  "queryScope.desc.anonymous": "Anonymous mode searches public-tier catalog assets only. Sign in to browse internal, PII, and confidential metadata and to submit access requests.",
+  "queryScope.desc.anonymous": "Anonymous visitors can browse selected asset summaries; sign in to view restricted details or run permissioned actions.",
   "queryScope.desc.signedIn": "Signed-in mode can surface all classification tiers. Row-level data still follows policy decisions and approved requests.",
   "governance.export.aria": "Export governance records",
   "governance.export.json": "Export JSON",

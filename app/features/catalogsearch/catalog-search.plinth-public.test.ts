@@ -2,7 +2,9 @@ import { PLINTH_MIRROR_ACCEPTANCE_PRODUCT_ID } from "@ai-search-portal/contracts
 import { describe, expect, it } from "vitest";
 
 import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
+import { resolvePlinthStorefrontWorksUrl } from "~/shared/services/plinth-storefront-url.server";
 
+import { buildStorefrontShopUrl } from "../../../config/deployment-urls.mjs";
 import { getCatalogSearchViewModel } from "./catalog-search.server";
 
 const METALCRAFT_PACK = "metalcraft-studio";
@@ -56,6 +58,39 @@ describe("getCatalogSearchViewModel (scope=public Plinth)", () => {
     expect(model.results).toEqual([]);
     expect(model.relatedSuggestions).toEqual([]);
   });
+
+  const publicParams = {
+    packId: METALCRAFT_PACK,
+    scopeClassifications: ["public"] as const,
+    scopePublic: true as const,
+  };
+
+  it("uses /{locale}/shop for storefront browse (never /market)", () => {
+    expect(buildStorefrontShopUrl("en")).toMatch(/\/en\/shop$/);
+    expect(buildStorefrontShopUrl("zh-TW")).toMatch(/\/zh-TW\/shop$/);
+    expect(buildStorefrontShopUrl("en")).not.toContain("/market");
+  });
+
+  it.each(["ring", "925", "摺紋純銀戒指"] as const)(
+    "anonymous public search for %s returns Plinth products with storefront links",
+    (query) => {
+      const model = getCatalogSearchViewModel(query, publicParams);
+      expect(model.sourceCounts?.plinth).toBeGreaterThanOrEqual(1);
+      const plinthRow = model.results.find((r) => r.source === "plinth");
+      expect(plinthRow?.shopHref).toBeDefined();
+      expect(plinthRow?.shopHref).not.toContain("/market");
+      expect(plinthRow?.shopHref).toMatch(/\/works\//);
+
+      const hits = searchPackPlinthProducts(METALCRAFT_PACK, query, {
+        limit: 20,
+      });
+      expect(hits.length).toBeGreaterThanOrEqual(1);
+      const first = hits[0];
+      expect(first).toBeDefined();
+      if (!first) return;
+      expect(resolvePlinthStorefrontWorksUrl(first)).toMatch(/\/works\//);
+    }
+  );
 
   it("no-match keeps plinth-only counts with no knowledge fallback", () => {
     const model = getCatalogSearchViewModel("zzz-no-plinth-match-xyz", {

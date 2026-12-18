@@ -19,7 +19,7 @@ import { useI18n } from "~/shared/i18n/context";
 import { buildMetadataSearchUrl } from "~/shared/navigation";
 import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
-import { STOREFRONT_MARKET_URL_EN } from "../../../config/plinth-storefront.mjs";
+import { buildStorefrontShopUrl } from "../../../config/deployment-urls.mjs";
 import { resolveCatalogMatchBanner } from "./catalog-match-banner";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 import {
@@ -432,7 +432,9 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
 }
 
 function PlinthPublicEmptyAction({ model }: { model: CatalogSearchViewModel }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const storefrontLocale = locale === "en" ? "en" : "zh-TW";
+  const shopHref = buildStorefrontShopUrl(storefrontLocale);
   return (
     <div
       className="gap-space-12 flex flex-col items-center sm:flex-row"
@@ -455,7 +457,7 @@ function PlinthPublicEmptyAction({ model }: { model: CatalogSearchViewModel }) {
         </Link>
       </Button>
       <Button asChild size="sm" data-testid="plinth-public-empty-back-market">
-        <a href={STOREFRONT_MARKET_URL_EN} rel="noopener noreferrer">
+        <a href={shopHref} rel="noopener noreferrer">
           {t("catalog.plinth.empty.backToMarket")}
         </a>
       </Button>

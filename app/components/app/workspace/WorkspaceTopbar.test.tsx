@@ -8,6 +8,10 @@ import { WorkspaceTopbar } from "./WorkspaceTopbar";
 const APP_TITLE = "AI Search Portal";
 const nav = vi.hoisted(() => ({ pathname: "/", search: "" }));
 
+const rootData = vi.hoisted(() => ({
+  sessionAuthRole: null as "requester" | "reviewer" | "admin" | null,
+}));
+
 vi.mock("react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...props}>
@@ -21,6 +25,7 @@ vi.mock("react-router", () => ({
     ),
     vi.fn(),
   ],
+  useRouteLoaderData: () => rootData,
 }));
 
 vi.mock("~/components/ui/BrandMark", () => ({
@@ -35,6 +40,7 @@ vi.mock("~/shared/i18n/context", () => ({
         ["home.nav.ask", "Ask"],
         ["home.nav.overview", "Overview"],
         ["home.nav.switcher", "Workspace view"],
+        ["nav.audit-trail", "Audit trail"],
       ]);
       return labels.get(key) ?? key;
     },
@@ -44,6 +50,7 @@ vi.mock("~/shared/i18n/context", () => ({
 afterEach(() => {
   nav.pathname = "/";
   nav.search = "";
+  rootData.sessionAuthRole = null;
 });
 
 describe("WorkspaceTopbar", () => {
@@ -58,6 +65,28 @@ describe("WorkspaceTopbar", () => {
       "href",
       "/?view=dashboard"
     );
+  });
+
+  it("shows admin audit nav entry when signed in as admin", () => {
+    rootData.sessionAuthRole = "admin";
+    render(
+      <WorkspaceSessionProvider>
+        <WorkspaceTopbar />
+      </WorkspaceSessionProvider>
+    );
+    const link = screen.getByTestId("topnav-admin-audit");
+    expect(link).toHaveAttribute("href", "/access-requests/audit");
+    expect(link).toHaveTextContent("Audit trail");
+  });
+
+  it("hides admin audit nav entry for requester", () => {
+    rootData.sessionAuthRole = "requester";
+    render(
+      <WorkspaceSessionProvider>
+        <WorkspaceTopbar />
+      </WorkspaceSessionProvider>
+    );
+    expect(screen.queryByTestId("topnav-admin-audit")).toBeNull();
   });
 
   it("keeps brand on Ask home while asking", () => {

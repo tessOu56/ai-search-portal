@@ -184,6 +184,27 @@ flowchart LR
 
 ---
 
+## 4.1 Cross-app deployment URLs
+
+- **Module**: `config/deployment-urls.mjs`（腳本與 app 共用；`config/plinth-storefront.mjs` 僅 re-export）。
+- **Env（可選）**：`AI_SEARCH_BASE_URL` / `PUBLIC_AI_SEARCH_BASE_URL`、`STOREFRONT_BASE_URL` / `PUBLIC_STOREFRONT_BASE_URL`、`EVENT_PORTAL_BASE_URL` / `PUBLIC_EVENT_PORTAL_BASE_URL`。尾端 `/` 以字串 `endsWith` 迴圈剥除（無 ReDoS regex）。
+- **路徑常數**：`STOREFRONT_SHOP_PATH = '/shop'`；店鋪 browse 為 `buildStorefrontShopUrl(locale)` → `/{locale}/shop`（**禁止** `/market`）。
+- **商品深鏈**：`buildStorefrontWorksUrl(locale, id|slug)`；catalog 列 `shopHref` 由 `app/shared/services/plinth-storefront-url.server.ts` 執行期組裝，不信賴 JSON 內硬編碼 origin。
+- **Workers**：`wrangler.jsonc` `vars` 含上述 base URL 預設值；見 `.env.example`。
+
+## 4.2 Plinth 公開索引與搜尋
+
+- **語料**：`content/context-packs/metalcraft-studio/plinth-products.json`（`pnpm run sync:metalcraft-plinth-products` / `prebuild`）。
+- **`scope=public`**：`getCatalogSearchViewModel` → `getPlinthPublicCatalogSearchViewModel`，僅 Plinth mirror 列；關鍵字含 `925`、`ring`、CJK 品名（如 `摺紋純銀戒指`）。
+- **驗收查詢**（Vitest + Playwright）：`ring`、`925`、`摺紋純銀戒指` 各 ≥1 Plinth 結果且 `shopHref` 含 `/works/`。
+
+## 4.3 示範登入角色落地
+
+- **Reviewer**：無 `next` → `/access-requests/review?sessionRole=owner`（`app/routes/login.tsx`）。
+- **Admin**：無 `next` → `/access-requests/audit`；頂欄 `data-testid="topnav-admin-audit"`（`WorkspaceTopbar`）。
+
+---
+
 ## 5. Quality Gates & Verification Commands
 
 以下指令於 **Node 24.22.1**（`.nvmrc`）環境執行通過（本 PR 驗證 run）。
