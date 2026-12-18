@@ -156,6 +156,8 @@
   "chat.requestId.label": "請求 ID",
   "chat.requestId.copy": "複製",
   "chat.requestId.copied": "已複製",
+  "diagnostics.error.title": "請求失敗",
+  "diagnostics.error.noRequestId": "未取得關聯 ID。請重試或查看 /api/health。",
   "chat.retry": "重試 AI 問答",
   "chat.badge.mock": "Mock agent——非真實 LLM",
   "chat.badge.live_llm": "Live LLM",

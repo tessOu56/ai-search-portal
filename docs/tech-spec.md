@@ -1,0 +1,187 @@
+# As-Built Technical Product Specification — ai-search-portal
+
+**類型**：reference（as-built, code-first）  
+**語言**：繁體中文敘述 + English 技術名詞  
+**權威來源**：本文件僅描述本 repo 內可驗證的程式、路由、套件與指令；產品路線與票務 SSOT 不在此 repo（見 `AGENTS.md`、`docs/RESUME-DEMO.md`）。
+
+---
+
+## 1. Product Scope & System Architecture
+
+### 1.1 產品範圍
+
+`ai-search-portal` 是 **資訊系統聚合入口（portal skeleton）**：在單一 React Router 應用中提供：
+
+- **AI 工作區 / LUI chat**（離線 `@ai-search-portal/agent-core` fixture 或選用之 `AGENT_RUNTIME_URL` 分散式 SSE）
+- **企業型 catalog / metadata 搜尋與資產詳情**（context pack 驅動）
+- **治理（governance）**：OPA 政策評估、HITL access request 生命週期、audit 匯出
+- **開發者 / marketing 頁面**（design system、`@is_tess/components`）
+
+預設開發與 CI **mock-first、可完全離線**；真實 LLM、外部 Items API、Langfuse 等皆為 opt-in（`AGENTS.md` Cursor Cloud 小節）。
+
+### 1.2 執行拓撲（as-built）
+
+| Plane                                            | 技術                                                                             | 進入點 / 設定                                                                                  |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Primary BFF + UI**                             | React Router 7 Framework Mode、Vite 8、React 19                                  | `pnpm run dev` → `http://localhost:5173/`；路由 `app/routes/*`                                 |
+| **Cloudflare Workers（選用 production target）** | `wrangler.jsonc`、`workers/app.ts`、D1 binding `PORTAL_DB`                       | `pnpm run preview` / `pnpm run deploy`；`isWorkersRuntime()`（`app/shared/runtime.server.ts`） |
+| **Agent runtime（選用）**                        | `services/agent-runtime` Hono SSE                                                | `pnpm run dev:agent`（port 3002）；`AGENT_RUNTIME_URL` 設定時 BFF chat 轉發                    |
+| **Hono API（選用 / OpenAPI 參考）**              | `services/ai-search-api`                                                         | `pnpm run dev:api`（port 3001）；路徑集見 `specs/api/live-surface.yaml` `honoPaths`            |
+| **Workspace packages**                           | `packages/shared-contracts`、`packages/agent-core`、`packages/governance-domain` | `pnpm run build:contracts` 等；契約 Zod SoT                                                    |
+
+```mermaid
+flowchart LR
+  Browser["Browser"]
+  BFF["Remix BFF app/routes/api.*"]
+  AgentCore["@ai-search-portal/agent-core in-process"]
+  AgentRT["agent-runtime optional"]
+  Gov["governance-domain + D1 or memory"]
+  Browser --> BFF
+  BFF --> AgentCore
+  BFF -.->|AGENT_RUNTIME_URL| AgentRT
+  BFF --> Gov
+```
+
+### 1.3 Monorepo 與五層目錄
+
+對齊 `docs/architecture/repo-layers.md`：
+
+- **app**：`app/routes/*`（thin）、`app/root.tsx`、`app/entry.server.tsx`
+- **features**：`app/features/*`（`*.hooks.ts` / `*.server.ts`）
+- **components**：`app/components/{ui,shared,app}/*`
+- **services**：`app/services/*`、`app/shared/*`（contracts re-export、`app/shared/api/paths.ts`）
+- **infra（輕量）**：`labs/observability/*`、Sentry 掛點（`@sentry/react-router` dependency）
+
+---
+
+## 2. Feature-to-Technology Matrix
+
+| Shipped 能力             | Frontend（檔案）                                                                             | Backend / Service / Data（檔案）                                                                                    | 選型與取捨                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Workspace chat + SSE     | `app/components/shared/chat/ChatInterface.tsx`、`AssistantTurn.tsx`、`ChatRequestIdCopy.tsx` | `app/routes/api.chat.ts`、`app/services/chat-gateway.server.ts`、`packages/agent-core/src/stream.ts`                | EventSource 無法帶 header → `requestId` query + `X-Request-Id` echo；離線預設避免 LLM 成本與密鑰             |
+| Catalog / knowledge 搜尋 | `app/features/catalogsearch/*`、`app/routes/catalog-search._index.tsx`                       | `app/services/knowledge-search.server.ts`、`app/routes/api.knowledge.search.ts`、`content/context-packs/*`          | Context pack 為可版本化語料；knowledge API 暫 Zod-only（`docs/product/metalcraft-knowledge.md`）             |
+| Metadata 資產瀏覽        | `app/features/metadata/MetadataAssetDetailView.tsx`                                          | `app/services/metadata.server.ts`、`app/routes/api.metadata*.ts`、`app/routes/metadata.$assetId.tsx`                | 詳情頁 loader 厚、API 薄；存取申請可走 Remix action 或 JSON BFF                                              |
+| Access request / review  | `app/features/accessrequests/AccessRequestPanels.tsx`                                        | `app/services/access-policy.server.ts`、`app/services/access-request-store.server.ts`、`packages/governance-domain` | OPA 評估 + 狀態機；Workers 上 D1，否則 in-memory seed（`app/test/datasets/v1/governance-applications.json`） |
+| Audit 查詢 / 匯出        | `app/components/shared/governance/GovernanceExportActions.tsx`（等）                         | `app/routes/api.audit.ts`、`app/services/audit-log.server.ts`                                                       | Admin-only；`format=csv                                                                                      | json`attachment；memory + 可選`AUDIT_LOG_PATH` JSONL |
+| Auth session             | `app/routes/login.tsx`                                                                       | `app/routes/api.auth.session.ts`、`app/services/auth.server.ts`                                                     | Fail-closed：`ADMIN_API_TOKEN` 必填；Bearer ↔ `portal_session` cookie                                        |
+| Runtime diagnostics      | `app/components/shared/diagnostics/ApiErrorDiagnostics.tsx`                                  | `app/routes/api.health.ts`、`app/shared/observability/runtime-diagnostics.server.ts`                                | 不回傳 secret；`Cache-Control: no-store`                                                                     |
+| MCP gateway（demo）      | —                                                                                            | `app/routes/api.mcp.gateway.ts`                                                                                     | Rate limit + HITL token；mock handlers `app/test/metadata-handlers.ts`                                       |
+| Offline eval golden      | —                                                                                            | `labs/eval-runner`、`pnpm run eval:offline`                                                                         | 報告 `reports/eval-*.json`                                                                                   |
+
+---
+
+## 3. Auth, RBAC, Permission Scope & Governance Data Plane
+
+### 3.1 身分邊界（不得由 request body 冒充）
+
+- **契約**：`packages/shared-contracts/src/auth.contract.ts`（`principalSchema`、`authRoleSchema`）
+- **實作**：`app/services/auth.server.ts`
+  - Bearer token 對應 `admin` / `reviewer` / `requester`
+  - 未設定 `ADMIN_API_TOKEN` → **503 `AUTH_NOT_CONFIGURED`**（fail-closed）
+  - Session cookie：`SESSION_COOKIE_NAME = portal_session`
+
+### 3.2 RBAC 與路由守門
+
+- **共用守門**：`app/services/route-guard.server.ts` — `requirePrincipal(request, roles?)`、`rejectIfRateLimited`
+- **Audit**：`app/routes/api.audit.ts` — **admin only**
+- **Review**：`assertCanApproveApplication`（`app/services/auth.server.ts`）+ SoD（不可自審）
+- **Rate limit**：`app/services/rate-limit.server.ts`（in-memory；`RATE_LIMIT_DISABLED=1` 測試用）
+
+### 3.3 治理資料面
+
+| 關注點              | 儲存模式                                | 程式位置                                                                    |
+| ------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| Access applications | D1（Workers + `PORTAL_DB`）或 in-memory | `app/services/access-request-store.server.ts`、`packages/governance-domain` |
+| Audit events        | memory + optional JSONL + D1 同步       | `app/services/audit-log.server.ts`                                          |
+| Policy evaluation   | OPA bundle / mock                       | `app/services/access-policy.server.ts`、`pnpm run test:policies`            |
+| Idempotency         | in-memory key → application id          | `rememberIdempotencyKey` / `resolveIdempotencyKey`                          |
+
+匯出：`GET /api/audit?format=csv|json`、`GET /api/metadata/access-requests?format=...`（requester 僅能匯出自己的列）。
+
+---
+
+## 4. Observability, Request Tracing & Root-Cause Debugging
+
+### 4.1 Correlation id 契約
+
+- **Header**：`X-Request-Id`（常數 `CHAT_REQUEST_ID_HEADER`，`packages/shared-contracts/src/chat-request-id.ts`）
+- **解析**：`resolveChatRequestId` / `resolveHttpRequestId`（`app/shared/observability/request-id.server.ts`）
+- **結構化錯誤 JSON**：`structuredApiErrorSchema` — `{ error, code, requestId, timestamp }`（`packages/shared-contracts/src/observability.contract.ts`）
+- **集中回應 helper**：`jsonApiResponse`、`jsonStructuredErrorResponse`；auth / rate-limit / JSON body 錯誤已接入
+
+### 4.2 Chat 路徑（既有 + 延伸）
+
+1. Browser 產生 UUID → `GET /api/chat?requestId=...`
+2. `api.chat.ts` 記錄 `{"type":"chat.request",...}` 並在 SSE 回應 echo header
+3. `agent-core` 在 `meta` / `final` 事件帶 `requestId`；tool HTTP 帶 `X-Request-Id`（`packages/agent-core/src/tools/execute.ts`）
+4. 案例說明：`docs/case-studies/ai-search-timeout.md`
+
+### 4.3 Governance / Audit API 路徑
+
+1. 客戶端 `app/lib/governance-client.ts` 預設送 `X-Request-Id`
+2. 失敗時回應含 `structuredApiErrorSchema`（401/403/429/413 等）
+3. `logApiCorrelation` 結構化 log（無 PII）：例如 `api.access_request.submit`、`api.audit.list`
+4. Audit 審核原因可含 `http_correlation:<uuid>`（`app/routes/api.metadata.access-requests.$requestId.review.ts`）
+
+### 4.4 Runtime diagnostics
+
+`GET /api/health`（`app/routes/api.health.ts`）回傳：
+
+- `runtime.plane`：`node` | `workers`
+- `runtime.storageMode`：`d1` | `memory` | `memory_jsonl`
+- `runtime.authMode`：`bearer_and_session` | `not_configured`
+- `runtime.agentMode`：`live_llm` | `offline_fixture`（依 `AGENT_RUNTIME_URL`）
+
+### 4.5 UI 端排錯
+
+| 情境                      | UI                                      | 檔案                                                          |
+| ------------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| Chat 逾時 / 失敗          | 可複製 request id                       | `ChatRequestIdCopy.tsx`、`AiFallbackPanel.tsx`                |
+| Metadata 表單 action 失敗 | `ApiErrorDiagnostics` + `correlationId` | `MetadataAssetDetailView.tsx`、`metadata.$assetId.tsx` action |
+| 程式化 fetch              | `parseApiErrorResponse`                 | `app/shared/api/parse-api-error.ts`                           |
+
+### 4.6 建議排錯流程（playbook）
+
+1. 從 UI 複製 **Request ID**（或 Remix action 的 `correlationId`）
+2. 對照瀏覽器 Network / 伺服器 log 中相同 `requestId`
+3. Chat 問題：搜尋 `chat.request` / `chat.request.complete` JSON log
+4. 治理問題：查 `api.access_request.*` log → `app/services/audit-log.server.ts` / `GET /api/audit`（admin）
+5. 確認執行平面：`GET /api/health`（agentMode、storageMode、authMode）
+6. 離線回歸：`pnpm run eval:offline` 對照 golden trace
+
+---
+
+## 5. Quality Gates & Verification Commands
+
+以下指令於 **Node 24.22.1**（`.nvmrc`）環境執行通過（本 PR 驗證 run）。
+
+| 指令                                                    | 用途                                                              | 本 run 結果                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm run build:contracts && pnpm run build:agent-core` | 產生 `packages/*/dist`（typecheck/lint 前置）                     | 成功                                                              |
+| `pnpm run pr-gate`                                      | build + test + lint:ci（push 前單一入口）                         | 成功                                                              |
+| `pnpm run test`                                         | Vitest 單元/路由 + governance-domain + agent-core + agent-runtime | **369** tests passed（83 + 14 + 59 + … vitest 檔案統計見 CI log） |
+| `pnpm run lint:ci`                                      | filenames、handlers、openapi、eslint strict、typecheck            | 成功                                                              |
+| `pnpm run eval:offline`                                 | `labs/eval-runner` golden                                         | **15/15** passed（`reports/eval-2026-12-18.json`）                |
+| `pnpm exec playwright test e2e/api-tracing.spec.ts`     | API tracing E2E                                                   | **2/2** passed                                                    |
+
+其他常用指令（見 `package.json`）：`pnpm run test:e2e`、`pnpm run test:policies`、`pnpm run smoke:workers`、`pnpm run debug:chat-stages`。
+
+---
+
+## 6. API Surface 快速索引
+
+- 路徑常數：`app/shared/api/paths.ts`
+- Handler 對照：`specs/api/handler-mapping.md`
+- LIVE 表面 SSOT：`specs/api/live-surface.yaml`
+- OpenAPI（漸進同步）：`specs/openapi/openapi.yaml`
+
+**新增於本規格對應實作**：`/api/health` — public diagnostics + `X-Request-Id` echo。
+
+---
+
+## 7. 相關文件
+
+- `docs/architecture/system-overview.md`、`docs/architecture/repo-layers.md`
+- `docs/conventions/data-test-driven.md`、`docs/conventions/error-handling.md`
+- `docs/case-studies/ai-search-timeout.md`
+- `AGENTS.md`、`AGENT_CAPABILITIES.md`

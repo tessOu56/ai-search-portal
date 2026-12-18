@@ -23,7 +23,7 @@ export async function action({ request }: ActionFunctionArgs) {
   if ("response" in auth) return auth.response;
 
   const raw = await readJsonBody(request);
-  if (!raw.ok) return jsonBodyErrorResponse(raw);
+  if (!raw.ok) return jsonBodyErrorResponse(raw, request);
 
   const result = handleMcpToolsCall(raw.value, { user: auth.user });
   const parsed = mcpToolsCallResponseSchema.safeParse(result.body);

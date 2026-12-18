@@ -11,6 +11,11 @@ import {
   auditEventsToExportJson,
   governanceExportFilename,
 } from "~/shared/governance/governance-export";
+import {
+  jsonApiResponse,
+  logApiCorrelation,
+  resolveHttpRequestId,
+} from "~/shared/observability/request-id.server";
 
 /** GET /api/audit?limit=50&format=json|csv — admin-only audit query / export. */
 export async function loader({ request, context }: LoaderFunctionArgs) {
@@ -26,6 +31,8 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     ? 50
     : Math.min(500, Math.max(0, rawLimit));
   const format = url.searchParams.get("format")?.trim().toLowerCase();
+  const requestId = resolveHttpRequestId(request);
+  logApiCorrelation({ type: "api.audit.list", requestId, route: "/api/audit" });
 
   const body = listAuditEventsResponseSchema.parse(
     await listAuditEventsAsync(limit, context)
@@ -50,5 +57,5 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     });
   }
 
-  return Response.json(body);
+  return jsonApiResponse(request, body);
 }

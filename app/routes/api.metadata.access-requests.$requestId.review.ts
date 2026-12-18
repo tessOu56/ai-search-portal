@@ -25,6 +25,7 @@ import {
   reviewAccessResponseSchema,
   toolExecutionErrorSchema,
 } from "~/shared/contracts";
+import { resolveHttpRequestId } from "~/shared/observability/request-id.server";
 
 function reviewOutcome(decision: "edited" | "approved" | "denied") {
   if (decision === "edited") return "edited" as const;
@@ -55,7 +56,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   }
 
   const raw = await readJsonBody(request);
-  if (!raw.ok) return jsonBodyErrorResponse(raw);
+  if (!raw.ok) return jsonBodyErrorResponse(raw, request);
 
   const parsed = reviewAccessRequestSchema.safeParse(raw.value);
   if (!parsed.success) {
@@ -74,7 +75,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   }
 
   const reviewGate = assertCanApproveApplication(auth.user, current);
-  if (!reviewGate.ok) return authFailureResponse(reviewGate);
+  if (!reviewGate.ok) return authFailureResponse(reviewGate, request);
 
   const updated =
     parsed.data.decision === "edited"
@@ -116,6 +117,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     updated.data.decision?.decision_id ?? `review:${requestId}`;
   const outcome = reviewOutcome(parsed.data.decision);
 
+  const correlationId = resolveHttpRequestId(request);
   await appendAuditEventAsync(
     {
       action: reviewAuditAction(parsed.data.decision),
@@ -125,7 +127,10 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
       requestId: updated.data.id,
       outcome,
       requireAudit: true,
-      reasons: [`review:${parsed.data.decision}`],
+      reasons: [
+        `review:${parsed.data.decision}`,
+        `http_correlation:${correlationId}`,
+      ],
     },
     context
   );

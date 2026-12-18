@@ -30,6 +30,12 @@ import {
   accessApplicationsToExportJson,
   governanceExportFilename,
 } from "~/shared/governance/governance-export";
+import {
+  jsonApiResponse,
+  jsonStructuredErrorResponse,
+  logApiCorrelation,
+  resolveHttpRequestId,
+} from "~/shared/observability/request-id.server";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
@@ -56,10 +62,11 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
         ? rows.every((row) => row.requesterId === auth.user.id)
         : true;
     if (!restricted) {
-      return Response.json(
-        { error: "Export scope violation" },
-        { status: 403 }
-      );
+      return jsonStructuredErrorResponse(request, {
+        error: "Export scope violation",
+        code: "FORBIDDEN",
+        status: 403,
+      });
     }
     return new Response(accessApplicationsToCsv(body.data), {
       headers: {
@@ -75,10 +82,11 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
         ? rows.every((row) => row.requesterId === auth.user.id)
         : true;
     if (!restricted) {
-      return Response.json(
-        { error: "Export scope violation" },
-        { status: 403 }
-      );
+      return jsonStructuredErrorResponse(request, {
+        error: "Export scope violation",
+        code: "FORBIDDEN",
+        status: 403,
+      });
     }
     return new Response(accessApplicationsToExportJson(body.data), {
       headers: {
@@ -88,31 +96,46 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
       },
     });
   }
-  return Response.json(body);
+  return jsonApiResponse(request, body);
 }
 
 function submitFailureResponse(
+  request: Request,
   result: Extract<ReturnType<typeof submitMetadataAccessRequest>, { ok: false }>
 ) {
   if (result.status === 422) {
-    return Response.json(governanceHitlError(result.error, result.decision), {
-      status: 422,
-    });
+    return jsonApiResponse(
+      request,
+      governanceHitlError(result.error, result.decision),
+      {
+        status: 422,
+      }
+    );
   }
   if (result.status === 403) {
-    return Response.json(governanceDeniedError(result.error, result.decision), {
-      status: 403,
-    });
+    return jsonApiResponse(
+      request,
+      governanceDeniedError(result.error, result.decision),
+      {
+        status: 403,
+      }
+    );
   }
-  return Response.json(
-    { error: result.error, decision: result.decision },
-    { status: result.status }
-  );
+  return jsonStructuredErrorResponse(request, {
+    error: result.error,
+    code: "ACCESS_REQUEST_REJECTED",
+    status: result.status,
+    extra: { decision: result.decision },
+  });
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
   if (request.method !== "POST") {
-    return Response.json({ error: "Method not allowed" }, { status: 405 });
+    return jsonStructuredErrorResponse(request, {
+      error: "Method not allowed",
+      code: "METHOD_NOT_ALLOWED",
+      status: 405,
+    });
   }
 
   const limited = rejectIfRateLimited(request, "governanceWrite");
@@ -133,18 +156,22 @@ export async function action({ request, context }: ActionFunctionArgs) {
           auditLogged: existing.decision.require_audit,
         },
       });
-      return Response.json(body, {
+      return jsonApiResponse(request, body, {
         status: existing.status === "draft" ? 201 : 202,
       });
     }
   }
 
   const raw = await readJsonBody(request);
-  if (!raw.ok) return jsonBodyErrorResponse(raw);
+  if (!raw.ok) return jsonBodyErrorResponse(raw, request);
 
   const parsed = metadataAccessRequestSchema.safeParse(raw.value);
   if (!parsed.success) {
-    return Response.json({ error: "Invalid request body" }, { status: 400 });
+    return jsonStructuredErrorResponse(request, {
+      error: "Invalid request body",
+      code: "INVALID_BODY",
+      status: 400,
+    });
   }
 
   const result = await submitMetadataAccessRequestAsync(
@@ -155,12 +182,20 @@ export async function action({ request, context }: ActionFunctionArgs) {
     },
     context
   );
-  if (!result.ok) return submitFailureResponse(result);
+  if (!result.ok) return submitFailureResponse(request, result);
 
   if (idempotencyKey) {
     rememberIdempotencyKey(idempotencyKey, result.data.requestId);
   }
 
+  const requestId = resolveHttpRequestId(request);
+  logApiCorrelation({
+    type: "api.access_request.submit",
+    requestId,
+    route: "/api/metadata/access-requests",
+    outcome: result.data.status,
+  });
+
   const body = submitAccessResponseSchema.parse({ data: result.data });
-  return Response.json(body, { status: result.status });
+  return jsonApiResponse(request, body, { status: result.status });
 }
