@@ -62,6 +62,25 @@ export function resetAccessApplicationStore(): void {
   store.reset({ keepSeedSuppressed: true });
 }
 
+/**
+ * Rebuild the in-memory demo store from seed, then overlay journal rows.
+ * Used only by the Vercel preview cookie journal.
+ */
+export function hydrateInMemoryAccessApplications(
+  overlays: AccessApplicationContract[]
+): void {
+  store.reset({ keepSeedSuppressed: false });
+  store.list();
+  for (const row of overlays) {
+    const parsed = accessApplicationSchema.safeParse(row);
+    if (parsed.success) store.repository.save(parsed.data);
+  }
+}
+
+export function snapshotInMemoryAccessApplications(): AccessApplicationContract[] {
+  return store.list();
+}
+
 export function rememberIdempotencyKey(key: string, requestId: string): void {
   store.rememberIdempotencyKey(key, requestId);
 }

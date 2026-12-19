@@ -7,6 +7,7 @@ import { Callout } from "~/components/ui/Callout";
 import { AuditTrailPanel } from "~/features/accessrequests/AuditTrailPanel";
 import { authenticateRequest, requireAuthRole } from "~/services/auth.server";
 import { queryAuditEventsForHttp } from "~/services/governance-list.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import { structuredApiErrorSchema } from "~/shared/contracts";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
@@ -14,6 +15,12 @@ import { t } from "~/shared/i18n/server";
 import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    loadAuditTrail(request, context)
+  );
+}
+
+async function loadAuditTrail(request: Request, context: unknown) {
   const auth = authenticateRequest(request);
   if (!auth.ok) {
     return data(

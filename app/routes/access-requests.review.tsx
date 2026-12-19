@@ -27,6 +27,7 @@ import {
   authenticateRequest,
   requireAuthRole,
 } from "~/services/auth.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
 import {
   type GovernanceSessionRole,
@@ -76,6 +77,12 @@ function auditActionFor(decision: "edited" | "approved" | "denied") {
 }
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    loadReviewQueue(request, context)
+  );
+}
+
+async function loadReviewQueue(request: Request, context: unknown) {
   await expireStaleAccessApplicationsAsync(undefined, undefined, context);
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
@@ -148,6 +155,12 @@ function reviewOutcome(decision: "edited" | "approved" | "denied") {
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    reviewAccessRequest(request, context)
+  );
+}
+
+async function reviewAccessRequest(request: Request, context: unknown) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) return reviewFail("Too many requests", 429);
 

@@ -10,6 +10,7 @@ import {
   assertCanApproveApplication,
   authFailureResponse,
 } from "~/services/auth.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import {
   jsonBodyErrorResponse,
   readJsonBody,
@@ -40,6 +41,16 @@ function reviewAuditAction(decision: "edited" | "approved" | "denied") {
 }
 
 export async function action({ request, params, context }: ActionFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    reviewAccessRequestApi(request, params.requestId, context)
+  );
+}
+
+async function reviewAccessRequestApi(
+  request: Request,
+  requestId: string | undefined,
+  context: unknown
+) {
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
@@ -50,7 +61,6 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   const auth = requirePrincipal(request);
   if ("response" in auth) return auth.response;
 
-  const requestId = params.requestId;
   if (!requestId) {
     return Response.json({ error: "Missing requestId" }, { status: 400 });
   }

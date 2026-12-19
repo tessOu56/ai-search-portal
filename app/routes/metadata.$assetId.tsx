@@ -36,6 +36,7 @@ import {
   getMetadataAsset,
   resolveMetadataLineage,
 } from "~/services/metadata.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
 import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
 import type {
@@ -143,8 +144,13 @@ function latestApplicationForViewer(
   });
 }
 
-export function loader({ params, request }: LoaderFunctionArgs) {
-  const assetId = params.assetId;
+export async function loader({ params, request, context }: LoaderFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    loadMetadataAsset(params.assetId, request)
+  );
+}
+
+function loadMetadataAsset(assetId: string | undefined, request: Request) {
   if (!assetId) throw new Response("Missing assetId", { status: 400 });
 
   const packId = parsePackIdFromRequest(request);
@@ -353,6 +359,16 @@ function actionError(request: Request, message: string, httpStatus: number) {
 }
 
 export async function action({ params, request, context }: ActionFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    submitMetadataAssetRequest(params.assetId, request, context)
+  );
+}
+
+async function submitMetadataAssetRequest(
+  assetId: string | undefined,
+  request: Request,
+  context: unknown
+) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) {
     return actionError(request, "Too many requests", 429);
@@ -363,7 +379,6 @@ export async function action({ params, request, context }: ActionFunctionArgs) {
     return actionError(request, auth.error, auth.status);
   }
 
-  const assetId = params.assetId;
   if (!assetId) {
     return actionError(request, "Missing assetId", 400);
   }

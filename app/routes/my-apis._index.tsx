@@ -25,6 +25,7 @@ import {
   requireAuthRole,
 } from "~/services/auth.server";
 import { queryAccessApplicationsForHttp } from "~/services/governance-list.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import { rejectIfRateLimited } from "~/services/route-guard.server";
 import {
   type AccessApplicationContract,
@@ -91,6 +92,12 @@ async function expireStaleAsAdmin(user: Principal, context?: unknown) {
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    mutateMyRequests(request, context)
+  );
+}
+
+async function mutateMyRequests(request: Request, context: unknown) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) return myApisFail("Too many requests", 429);
   const auth = authenticateRequest(request);
@@ -105,6 +112,12 @@ export async function action({ request, context }: ActionFunctionArgs) {
 }
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    loadMyRequests(request, context)
+  );
+}
+
+async function loadMyRequests(request: Request, context: unknown) {
   await expireStaleAccessApplicationsAsync(undefined, undefined, context);
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));

@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 
 import { queryAuditEventsForHttp } from "~/services/governance-list.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import {
   rejectIfRateLimited,
   requirePrincipal,
@@ -18,6 +19,12 @@ import {
 
 /** GET /api/audit?limit=50&format=json|csv — admin-only audit query / export. */
 export async function loader({ request, context }: LoaderFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    loadAuditApi(request, context)
+  );
+}
+
+async function loadAuditApi(request: Request, context: unknown) {
   const limited = rejectIfRateLimited(request, "audit");
   if (limited) return limited;
 

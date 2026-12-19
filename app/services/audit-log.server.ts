@@ -2,6 +2,8 @@
  * Audit log 最小落盤（agentic 階段五先遣）。
  * 預設 in-memory（Vercel serverless 檔案系統唯讀）；設 AUDIT_LOG_PATH 時
  * 另 append JSONL（本機/自架環境）。Workers + D1 時同步寫入 audit_events 表。
+ * Vercel preview keeps a signed cookie journal so review and audit survive
+ * the next request. See preview-governance-journal.server.ts.
  */
 
 import {
@@ -194,4 +196,18 @@ export async function listAllAuditEventsAsync(
 /** 測試用：清空 in-memory store。 */
 export function resetAuditLogForTest(): void {
   memoryStore.length = 0;
+}
+
+/** Oldest-first snapshot for the preview governance journal. */
+export function snapshotAuditMemory(): AuditEventContract[] {
+  return [...memoryStore];
+}
+
+/** Replace in-memory audit events from a verified preview journal. */
+export function replaceAuditMemory(events: AuditEventContract[]): void {
+  memoryStore.length = 0;
+  for (const event of events) {
+    const parsed = auditEventSchema.safeParse(event);
+    if (parsed.success) memoryStore.push(parsed.data);
+  }
 }

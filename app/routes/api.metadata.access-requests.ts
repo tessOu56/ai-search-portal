@@ -9,6 +9,7 @@ import {
   resolveIdempotencyKeyAsync,
 } from "~/services/access-request-store.server";
 import { queryAccessApplicationsForHttp } from "~/services/governance-list.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import {
   jsonBodyErrorResponse,
   readJsonBody,
@@ -36,6 +37,12 @@ import {
 } from "~/shared/observability/request-id.server";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    listAccessRequestsApi(request, context)
+  );
+}
+
+async function listAccessRequestsApi(request: Request, context: unknown) {
   const limited = rejectIfRateLimited(request, "governanceWrite");
   if (limited) return limited;
 
@@ -125,6 +132,12 @@ function submitFailureResponse(
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
+  return runWithPreviewGovernance(request, context, () =>
+    submitAccessRequestApi(request, context)
+  );
+}
+
+async function submitAccessRequestApi(request: Request, context: unknown) {
   if (request.method !== "POST") {
     return jsonStructuredErrorResponse(request, {
       error: "Method not allowed",

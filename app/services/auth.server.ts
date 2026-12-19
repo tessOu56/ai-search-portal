@@ -181,6 +181,11 @@ function signingSecret(): string | undefined {
   return readToken("SESSION_SECRET") ?? readToken("ADMIN_API_TOKEN");
 }
 
+/** HMAC secret shared by the session cookie and the preview governance journal. */
+export function sessionSigningSecret(): string | undefined {
+  return signingSecret();
+}
+
 export function configuredPrincipals(): Array<{
   token: string;
   principal: Principal;

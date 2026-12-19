@@ -17,6 +17,7 @@ import { ASK_HOME_RESET_EVENT } from "~/lib/workspace-mode";
 import { listAccessApplicationsAsync } from "~/services/access-request-store.server";
 import { authenticateRequest } from "~/services/auth.server";
 import { listMetadataAssets } from "~/services/metadata.server";
+import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import { getLocale } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { isEnglishMarketingPath } from "~/shared/locale-path";
@@ -43,6 +44,12 @@ function RouteFallback({ label }: { label: string }) {
 }
 
 export const loader = async ({ request, context }: LoaderFunctionArgs) => {
+  return runWithPreviewGovernance(request, context, () =>
+    loadHome(request, context)
+  );
+};
+
+async function loadHome(request: Request, context: unknown) {
   const locale = await getLocale(request);
   const pathname = new URL(request.url).pathname;
   const marketingPath = isEnglishMarketingPath(pathname) ? "/en" : "/";
@@ -87,7 +94,7 @@ export const loader = async ({ request, context }: LoaderFunctionArgs) => {
     pendingKind,
     suggestedAssets,
   };
-};
+}
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
   const seo = getSeoFromLoader(data);
