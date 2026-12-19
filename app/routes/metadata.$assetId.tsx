@@ -23,7 +23,7 @@ import {
   MetadataAssetDetailView,
 } from "~/features/metadata";
 import { resolveAssetPermissionPreviewLines } from "~/features/metadata/asset-permission-preview";
-import { resolveMetadataAccessEligibility } from "~/features/metadata/metadata-access-eligibility";
+import { isMetadataPurposeRoleComboBlocked } from "~/features/metadata/metadata-access-eligibility";
 import {
   evaluateMetadataAccess,
   submitMetadataAccessRequestAsync,
@@ -200,7 +200,14 @@ export function loader({ params, request }: LoaderFunctionArgs) {
   const externalPartnerView =
     catAudience === "external-partners" &&
     Boolean(asset.publicPartnerApiProfile);
-  const accessEligibility = resolveMetadataAccessEligibility(policyDecision);
+  const purposeRoleComboBlocked = isMetadataPurposeRoleComboBlocked(
+    policyDecision,
+    {
+      signedIn,
+      classification: asset.classification,
+      hasAggregateCatalogProfile: Boolean(asset.aggregateCatalogProfile),
+    }
+  );
   const permissionLines = resolveAssetPermissionPreviewLines({
     asset,
     policyDecision,
@@ -235,9 +242,7 @@ export function loader({ params, request }: LoaderFunctionArgs) {
           currentKey: permissionLines.current,
           showDemoSignInCta: !signedIn && isDemoLoginEnabled(),
           loginNext,
-          ...(accessEligibility.blocked &&
-          effectivePurpose === "operations" &&
-          role === "analyst"
+          ...(purposeRoleComboBlocked
             ? {
                 blockedPurpose: effectivePurpose,
                 blockedRole: role,
@@ -308,6 +313,8 @@ export function loader({ params, request }: LoaderFunctionArgs) {
     aiAccessRequest,
     existingApplication,
     externalPartnerView,
+    signedIn,
+    purposeRoleComboBlocked,
     title,
     description,
     canonical,
@@ -462,6 +469,8 @@ export default function MetadataAssetPage() {
     aiAccessRequest,
     existingApplication,
     externalPartnerView,
+    signedIn,
+    purposeRoleComboBlocked,
   } = loaderData;
   // Only show the skeleton when navigating to a *different* asset — same-page
   // context (purpose/role, confirm=1) changes stay fully interactive.
@@ -484,6 +493,8 @@ export default function MetadataAssetPage() {
       aiAccessRequest={aiAccessRequest}
       existingApplication={existingApplication}
       externalPartnerView={externalPartnerView}
+      signedIn={signedIn}
+      purposeRoleComboBlocked={purposeRoleComboBlocked}
       submitResult={
         actionData
           ? {

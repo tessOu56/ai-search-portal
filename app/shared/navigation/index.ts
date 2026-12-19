@@ -7,6 +7,11 @@ export {
   readCatalogReturnContext,
 } from "./catalog-return-context";
 export {
+  type CatalogFallbackContext,
+  extractCatalogKeywords,
+  resolveCatalogFallbackFromQuery,
+} from "./catalog-search-keywords";
+export {
   buildCatalogSearchUrl,
   catalogSearchParamsToQuery,
   type CatalogSearchUrlParams,

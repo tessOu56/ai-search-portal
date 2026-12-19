@@ -1,5 +1,6 @@
 import { Badge } from "~/components/ui/Badge";
 import { Panel } from "~/components/ui/Panel";
+import { useI18n } from "~/shared/i18n/context";
 
 export type MetadataSummaryCardProps = {
   name: string;
@@ -8,13 +9,6 @@ export type MetadataSummaryCardProps = {
   classification: string;
   tags: string[];
 };
-
-function accessStateLabel(classification: string): string {
-  if (classification === "PII" || classification === "confidential") {
-    return "Needs request";
-  }
-  return "Browsable";
-}
 
 /**
  * Asset summary: title + access state + FQN/tags.
@@ -26,13 +20,18 @@ export function MetadataSummaryCard({
   classification,
   tags,
 }: MetadataSummaryCardProps) {
-  const accessState = accessStateLabel(classification);
+  const { t } = useI18n();
+  const needsRequest =
+    classification === "PII" || classification === "confidential";
+  const accessState = needsRequest
+    ? t("metadata.summary.access.needsRequest")
+    : t("metadata.summary.access.browsable");
   return (
     <Panel data-testid="metadata-summary-card">
       <div className="flex flex-wrap items-baseline gap-space-8">
         <h2 className="text-type-16 font-semibold text-foreground">{name}</h2>
         <Badge
-          variant={accessState === "Needs request" ? "secondary" : "outline"}
+          variant={needsRequest ? "secondary" : "outline"}
           data-testid="asset-access-state"
         >
           {accessState}
@@ -40,7 +39,10 @@ export function MetadataSummaryCard({
       </div>
       <div className="mt-3 space-y-2 text-sm text-muted-foreground">
         <p>
-          <span className="font-medium text-foreground">FQN:</span> {fqn}
+          <span className="font-medium text-foreground">
+            {t("metadata.summary.fqn")}:
+          </span>{" "}
+          {fqn}
         </p>
         <div className="flex flex-wrap gap-1">
           {tags.map((tag) => (
