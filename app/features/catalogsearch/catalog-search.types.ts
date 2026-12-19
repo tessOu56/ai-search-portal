@@ -95,6 +95,8 @@ export type CatalogSearchViewModel = {
   scopePublic?: boolean;
   /** Provenance for the mirrored Plinth product index (scope=public / metalcraft pack). */
   plinthMirrorProvenance?: PlinthProductsProvenance;
+  /** Guided journey marker from `?task=` (e.g. daily-orders). */
+  journeyTask?: string;
   /** Canonical `?productId=` deep link from Plinth (resolved or unsynced). */
   plinthProductDeepLink?: {
     productId: string;

@@ -7,6 +7,10 @@ import { DEFAULT_CONTEXT_PACK_ID } from "@ai-search-portal/contracts";
 import { searchKnowledge } from "~/services/knowledge-search.server";
 import { listMetadataAssets } from "~/services/metadata.server";
 import {
+  buildMetadataDetailHrefFromCatalog,
+  type CatalogSearchUrlParams,
+} from "~/shared/navigation";
+import {
   loadPackPlinthMirrorProvenance,
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
@@ -93,6 +97,56 @@ function filterPlaceholderRows(
   }
 
   return rows;
+}
+
+function mapKnowledgeChunksToCatalogRows(
+  chunks: ReturnType<typeof searchKnowledge>["data"],
+  packId: string,
+  intent: CatalogSearchIntent | undefined
+): CatalogApiRow[] {
+  return chunks.map((chunk) => ({
+    id: chunk.id,
+    name: chunk.title,
+    description: chunk.text,
+    itemType: chunk.kind,
+    source: "knowledge" as const,
+    detailHref: buildKnowledgeChunkHref(
+      {
+        id: chunk.id,
+        title: chunk.title,
+        kind: chunk.kind,
+        refs: chunk.refs,
+        facets: chunk.facets,
+      },
+      packId,
+      intent
+    ),
+    facets: {
+      materials: chunk.facets.materials,
+      techniques: chunk.facets.techniques,
+      standards: chunk.facets.standards,
+      productTypes: chunk.facets.productTypes,
+      auctionEligible: chunk.facets.auctionEligible,
+      classification: chunk.facets.classification,
+    },
+  }));
+}
+
+function mapMetadataAssetsToCatalogRows(
+  assets: ReturnType<typeof listMetadataAssets>["data"],
+  catalogLink: CatalogSearchUrlParams
+): CatalogApiRow[] {
+  return assets.map((asset) => ({
+    id: asset.id,
+    name: asset.name,
+    description: asset.description,
+    itemType: asset.assetType,
+    source: "metadata" as const,
+    detailHref: buildMetadataDetailHrefFromCatalog(asset.id, catalogLink),
+    owner: asset.owner,
+    classification: asset.classification,
+    updatedAt: asset.updatedAt,
+  }));
 }
 
 function blankToUndefined(value: string | undefined): string | undefined {
@@ -184,29 +238,17 @@ export function getCatalogSearchPlaceholder(
   };
 }
 
-/**
- * Hybrid catalog view — knowledge chunks + metadata assets + placeholder rows.
- */
-export function getCatalogSearchViewModel(
-  query: string,
-  params: CatalogSearchParams = {}
+function buildEnterpriseHybridCatalogViewModel(
+  trimmedQuery: string,
+  params: CatalogSearchParams,
+  page: number,
+  packId: string
 ): CatalogSearchViewModel {
-  const trimmedQuery = query.trim();
   const typeFilter = params.type?.trim();
   const material = blankToUndefined(params.material);
   const standard = blankToUndefined(params.standard);
   const productType = blankToUndefined(params.productType);
   const auctionEligible = params.auctionEligible === true ? true : undefined;
-  const page = Math.max(1, params.page ?? 1);
-  const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
-
-  if (params.scopePublic) {
-    return getPlinthPublicCatalogSearchViewModel(trimmedQuery, {
-      ...params,
-      page,
-      packId,
-    });
-  }
 
   const knowledgeResult = searchKnowledge({
     q: trimmedQuery,
@@ -218,32 +260,11 @@ export function getCatalogSearchViewModel(
     limit: 20,
   });
 
-  const knowledgeRows: CatalogApiRow[] = knowledgeResult.data.map((chunk) => ({
-    id: chunk.id,
-    name: chunk.title,
-    description: chunk.text,
-    itemType: chunk.kind,
-    source: "knowledge" as const,
-    detailHref: buildKnowledgeChunkHref(
-      {
-        id: chunk.id,
-        title: chunk.title,
-        kind: chunk.kind,
-        refs: chunk.refs,
-        facets: chunk.facets,
-      },
-      packId,
-      params.intent
-    ),
-    facets: {
-      materials: chunk.facets.materials,
-      techniques: chunk.facets.techniques,
-      standards: chunk.facets.standards,
-      productTypes: chunk.facets.productTypes,
-      auctionEligible: chunk.facets.auctionEligible,
-      classification: chunk.facets.classification,
-    },
-  }));
+  const knowledgeRows = mapKnowledgeChunksToCatalogRows(
+    knowledgeResult.data,
+    packId,
+    params.intent
+  );
 
   const metadataAll = listMetadataAssets({
     q: trimmedQuery,
@@ -279,17 +300,17 @@ export function getCatalogSearchViewModel(
     classification: "public",
   }));
 
-  const metadataRows: CatalogApiRow[] = metadataResult.data.map((asset) => ({
-    id: asset.id,
-    name: asset.name,
-    description: asset.description,
-    itemType: asset.assetType,
-    source: "metadata",
-    detailHref: `/metadata/${asset.id}?pack=${encodeURIComponent(packId)}`,
-    owner: asset.owner,
-    classification: asset.classification,
-    updatedAt: asset.updatedAt,
-  }));
+  const catalogLinkBase: CatalogSearchUrlParams = {
+    q: trimmedQuery,
+    type: typeFilter,
+    pack: packId,
+    scope: params.scopePublic ? "public" : undefined,
+    page,
+  };
+  const metadataRows = mapMetadataAssetsToCatalogRows(
+    metadataResult.data,
+    catalogLinkBase
+  );
 
   // When industry/commerce facets are active, prefer knowledge + matching metadata only.
   const catalogRows = hasActiveFacet(
@@ -347,6 +368,33 @@ export function getCatalogSearchViewModel(
     packId,
     scopePublic: params.scopePublic,
   };
+}
+
+/**
+ * Hybrid catalog view — knowledge chunks + metadata assets + placeholder rows.
+ */
+export function getCatalogSearchViewModel(
+  query: string,
+  params: CatalogSearchParams = {}
+): CatalogSearchViewModel {
+  const trimmedQuery = query.trim();
+  const page = Math.max(1, params.page ?? 1);
+  const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
+
+  if (params.scopePublic) {
+    return getPlinthPublicCatalogSearchViewModel(trimmedQuery, {
+      ...params,
+      page,
+      packId,
+    });
+  }
+
+  return buildEnterpriseHybridCatalogViewModel(
+    trimmedQuery,
+    params,
+    page,
+    packId
+  );
 }
 
 export function withEnterpriseCatalogState(

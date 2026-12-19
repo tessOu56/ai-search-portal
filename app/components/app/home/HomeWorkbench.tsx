@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 
+import { HomeDailyOrdersTasks } from "~/components/app/home/HomeDailyOrdersTasks";
 import { Button } from "~/components/ui/Button";
 import { useI18n } from "~/shared/i18n/context";
+import { buildCatalogSearchUrl } from "~/shared/navigation";
 
 export type HomeWorkbenchAsset = {
   id: string;
@@ -18,18 +20,24 @@ export type HomeWorkbenchProps = {
   suggestedAssets: HomeWorkbenchAsset[];
 };
 
+const METALCRAFT_PACK = "metalcraft-studio";
+
 const TOUR_STEPS = [
   {
     key: "home.tour.step1",
-    href: "/catalog-search?q=orders&type=API",
+    href: buildCatalogSearchUrl({
+      q: "每日訂單",
+      pack: METALCRAFT_PACK,
+      task: "daily-orders",
+    }),
   },
   {
     key: "home.tour.step2",
-    href: "/metadata/api-orders?pack=metalcraft-studio",
+    href: `/metadata/agg-daily-orders-summary?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}`,
   },
   {
     key: "home.tour.step3",
-    href: "/metadata/tbl-customer-profile?purpose=analytics&role=analyst",
+    href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}`,
   },
 ] as const;
 
@@ -67,11 +75,16 @@ export function HomeWorkbench({
           </Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link to="/catalog-search" data-testid="home-cta-catalog">
+          <Link
+            to={buildCatalogSearchUrl({ pack: METALCRAFT_PACK })}
+            data-testid="home-cta-catalog"
+          >
             {t("home.cta.catalog")}
           </Link>
         </Button>
       </div>
+
+      <HomeDailyOrdersTasks />
 
       <p className="mb-space-8 text-type-12 font-medium uppercase tracking-wide text-muted-foreground">
         {t("home.workbench.title")}

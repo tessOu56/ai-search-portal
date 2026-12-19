@@ -15,6 +15,7 @@ export const genUiNodeTypeSchema = z.enum([
   "data-lineage-graph",
   "metadata-columns-table",
   "metadata-summary-card",
+  "metadata-permission-preview",
 ]);
 
 export type GenUiNodeType = z.infer<typeof genUiNodeTypeSchema>;
@@ -38,6 +39,14 @@ export const metadataSummaryCardPropsSchema = z.object({
   owner: z.string(),
   classification: z.string(),
   tags: z.array(z.string()),
+});
+
+export const metadataPermissionPreviewPropsSchema = z.object({
+  documentationKey: z.string(),
+  dataAccessKey: z.string(),
+  currentKey: z.string(),
+  showDemoSignInCta: z.boolean().optional(),
+  loginNext: z.string().optional(),
 });
 
 export const genUiNodeSchema = z.object({

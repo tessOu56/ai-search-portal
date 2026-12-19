@@ -64,33 +64,36 @@ export async function loader({ request }: LoaderFunctionArgs) {
     locale: ogLocale,
     structuredData,
     transparency: catalogTransparencyFromRequest(request),
-    model: withEnterpriseCatalogState(
-      getCatalogSearchViewModel(query, {
-        type,
-        page: Number.isFinite(page) ? page : 1,
-        packId,
-        intent,
-        material,
-        standard,
-        productType,
-        auctionEligible,
-        facetWarning,
-        scopeClassifications,
-        plinthPublicBrowse,
-        scopePublic: scopePublic || undefined,
-        productId,
-        plinthSource,
-      }),
-      {
-        packId,
-        scopeClassifications: scopeClassifications ?? [
-          "public",
-          "internal",
-          "PII",
-          "confidential",
-        ],
-      }
-    ),
+    model: {
+      ...withEnterpriseCatalogState(
+        getCatalogSearchViewModel(query, {
+          type,
+          page: Number.isFinite(page) ? page : 1,
+          packId,
+          intent,
+          material,
+          standard,
+          productType,
+          auctionEligible,
+          facetWarning,
+          scopeClassifications,
+          plinthPublicBrowse,
+          scopePublic: scopePublic || undefined,
+          productId,
+          plinthSource,
+        }),
+        {
+          packId,
+          scopeClassifications: scopeClassifications ?? [
+            "public",
+            "internal",
+            "PII",
+            "confidential",
+          ],
+        }
+      ),
+      journeyTask: url.searchParams.get("task") ?? undefined,
+    },
   };
 }
 

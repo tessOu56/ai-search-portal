@@ -36,9 +36,11 @@ export type CatalogSearchUrlParams = {
   productId?: string;
   /** Provenance marker from storefront (e.g. `plinth`). */
   source?: string;
+  /** Guided journey marker (e.g. `daily-orders` on the metalcraft-studio path). */
+  task?: string;
 };
 
-function catalogSearchParamsToQuery(
+export function catalogSearchParamsToQuery(
   params: CatalogSearchUrlParams
 ): URLSearchParams {
   const sp = new URLSearchParams();
@@ -53,6 +55,7 @@ function catalogSearchParamsToQuery(
   if (params.scope === "public") sp.set("scope", "public");
   if (params.productId) sp.set("productId", params.productId);
   if (params.source) sp.set("source", params.source);
+  if (params.task) sp.set("task", params.task);
   if (params.page !== undefined && params.page > 1) {
     sp.set("page", String(params.page));
   }

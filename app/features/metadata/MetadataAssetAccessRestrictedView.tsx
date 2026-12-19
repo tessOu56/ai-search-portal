@@ -1,21 +1,16 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { Button } from "~/components/ui/Button";
 import { Callout } from "~/components/ui/Callout";
 import { Panel } from "~/components/ui/Panel";
 import type { MetadataAssetSummaryContract } from "~/shared/contracts";
 import { useI18n } from "~/shared/i18n/context";
+import { buildReturnToCatalogHref } from "~/shared/navigation";
 
 function metadataPackHref(assetId: string, packId?: string): string {
   const base = `/metadata/${assetId}`;
   if (!packId) return base;
   return `${base}?pack=${encodeURIComponent(packId)}`;
-}
-
-function catalogSearchHref(query: string, packId?: string): string {
-  const params = new URLSearchParams({ q: query });
-  if (packId) params.set("pack", packId);
-  return `/catalog-search?${params.toString()}`;
 }
 
 export type MetadataAssetAccessRestrictedProps = {
@@ -30,7 +25,9 @@ export function MetadataAssetAccessRestrictedView({
   scopeClassifications,
 }: MetadataAssetAccessRestrictedProps) {
   const { t } = useI18n();
+  const [searchParams] = useSearchParams();
   const loginNext = metadataPackHref(asset.id, packId);
+  const catalogHref = buildReturnToCatalogHref(searchParams, packId);
 
   return (
     <div className="space-y-6" data-testid="metadata-access-restricted">
@@ -63,7 +60,7 @@ export function MetadataAssetAccessRestrictedView({
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to={catalogSearchHref(asset.name, packId)}>
+            <Link to={catalogHref} data-testid="metadata-back-to-catalog">
               {t("metadata.asset.accessRestricted.backToCatalog")}
             </Link>
           </Button>

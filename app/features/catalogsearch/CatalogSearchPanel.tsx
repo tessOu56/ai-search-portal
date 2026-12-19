@@ -22,12 +22,18 @@ import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
 import { buildStorefrontShopUrl } from "../../../config/deployment-urls.mjs";
 import { resolveCatalogMatchBanner } from "./catalog-match-banner";
+import {
+  resolveCatalogPrimaryVerdict,
+  shouldSuppressCatalogEmptyTable,
+} from "./catalog-primary-verdict";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 import {
   buildCatalogSearchUrl,
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
+import { CatalogPrimaryVerdictPanel } from "./CatalogPrimaryVerdictPanel";
 import { CatalogScopeTransparency } from "./CatalogScopeTransparency";
+import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
 
 export type CatalogSearchPanelProps = {
@@ -688,10 +694,12 @@ function CatalogAssetMatchSection({
 }) {
   const banner = resolveCatalogMatchBanner(model);
   const enterpriseState = model.enterpriseCatalogState;
+  const showLegacyEnterprisePanel =
+    enterpriseState?.kind === "product_scope_no_live_warehouse";
 
   return (
     <>
-      {enterpriseState ? (
+      {showLegacyEnterprisePanel && enterpriseState ? (
         <EnterpriseCatalogStatePanel
           state={enterpriseState}
           model={model}
@@ -869,6 +877,11 @@ function EnterpriseCatalogSearchPanel({
   const standardLabels = new Map(Object.entries(STANDARD_LABELS));
 
   const assetRows = model.results.filter((row) => row.source !== "knowledge");
+  const primaryVerdict = resolveCatalogPrimaryVerdict(
+    model,
+    model.enterpriseCatalogState
+  );
+  const suppressEmptyTable = shouldSuppressCatalogEmptyTable(primaryVerdict);
 
   return (
     <Stack gap="md">
@@ -896,10 +909,19 @@ function EnterpriseCatalogSearchPanel({
         }
       />
       <CatalogScopeTransparency model={model} transparency={transparency} />
+      <DailyOrdersJourneyBoundary task={model.journeyTask} />
       {model.facetWarning ? (
         <Callout tone="warning" role="status">
           {model.facetWarning}
         </Callout>
+      ) : null}
+
+      {primaryVerdict && primaryVerdict.kind !== "accessible" ? (
+        <CatalogPrimaryVerdictPanel
+          verdict={primaryVerdict}
+          model={model}
+          t={t}
+        />
       ) : null}
 
       <CatalogAssetMatchSection model={model} t={t} />
@@ -925,7 +947,7 @@ function EnterpriseCatalogSearchPanel({
         }
         description={buildResultsDescription(model, t)}
         isLoading={isLoading}
-        isEmpty={assetRows.length === 0}
+        isEmpty={assetRows.length === 0 && !suppressEmptyTable}
         loadingLabel={t("results.loading")}
         skeletonRows={3}
         emptyMessage={t("catalog.results.empty")}

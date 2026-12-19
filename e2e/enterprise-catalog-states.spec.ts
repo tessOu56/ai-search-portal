@@ -38,7 +38,7 @@ test.describe("enterprise catalog states", () => {
       waitUntil: WAIT,
     });
     await expect(
-      page.getByTestId("catalog-enterprise-state-access-restricted")
+      page.getByTestId("catalog-verdict-restricted-found")
     ).toBeVisible({ timeout: 60_000 });
     await page.screenshot({
       path: "/opt/cursor/artifacts/e2e-catalog-state-access-restricted.png",

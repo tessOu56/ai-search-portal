@@ -199,6 +199,69 @@
     }
   },
   {
+    "id": "agg-daily-orders-summary",
+    "name": "每日訂單摘要",
+    "description": "Non-PII daily paid-order rollups for studio KPIs — catalog definitions and synthetic samples only; not a live order counter.",
+    "assetType": "Table",
+    "owner": "commerce-owner@metalcraft.demo",
+    "department": "Commerce Operations",
+    "tags": ["orders", "aggregate", "public", "synthetic", "daily"],
+    "classification": "public",
+    "updatedAt": "2026-12-18T09:00:00.000Z",
+    "fqn": "metalcraft_dw.analytics.agg_daily_orders_summary",
+    "columns": [
+      {
+        "name": "order_date",
+        "dataType": "date",
+        "tags": ["key"]
+      },
+      {
+        "name": "paid_order_count",
+        "dataType": "int",
+        "description": "Count of paid storefront + in-studio POS orders (not line items)."
+      },
+      {
+        "name": "gross_merchandise_twd",
+        "dataType": "decimal",
+        "unit": "TWD"
+      }
+    ],
+    "upstreamIds": ["mv-daily-orders", "tbl-orders"],
+    "downstreamIds": ["dash-operations", "dash-executive"],
+    "packId": "metalcraft-studio",
+    "metricIds": ["met-daily-orders"],
+    "facets": {
+      "domain": "metalcraft",
+      "completeness": "complete"
+    },
+    "aggregateCatalogProfile": {
+      "displayNameZh": "每日訂單摘要",
+      "displayNameEn": "Daily Orders Summary",
+      "responsibleTeam": "Commerce Operations（commerce-owner@metalcraft.demo）",
+      "updateFrequency": "Daily batch after order_fact_ingest completes (T+1)",
+      "timezone": "Asia/Taipei (UTC+8)",
+      "countingUnit": "Paid order count (one checkout / POS ticket = one order; excludes unpaid carts and line-item rows)",
+      "cancelRefundRules": "Cancel before payment: excluded. Paid then fully refunded same calendar day (Asia/Taipei): net zero for that day. Partial refunds: order still counts once on payment day.",
+      "syntheticSamples": [
+        {
+          "label": "2026-12-16",
+          "paidOrderCount": 42,
+          "isSynthetic": true
+        },
+        {
+          "label": "2026-12-17",
+          "paidOrderCount": 38,
+          "isSynthetic": true
+        },
+        {
+          "label": "2026-12-18",
+          "paidOrderCount": 51,
+          "isSynthetic": true
+        }
+      ]
+    }
+  },
+  {
     "id": "api-inventory-public",
     "name": "GET /api/v2/inventory/summary",
     "description": "Aggregated in-stock counts for public storefront SKUs (synthetic)",
