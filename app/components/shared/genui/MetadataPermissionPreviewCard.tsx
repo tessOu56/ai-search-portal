@@ -17,7 +17,8 @@ export type MetadataPermissionPreviewCardProps = {
 };
 
 /**
- * Dynamic 3-line permission preview + internal policy simulator disclaimer.
+ * Compact access line under the asset title. Internal simulator copy stays
+ * secondary so the first read is whether this identity can use the asset.
  */
 export function MetadataPermissionPreviewCard({
   documentationKey,
@@ -36,29 +37,16 @@ export function MetadataPermissionPreviewCard({
     currentKey === "metadata.asset.permission.current.comboDenied";
   return (
     <Panel data-testid="metadata-permission-preview">
-      <h2 className="text-type-16 font-semibold text-foreground">
-        {t("metadata.asset.permission.title")}
-      </h2>
-      <dl className="mt-space-12 space-y-space-8 text-type-14">
-        <div>
-          <dt className="font-medium text-foreground">
-            {t("metadata.asset.permission.line.documentation")}
-          </dt>
-          <dd className="text-muted-foreground">{t(documentationKey)}</dd>
-        </div>
-        <div>
-          <dt className="font-medium text-foreground">
-            {t("metadata.asset.permission.line.data")}
-          </dt>
-          <dd className="text-muted-foreground">{t(dataAccessKey)}</dd>
-        </div>
-        <div>
-          <dt className="font-medium text-foreground">
-            {t("metadata.asset.permission.line.current")}
-          </dt>
-          <dd className="text-muted-foreground">{t(currentKey)}</dd>
-        </div>
-      </dl>
+      <p
+        className="text-type-16 text-foreground"
+        data-testid="metadata-access-line"
+      >
+        {t("metadata.detail.accessLine", {
+          documentation: t(documentationKey),
+          data: t(dataAccessKey),
+          current: t(currentKey),
+        })}
+      </p>
       {showBlocked ? (
         <div
           className="mt-space-12 space-y-space-8 text-type-14"
@@ -79,7 +67,7 @@ export function MetadataPermissionPreviewCard({
         </div>
       ) : (
         <p
-          className="mt-space-12 text-type-12 text-muted-foreground"
+          className="mt-space-8 text-type-12 text-muted-foreground"
           data-testid="metadata-policy-simulator-disclaimer"
         >
           {t("metadata.asset.permission.simulatorDisclaimer")}

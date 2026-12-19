@@ -11,58 +11,38 @@ export function AggregateCatalogProfileCard({
 }: {
   profile: AggregateCatalogProfileContract;
 }) {
-  const { t, locale } = useI18n();
-  const displayName =
-    locale === "zh-TW" ? profile.displayNameZh : profile.displayNameEn;
+  const { t } = useI18n();
 
   return (
     <Panel data-testid="aggregate-catalog-profile">
-      <h2 className="text-type-16 font-semibold text-foreground">
-        {displayName}
-      </h2>
-      <p className="mt-space-4 text-type-14 text-muted-foreground">
+      <p className="text-type-14 text-muted-foreground">
         {t("metadata.aggregate.desc")}
       </p>
-      <dl className="mt-space-16 grid gap-space-16 sm:grid-cols-2">
+      <dl className="mt-space-12 gap-space-12 grid text-type-14 sm:grid-cols-2">
         <div>
           <dt className="text-type-12 font-medium text-muted-foreground">
-            {t("metadata.aggregate.responsibleTeam")}
+            {t("metadata.aggregate.timezone")}
           </dt>
-          <dd className="text-type-14 text-foreground">
-            {profile.responsibleTeam}
-          </dd>
+          <dd className="text-foreground">{profile.timezone}</dd>
         </div>
         <div>
           <dt className="text-type-12 font-medium text-muted-foreground">
             {t("metadata.aggregate.updateFrequency")}
           </dt>
-          <dd className="text-type-14 text-foreground">
-            {profile.updateFrequency}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-type-12 font-medium text-muted-foreground">
-            {t("metadata.aggregate.timezone")}
-          </dt>
-          <dd className="text-type-14 text-foreground">{profile.timezone}</dd>
-        </div>
-        <div>
-          <dt className="text-type-12 font-medium text-muted-foreground">
-            {t("metadata.aggregate.countingUnit")}
-          </dt>
-          <dd className="text-type-14 text-foreground">
-            {profile.countingUnit}
-          </dd>
+          <dd className="text-foreground">{profile.updateFrequency}</dd>
         </div>
         <div className="sm:col-span-2">
           <dt className="text-type-12 font-medium text-muted-foreground">
             {t("metadata.aggregate.cancelRefundRules")}
           </dt>
-          <dd className="text-type-14 text-foreground">
-            {profile.cancelRefundRules}
-          </dd>
+          <dd className="text-foreground">{profile.cancelRefundRules}</dd>
         </div>
       </dl>
+      <p className="mt-space-8 text-type-12 text-muted-foreground">
+        {t("metadata.aggregate.countingUnit")}: {profile.countingUnit}
+        {" · "}
+        {t("metadata.aggregate.responsibleTeam")}: {profile.responsibleTeam}
+      </p>
       <div className="mt-space-16">
         <h3 className="text-type-14 font-semibold text-foreground">
           {t("metadata.aggregate.syntheticSamplesTitle")}

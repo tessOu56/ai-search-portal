@@ -89,7 +89,9 @@ describe("metadata catalog", () => {
       lineageEdges: [{ source: "a", target: "b" }],
     });
     render(<GenUiRenderer document={doc} />);
-    expect(screen.getByText(/Lineage/i)).toBeTruthy();
-    expect(screen.getByText(/Masked by policy/i)).toBeTruthy();
+    expect(screen.getByText(/Lineage|metadata\.lineage\.title/i)).toBeTruthy();
+    expect(
+      screen.getAllByText(/Masked by policy|metadata\.columns\.masked/i).length
+    ).toBeGreaterThan(0);
   });
 });

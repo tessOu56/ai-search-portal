@@ -25,17 +25,12 @@ export function CatalogEnterpriseSurfaceHeader({
         ) : null
       }
       description={
-        <>
-          {model.phase === "hybrid"
-            ? t("catalog.page.leadHybrid")
-            : t("catalog.page.lead")}{" "}
-          <Link
-            to="/catalog-search/dictionary"
-            className="text-primary underline underline-offset-4"
-          >
-            {t("catalog.page.dictionaryLink")}
-          </Link>
-        </>
+        <Link
+          to="/catalog-search/dictionary"
+          className="text-primary underline underline-offset-4"
+        >
+          {t("catalog.page.dictionaryLink")}
+        </Link>
       }
     />
   );

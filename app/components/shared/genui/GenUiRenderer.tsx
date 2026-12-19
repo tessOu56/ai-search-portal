@@ -147,14 +147,6 @@ export function buildDetailGenUiDocument(args: {
   return genUiDocumentSchema.parse({
     version: "1",
     nodes: [
-      ...(args.permissionPreview
-        ? [
-            {
-              type: NODE_PERMISSION_PREVIEW,
-              props: args.permissionPreview,
-            },
-          ]
-        : []),
       {
         type: NODE_SUMMARY_CARD,
         props: {
@@ -165,6 +157,14 @@ export function buildDetailGenUiDocument(args: {
           tags: args.tags,
         },
       },
+      ...(args.permissionPreview
+        ? [
+            {
+              type: NODE_PERMISSION_PREVIEW,
+              props: args.permissionPreview,
+            },
+          ]
+        : []),
       ...(args.columns.length > 0
         ? [
             {

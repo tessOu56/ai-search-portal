@@ -12,7 +12,7 @@ const AiFallbackPanel = lazy(async () => {
   return { default: mod.AiFallbackPanel };
 });
 import { ApiErrorDiagnostics } from "~/components/shared/diagnostics/ApiErrorDiagnostics";
-import { GenUiRenderer } from "~/components/shared/genui";
+import { GenUiRenderer, MetadataSummaryCard } from "~/components/shared/genui";
 import { AccessRequestLifecycleStepper } from "~/components/shared/governance";
 import { Badge } from "~/components/ui/Badge";
 import { Button } from "~/components/ui/Button";
@@ -1039,7 +1039,13 @@ function ExistingApplicationCard({
   );
 }
 
-function AssetFaqCard({ asset }: { asset: MetadataAssetDetailContract }) {
+function AssetFaqCard({
+  asset,
+  accessBlocked,
+}: {
+  asset: MetadataAssetDetailContract;
+  accessBlocked: boolean;
+}) {
   const { t } = useI18n();
   return (
     <Panel data-testid="asset-faq">
@@ -1058,11 +1064,13 @@ function AssetFaqCard({ asset }: { asset: MetadataAssetDetailContract }) {
             {t("metadata.faq.queryNow")}
           </dt>
           <dd className="text-foreground">
-            {asset.classification === "public"
-              ? t("metadata.faq.queryPublic")
-              : t("metadata.faq.queryRestricted", {
-                  classification: asset.classification,
-                })}
+            {accessBlocked
+              ? t("metadata.faq.howRequestBlocked")
+              : asset.classification === "public"
+                ? t("metadata.faq.queryPublic")
+                : t("metadata.faq.queryRestricted", {
+                    classification: asset.classification,
+                  })}
           </dd>
         </div>
         <div>
@@ -1070,7 +1078,9 @@ function AssetFaqCard({ asset }: { asset: MetadataAssetDetailContract }) {
             {t("metadata.faq.howRequest")}
           </dt>
           <dd className="text-foreground">
-            {t("metadata.faq.howRequestBody")}
+            {accessBlocked
+              ? t("metadata.faq.howRequestBlocked")
+              : t("metadata.faq.howRequestBody")}
           </dd>
         </div>
       </dl>
@@ -1125,28 +1135,50 @@ export function MetadataAssetDetailView({
       {...contract}
     >
       <MetadataBackToCatalog />
+      <MetadataSummaryCard
+        name={asset.name}
+        fqn={asset.fqn}
+        owner={asset.owner}
+        classification={asset.classification}
+        tags={asset.tags}
+        accessBlocked={accessBlocked && !asset.aggregateCatalogProfile}
+      />
       {showExternalPartner && partnerProfile ? (
+        <PublicPartnerApiProfilePanel
+          profile={partnerProfile}
+          assetName={asset.name}
+        />
+      ) : (
         <>
           <GenUiRenderer
             document={{
               version: "1",
               nodes: genUiDocument.nodes.filter(
-                (node) => node.type === "metadata-summary-card"
+                (node) => node.type === "metadata-permission-preview"
               ),
             }}
           />
-          <PublicPartnerApiProfilePanel
-            profile={partnerProfile}
-            assetName={asset.name}
-          />
-        </>
-      ) : (
-        <>
-          <GenUiRenderer document={genUiDocument} />
 
           {asset.aggregateCatalogProfile ? (
             <AggregateCatalogProfileCard
               profile={asset.aggregateCatalogProfile}
+            />
+          ) : null}
+
+          {genUiDocument.nodes.some(
+            (node) =>
+              node.type === "metadata-columns-table" ||
+              node.type === "data-lineage-graph"
+          ) ? (
+            <GenUiRenderer
+              document={{
+                version: "1",
+                nodes: genUiDocument.nodes.filter(
+                  (node) =>
+                    node.type === "metadata-columns-table" ||
+                    node.type === "data-lineage-graph"
+                ),
+              }}
             />
           ) : null}
 
@@ -1184,7 +1216,7 @@ export function MetadataAssetDetailView({
           )}
 
           <AssetLineageLists asset={asset} />
-          <AssetFaqCard asset={asset} />
+          <AssetFaqCard asset={asset} accessBlocked={accessBlocked} />
         </>
       )}
     </div>

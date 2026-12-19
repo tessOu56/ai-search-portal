@@ -8,6 +8,7 @@ export type MetadataSummaryCardProps = {
   owner: string;
   classification: string;
   tags: string[];
+  accessBlocked?: boolean;
 };
 
 /**
@@ -19,39 +20,36 @@ export function MetadataSummaryCard({
   fqn,
   classification,
   tags,
+  accessBlocked = false,
 }: MetadataSummaryCardProps) {
   const { t } = useI18n();
   const needsRequest =
     classification === "PII" || classification === "confidential";
-  const accessState = needsRequest
-    ? t("metadata.summary.access.needsRequest")
-    : t("metadata.summary.access.browsable");
+  const accessState = accessBlocked
+    ? t("metadata.summary.access.blocked")
+    : needsRequest
+      ? t("metadata.summary.access.needsRequest")
+      : t("metadata.summary.access.browsable");
   return (
     <Panel data-testid="metadata-summary-card">
       <div className="flex flex-wrap items-baseline gap-space-8">
-        <h2 className="text-type-16 font-semibold text-foreground">{name}</h2>
+        <h1 className="font-display text-type-32 font-medium text-foreground">
+          {name}
+        </h1>
         <Badge
-          variant={needsRequest ? "secondary" : "outline"}
+          variant={accessBlocked || needsRequest ? "secondary" : "outline"}
           data-testid="asset-access-state"
         >
           {accessState}
         </Badge>
       </div>
-      <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-        <p>
-          <span className="font-medium text-foreground">
-            {t("metadata.summary.fqn")}:
-          </span>{" "}
-          {fqn}
-        </p>
-        <div className="flex flex-wrap gap-1">
-          {tags.map((tag) => (
-            <Badge key={tag} variant="secondary" className="text-xs">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-      </div>
+      <p className="mt-space-8 text-type-14 text-muted-foreground">
+        <span className="font-medium text-foreground">
+          {t("metadata.summary.fqn")}:
+        </span>{" "}
+        {fqn}
+        {tags.length > 0 ? ` · ${tags.join(" · ")}` : null}
+      </p>
     </Panel>
   );
 }

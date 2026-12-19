@@ -24,6 +24,8 @@ export type ListMetadataParams = {
   type?: string;
   page?: number;
   packId?: string;
+  /** Optional page size override for in-process catalog assembly (capped). */
+  pageSize?: number;
   /** When set, hide assets outside the active query scope (e.g. anonymous → public only). */
   scopeClassifications?: readonly string[];
 };
@@ -113,6 +115,7 @@ export function listMetadataAssets(
   const q = params.q?.trim().toLowerCase() ?? "";
   const typeFilter = params.type?.trim();
   const page = Math.max(1, params.page ?? 1);
+  const pageSize = Math.min(200, Math.max(1, params.pageSize ?? PAGE_SIZE));
   const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
 
   let rows = loadAssetsForPack(packId);
@@ -134,15 +137,15 @@ export function listMetadataAssets(
   }
 
   const total = rows.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * PAGE_SIZE;
+  const start = (safePage - 1) * pageSize;
 
   return {
-    data: rows.slice(start, start + PAGE_SIZE).map(toSummary),
+    data: rows.slice(start, start + pageSize).map(toSummary),
     pagination: {
       page: safePage,
-      pageSize: PAGE_SIZE,
+      pageSize,
       total,
       totalPages,
     },

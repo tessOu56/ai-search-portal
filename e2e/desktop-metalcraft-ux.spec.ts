@@ -160,16 +160,17 @@ test.describe("desktop metalcraft UX fixes", () => {
       waitUntil: WAIT,
     });
     await expect(page.getByTestId("catalog-compact-status-bar")).toBeVisible();
-    await expect(page.getByTestId("query-scope-bar")).toHaveCount(0);
+    await expect(page.getByTestId("query-scope-bar")).toBeVisible();
+    await expect(page.getByTestId("sample-workspace-banner")).toBeVisible();
     await expect(
       page.getByTestId("catalog-metalcraft-task-strip")
     ).toBeVisible();
-    const stripBox = await page
-      .getByTestId("catalog-metalcraft-task-strip")
+    const searchBox = await page
+      .getByTestId("catalog-search-submit")
       .boundingBox();
-    expect(stripBox).toBeTruthy();
-    if (stripBox) {
-      expect(stripBox.y).toBeLessThan(700);
+    expect(searchBox).toBeTruthy();
+    if (searchBox) {
+      expect(searchBox.y).toBeLessThan(700);
     }
   });
 });

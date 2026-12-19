@@ -43,7 +43,7 @@ export function ProductPageShell({
 
   return (
     <div className="bg-background">
-      <Container className="px-space-16 py-space-32 md:px-space-32">
+      <Container className="p-space-16 md:px-space-32">
         <Stack gap="lg">
           <nav
             className="flex flex-wrap items-center gap-space-8 text-type-14 text-muted-foreground"

@@ -8,7 +8,6 @@ import { cn } from "~/shared/utils/cn";
 
 import { buildCatalogCompactStatusView } from "./catalog-compact-status-view";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
-import { CatalogCompactStatusSummary } from "./CatalogCompactStatusSummary";
 
 type CatalogCompactStatusBarProps = {
   model: CatalogSearchViewModel;
@@ -63,12 +62,9 @@ export function CatalogCompactStatusBar({
       data-testid="catalog-compact-status-bar"
     >
       <div className="flex flex-wrap items-center justify-between gap-space-8">
-        <CatalogCompactStatusSummary
-          scopeView={view.scopeView}
-          visibleScope={view.visibleScope}
-          dataPlaneLabel={view.dataPlaneLabel}
-          packLabel={view.packLabel}
-        />
+        <p className="min-w-0 text-muted-foreground">
+          {t("catalog.compactStatus.pack")}: {view.packLabel}
+        </p>
         <Button
           type="button"
           size="sm"

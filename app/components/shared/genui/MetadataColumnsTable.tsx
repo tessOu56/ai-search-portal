@@ -1,5 +1,6 @@
 import { Badge } from "~/components/ui/Badge";
 import type { MetadataColumnContract } from "~/shared/contracts";
+import { useI18n } from "~/shared/i18n/context";
 
 export type MetadataColumnsTableProps = {
   columns: MetadataColumnContract[];
@@ -10,12 +11,13 @@ export function MetadataColumnsTable({
   columns,
   maskFields = [],
 }: MetadataColumnsTableProps) {
+  const { t } = useI18n();
   const maskSet = new Set(maskFields);
 
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       <div className="bg-muted px-space-16 py-space-8 text-type-12 font-medium text-muted-foreground">
-        Columns
+        {t("metadata.columns.title")}
       </div>
       <div className="divide-y divide-border text-sm">
         {columns.map((col) => {
@@ -30,17 +32,19 @@ export function MetadataColumnsTable({
               </span>
               <span className="text-muted-foreground">{col.dataType}</span>
               <span className="text-muted-foreground">
-                {masked ? "Masked by policy" : (col.description ?? "—")}
+                {masked
+                  ? t("metadata.columns.masked")
+                  : (col.description ?? "—")}
               </span>
-              <div className="flex flex-wrap justify-end gap-1">
+              <div className="flex flex-wrap justify-end gap-space-4">
                 {col.sensitive ? (
                   <Badge variant="outline" className="text-type-12">
-                    sensitive
+                    {t("metadata.columns.sensitive")}
                   </Badge>
                 ) : null}
                 {masked ? (
                   <Badge variant="secondary" className="text-type-12">
-                    masked
+                    {t("metadata.columns.maskedBadge")}
                   </Badge>
                 ) : null}
               </div>

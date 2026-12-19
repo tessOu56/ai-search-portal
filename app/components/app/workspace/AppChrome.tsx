@@ -1,13 +1,11 @@
 import { PanelLeft } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { useLocation } from "react-router";
 
 import { Button } from "~/components/ui/Button";
 import { useI18n } from "~/shared/i18n/context";
 
 import { OverviewDirectory } from "./OverviewDirectory";
-import { QueryScopeBar } from "./QueryScopeBar";
-import { SampleWorkspaceBanner } from "./SampleWorkspaceBanner";
+import { WorkspaceContextBar } from "./WorkspaceContextBar";
 import { WorkspaceFooter } from "./WorkspaceFooter";
 import {
   useWorkspaceSession,
@@ -18,9 +16,7 @@ import { WorkspaceTopbar } from "./WorkspaceTopbar";
 function AppChromeFrame({ children }: { children: ReactNode }) {
   const { mode } = useWorkspaceSession();
   const { t } = useI18n();
-  const { pathname } = useLocation();
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const hideQueryScopeBar = pathname.startsWith("/catalog-search");
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -52,8 +48,7 @@ function AppChromeFrame({ children }: { children: ReactNode }) {
           ) : null
         }
       />
-      <SampleWorkspaceBanner />
-      {hideQueryScopeBar ? null : <QueryScopeBar />}
+      <WorkspaceContextBar />
       {mode === "overview" ? (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row md:items-stretch">
           <OverviewDirectory

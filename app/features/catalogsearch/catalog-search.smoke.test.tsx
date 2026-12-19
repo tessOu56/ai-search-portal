@@ -65,7 +65,10 @@ describe("catalog-search shell", () => {
     expect(
       screen.getByRole("textbox", { name: /catalog search/i })
     ).toBeTruthy();
-    expect(screen.getByText(/dictionary\/search/i)).toBeTruthy();
+    expect(screen.getAllByText(/dictionary\/search/i).length).toBeGreaterThan(
+      0
+    );
+    expect(screen.getByTestId("catalog-recommended-result")).toBeTruthy();
     expect(screen.queryByText(/\?material=/)).toBeNull();
   });
 });

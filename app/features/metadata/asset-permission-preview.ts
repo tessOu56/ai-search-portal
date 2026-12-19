@@ -63,16 +63,17 @@ function currentLineKey(
       signedIn,
       classification: asset.classification,
       hasAggregateCatalogProfile: Boolean(asset.aggregateCatalogProfile),
-    })
+    }) &&
+    !asset.aggregateCatalogProfile
   ) {
     return "metadata.asset.permission.current.comboDenied";
+  }
+  if (asset.aggregateCatalogProfile && !policyAllows) {
+    return "metadata.asset.permission.current.guestAggregate";
   }
   if (!signedIn) {
     if (simulatedRole === "data_admin") {
       return "metadata.asset.permission.current.simulatorGuestWarning";
-    }
-    if (asset.aggregateCatalogProfile) {
-      return "metadata.asset.permission.current.guestAggregate";
     }
     if (
       asset.classification === "PII" ||

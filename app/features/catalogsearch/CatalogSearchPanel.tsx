@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { Link, useNavigation } from "react-router";
 
 import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
@@ -21,13 +22,10 @@ import {
   buildCrossPageContractAttrs,
   buildMetadataSearchUrl,
 } from "~/shared/navigation";
-import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
 import { buildStorefrontShopUrl } from "../../../config/deployment-urls.mjs";
-import {
-  CATALOG_JOURNEY_TASK,
-  showMetalcraftTaskStrip,
-} from "./catalog-journey";
+import { showCatalogIndustryFacets } from "./catalog-industry-facets";
+import { showMetalcraftTaskStrip } from "./catalog-journey";
 import { resolveCatalogMatchBanner } from "./catalog-match-banner";
 import {
   resolveCatalogPrimaryVerdict,
@@ -40,10 +38,10 @@ import {
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
 import { CatalogCompactStatusBar } from "./CatalogCompactStatusBar";
-import { CatalogEnterpriseAudienceSlot } from "./CatalogEnterpriseAudienceSlot";
 import { CatalogEnterpriseSurfaceHeader } from "./CatalogEnterpriseSurfaceHeader";
 import { CatalogMetalcraftTaskStrip } from "./CatalogMetalcraftTaskStrip";
 import { CatalogPortalAudienceEntry } from "./CatalogPortalAudienceEntry";
+import { CatalogRecommendedResult } from "./CatalogRecommendedResult";
 import { CatalogSearchVerdictStack } from "./CatalogSearchVerdictStack";
 import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
@@ -130,7 +128,7 @@ function CatalogFacetFilters({
 }) {
   const { t } = useI18n();
   const allLabel = t("catalog.filters.all");
-  const showIndustry = hasIndustryFacetOptions(model.industryFacets);
+  const showIndustry = showCatalogIndustryFacets(model);
   return (
     <div className="space-y-stack-dense" aria-label={t("catalog.filters")}>
       <h2 className="text-type-16 font-medium text-foreground">
@@ -408,6 +406,13 @@ function CatalogSearchHiddenFields({
 
 function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
   const { t } = useI18n();
+  const hasQuery = Boolean(model.query.trim());
+  const hasFacets =
+    Boolean(model.activeType) ||
+    Boolean(model.activeMaterial) ||
+    Boolean(model.activeStandard) ||
+    Boolean(model.activeProductType) ||
+    Boolean(model.activeAuctionEligible);
   return (
     <Toolbar appearance="plain">
       <form
@@ -435,6 +440,50 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
           {t("catalog.search.submit")}
         </Button>
       </form>
+      {hasQuery || hasFacets ? (
+        <div
+          className="flex flex-wrap gap-space-8"
+          data-testid="catalog-search-recovery"
+        >
+          {hasQuery ? (
+            <Button asChild variant="outline" size="sm">
+              <Link
+                to={buildCatalogSearchUrl({
+                  q: "",
+                  type: model.activeType,
+                  intent: model.intent,
+                  pack: model.packId,
+                  task: model.journeyTask,
+                  audience: model.portalAudience,
+                  material: model.activeMaterial,
+                  standard: model.activeStandard,
+                  productType: model.activeProductType,
+                  auctionEligible: model.activeAuctionEligible,
+                })}
+                data-testid="catalog-search-clear-query"
+              >
+                {t("catalog.search.clearQuery")}
+              </Link>
+            </Button>
+          ) : null}
+          {hasFacets ? (
+            <Button asChild variant="outline" size="sm">
+              <Link
+                to={buildCatalogSearchUrl({
+                  q: model.query,
+                  intent: model.intent,
+                  pack: model.packId,
+                  task: model.journeyTask,
+                  audience: model.portalAudience,
+                })}
+                data-testid="catalog-search-clear"
+              >
+                {t("catalog.search.clearFilters")}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <GuestCatalogAiBoundaryHint className="px-space-4 text-type-12 leading-snug text-muted-foreground" />
     </Toolbar>
   );
@@ -445,28 +494,51 @@ function CatalogEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   if (model.scopePublic) {
     return <PlinthPublicEmptyAction model={model} />;
   }
+  const hasQuery = Boolean(model.query.trim());
   const hasFacets =
+    Boolean(model.activeType) ||
     Boolean(model.activeMaterial) ||
     Boolean(model.activeStandard) ||
     Boolean(model.activeProductType) ||
     Boolean(model.activeAuctionEligible);
   return (
-    <div className="flex flex-col items-center gap-space-8 sm:flex-row">
+    <div
+      className="flex flex-col items-center gap-space-8 sm:flex-row"
+      data-testid="catalog-empty-recovery"
+    >
+      {hasQuery ? (
+        <Button asChild variant="outline" size="sm">
+          <Link
+            to={buildCatalogSearchUrl({
+              q: "",
+              type: model.activeType,
+              intent: model.intent,
+              pack: model.packId,
+              task: model.journeyTask,
+              audience: model.portalAudience,
+              material: model.activeMaterial,
+              standard: model.activeStandard,
+              productType: model.activeProductType,
+              auctionEligible: model.activeAuctionEligible,
+            })}
+          >
+            {t("catalog.search.clearQuery")}
+          </Link>
+        </Button>
+      ) : null}
       {hasFacets ? (
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          data-testid="catalog-search-clear"
-        >
+        <Button asChild variant="outline" size="sm">
           <Link
             to={buildCatalogSearchUrl({
               q: model.query,
-              type: model.activeType,
               intent: model.intent,
+              pack: model.packId,
+              task: model.journeyTask,
+              audience: model.portalAudience,
             })}
+            data-testid="catalog-search-clear"
           >
-            {t("catalog.results.clearFacets")}
+            {t("catalog.search.clearFilters")}
           </Link>
         </Button>
       ) : null}
@@ -915,6 +987,14 @@ function PlinthPublicCatalogSearchPanel({
   );
 }
 
+function shouldShowCatalogRecommendedResult(
+  assetRowCount: number,
+  suppressEmptyTable: boolean,
+  verdictKind: string | undefined
+): boolean {
+  return assetRowCount > 0 && !suppressEmptyTable && verdictKind !== "empty";
+}
+
 function catalogSearchResultState(
   model: CatalogSearchViewModel,
   primaryVerdict: ReturnType<typeof resolveCatalogPrimaryVerdict>
@@ -924,6 +1004,57 @@ function catalogSearchResultState(
     return executionToResultState(execution);
   }
   return primaryVerdict?.kind ?? "ready";
+}
+
+function resolveCatalogContractAssetId(
+  primaryVerdict: ReturnType<typeof resolveCatalogPrimaryVerdict>,
+  model: CatalogSearchViewModel
+): string | undefined {
+  if (primaryVerdict?.kind === "restricted_found") {
+    return primaryVerdict.assetId;
+  }
+  return model.assetMatch?.exactAssetId ?? undefined;
+}
+
+function catalogResultsHeading(
+  model: CatalogSearchViewModel,
+  t: Translate
+): string {
+  return (model.sourceCounts?.knowledge ?? 0) > 0
+    ? t("catalog.results.assets")
+    : t("catalog.results");
+}
+
+function CatalogSearchSecondaryChrome({
+  model,
+  base,
+  standardLabels,
+  taskStripVisible,
+  audienceEntry,
+}: {
+  model: CatalogSearchViewModel;
+  base: CatalogSearchUrlParams;
+  standardLabels: Map<string, string>;
+  taskStripVisible: boolean;
+  audienceEntry: ReactNode;
+}) {
+  return (
+    <>
+      <div
+        className="flex flex-col gap-space-8"
+        data-testid="catalog-search-secondary-filters"
+      >
+        <CatalogFacetFilters
+          model={model}
+          base={base}
+          standardLabels={standardLabels}
+        />
+      </div>
+      {taskStripVisible ? <CatalogMetalcraftTaskStrip model={model} /> : null}
+      {audienceEntry}
+      <CatalogKnowledgeHits model={model} />
+    </>
+  );
 }
 
 function EnterpriseCatalogSearchPanel({
@@ -957,16 +1088,11 @@ function EnterpriseCatalogSearchPanel({
   const suppressEmptyTable = shouldSuppressCatalogEmptyTable(primaryVerdict);
   const contractAttrs = buildCrossPageContractAttrs({
     packId: model.packId,
-    assetId:
-      primaryVerdict?.kind === "restricted_found"
-        ? primaryVerdict.assetId
-        : (model.assetMatch?.exactAssetId ?? undefined),
+    assetId: resolveCatalogContractAssetId(primaryVerdict, model),
     purpose: "catalog-search",
     resultState: catalogSearchResultState(model, primaryVerdict),
   });
 
-  const integrationFirst =
-    model.journeyTask === CATALOG_JOURNEY_TASK.ordersIntegrate;
   const taskStripVisible = showMetalcraftTaskStrip(
     model.packId,
     model.journeyTask
@@ -979,53 +1105,38 @@ function EnterpriseCatalogSearchPanel({
     />
   ) : null;
 
-  const verdictAndFilters = (
-    <>
-      {model.facetWarning ? (
-        <Callout tone="warning" role="status">
-          {model.facetWarning}
-        </Callout>
-      ) : null}
-      <CatalogSearchVerdictStack
-        model={model}
-        primaryVerdict={primaryVerdict}
-        t={t}
-      />
-      <CatalogAssetMatchSection model={model} t={t} />
-      <div
-        className="flex flex-col gap-space-8"
-        data-testid="catalog-search-filters"
-      >
-        <CatalogSearchForm model={model} />
-        <CatalogFacetFilters
-          model={model}
-          base={base}
-          standardLabels={standardLabels}
-        />
-      </div>
-    </>
+  const recommendedVisible = shouldShowCatalogRecommendedResult(
+    assetRows.length,
+    suppressEmptyTable,
+    primaryVerdict?.kind
   );
 
   return (
     <Stack gap="md" data-testid="catalog-search-surface" {...contractAttrs}>
       <CatalogEnterpriseSurfaceHeader model={model} t={t} />
       <CatalogCompactStatusBar model={model} transparency={transparency} />
-      {taskStripVisible ? <CatalogMetalcraftTaskStrip model={model} /> : null}
-      <CatalogEnterpriseAudienceSlot
-        integrationFirst={integrationFirst}
-        position="before-results"
+      <div
+        className="flex flex-col gap-space-8"
+        data-testid="catalog-search-filters"
       >
-        {audienceEntry}
-      </CatalogEnterpriseAudienceSlot>
+        <CatalogSearchForm model={model} />
+      </div>
       <DailyOrdersJourneyBoundary task={model.journeyTask} />
-      {verdictAndFilters}
+      {model.facetWarning ? (
+        <Callout tone="warning" role="status">
+          {model.facetWarning}
+        </Callout>
+      ) : null}
+      {recommendedVisible ? <CatalogRecommendedResult model={model} /> : null}
+      <CatalogSearchVerdictStack
+        model={model}
+        primaryVerdict={primaryVerdict}
+        t={t}
+      />
+      <CatalogAssetMatchSection model={model} t={t} />
       {/* Integration journey: API rows before audience tabs; default: audience already above. */}
       <ProductResultsShell
-        title={
-          (model.sourceCounts?.knowledge ?? 0) > 0
-            ? t("catalog.results.assets")
-            : t("catalog.results")
-        }
+        title={catalogResultsHeading(model, t)}
         description={buildResultsDescription(model, t)}
         isLoading={isLoading}
         isEmpty={assetRows.length === 0 && !suppressEmptyTable}
@@ -1185,13 +1296,13 @@ function EnterpriseCatalogSearchPanel({
         />
       </ProductResultsShell>
 
-      <CatalogEnterpriseAudienceSlot
-        integrationFirst={integrationFirst}
-        position="after-results"
-      >
-        {audienceEntry}
-      </CatalogEnterpriseAudienceSlot>
-      <CatalogKnowledgeHits model={model} />
+      <CatalogSearchSecondaryChrome
+        model={model}
+        base={base}
+        standardLabels={standardLabels}
+        taskStripVisible={taskStripVisible}
+        audienceEntry={audienceEntry}
+      />
     </Stack>
   );
 }

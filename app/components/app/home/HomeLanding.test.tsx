@@ -114,6 +114,12 @@ describe("HomeLanding", () => {
     expect(screen.getByTestId("home-cta-tour")).toBeInTheDocument();
     expect(screen.getByTestId("home-cta-catalog")).toBeInTheDocument();
     expect(screen.getByTestId("home-workbench")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("home-featured-daily-orders")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("home-task-daily-order-counts")
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("home-pending-count")).not.toBeInTheDocument();
     expect(screen.queryByTestId("assistant-turn")).not.toBeInTheDocument();
     expect(

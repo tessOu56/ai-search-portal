@@ -318,14 +318,20 @@ HTML / SEO 互補（仍走 SSR，供真人與允許的 bot）：
   - 單一 eligibility：`resolveMetadataAccessEligibility`；`asset-permission-preview` 在 `blocked` 時用 `metadata.asset.permission.current.comboDenied`。
   - 頂部 `metadata-permission-preview` 與底部 `MetadataAccessBlockedCallout` 共用拒絕原因與下一步；隱藏 `access-request-cta` 與 `DatasetCatalogProfile` 的「開始申請」連結。
 - **外部合作方目錄表（已登入亦然）**：
-  - `filterMetadataAssetsForPortalAudience`：`audience=external-partners` 時 metadata 列僅保留 `publicPartnerApiProfile` 資產；Plinth／placeholder 列不混入。
+  - `filterMetadataAssetsForPortalAudience`：`audience=external-partners` 時 metadata 列僅保留 `publicPartnerApiProfile` 資產；Plinth／placeholder 列不混入。先取足夠的 metadata 再過濾，避免已登入空查詢時第一頁被內部 API 佔滿。
 - **訪客 AI fallback → 目錄**：
   - `resolveCatalogFallbackFromQuery`（`app/shared/navigation/catalog-search-keywords.ts`）從 NL 抽出 `q`（如 `orders`），並保留／推斷 `pack` + `task`；`ChatInterface` 未登入分支帶 `catalogContext`；`AiFallbackPanel` 使用同一 helper。
 - **zh-TW 產品面**：
   - metadata 詳情／摘要卡／契約與 FAQ 段落改走 `metadata.contract.*`、`metadata.faq.*`、`metadata.summary.*` 等鍵；用途／角色下拉為繁中標籤。
 - **精簡目錄首屏**：
-  - `CatalogCompactStatusBar` 合併原 `QueryScopeBar` + `CatalogScopeTransparency`；`/catalog-search` 隱藏全域 `QueryScopeBar`。
-  - `metalcraft-studio` 降為次要 pack 標籤；`CatalogMetalcraftTaskStrip` 保持任務鈕在首屏（`catalog-metalcraft-task-strip`）。
+  - 全域 `WorkspaceContextBar` 把示範資料與目前身份收成一行，細節可展開；`CatalogCompactStatusBar` 只留 pack。
+  - 搜尋框在說明／受眾／篩選之前；第一筆可信來源以 `catalog-recommended-result` 顯示這是什麼／能不能看／為什麼推薦。
+  - 材質／拍賣篩選只在商品情境出現；零筆時搜尋框旁可清除關鍵字或條件。
+  - 任務列與受眾切換放在第一筆結果之後。
+- **詳情首屏**：
+  - 資產標題先於權限；權限收成一行「文件｜資料｜目前身分」。
+  - 彙總資產把時區、更新頻率、取消單口徑收成短列；欄位、血緣、政策模擬在後。
+  - `blocked` 時摘要徽章、FAQ 與「開始申請」連結一致，不再一邊說不能申請一邊引導送出。
 - **驗收**：Vitest `catalog-journey.test.ts`、`metadata-access-eligibility.test.ts`、`catalog-search-request.test.ts`、`asset-permission-preview.test.ts`、`catalog-search-keywords.test.ts`、`catalog-portal-audience-filter.test.ts`、`AiFallbackPanel.test.tsx`；Playwright `e2e/desktop-metalcraft-ux.spec.ts`（含 signed-in external tab 無內部 API、訪客 fallback `pack=metalcraft-studio` + `q=orders`、blocked 明細一致、zh-TW 標題、無橫向溢出 smoke）。
 
 ---

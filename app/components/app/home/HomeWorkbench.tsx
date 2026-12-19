@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 
-import { HomeDailyOrdersTasks } from "~/components/app/home/HomeDailyOrdersTasks";
 import { Button } from "~/components/ui/Button";
 import { useI18n } from "~/shared/i18n/context";
 import { buildCatalogSearchUrl } from "~/shared/navigation";
@@ -83,8 +82,6 @@ export function HomeWorkbench({
           </Link>
         </Button>
       </div>
-
-      <HomeDailyOrdersTasks />
 
       <p className="mb-space-8 text-type-12 font-medium uppercase tracking-wide text-muted-foreground">
         {t("home.workbench.title")}

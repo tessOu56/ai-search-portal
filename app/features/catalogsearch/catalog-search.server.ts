@@ -298,10 +298,14 @@ function buildEnterpriseHybridCatalogViewModel(
     params.intent
   );
 
+  // Fetch the full in-scope match set before audience filtering. Paginating
+  // first drops partner APIs (and previously mixed signed-in internal rows)
+  // when the first metadata page is filled with non-partner assets.
   const metadataAll = listMetadataAssets({
     q: trimmedQuery,
     type: typeFilter,
     page: 1,
+    pageSize: 200,
     packId,
     scopeClassifications: params.scopeClassifications,
   });

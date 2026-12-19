@@ -1,4 +1,7 @@
 import { Link } from "react-router";
+
+import { useI18n } from "~/shared/i18n/context";
+
 export type MetadataLineageGraphProps = {
   nodes: { id: string; label: string; type: string }[];
   edges: { source: string; target: string }[];
@@ -13,30 +16,37 @@ export function MetadataLineageGraph({
   dependencyOrder = [],
   cycleError = null,
 }: MetadataLineageGraphProps) {
+  const { t } = useI18n();
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const cycleLabels = cycleError?.nodeIds.map(
     (nodeId) => nodeMap.get(nodeId)?.label ?? nodeId
   );
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
-      <h3 className="mb-3 text-sm font-semibold">Lineage</h3>
+    <div className="rounded-lg border border-border bg-card p-space-16">
+      <h3 className="mb-space-12 text-type-14 font-semibold">
+        {t("metadata.lineage.title")}
+      </h3>
       {cycleError ? (
         <div
-          className="border-destructive/40 bg-destructive/10 mb-3 rounded-md border p-3 text-sm text-destructive"
+          className="border-destructive/40 bg-destructive/10 mb-space-12 p-space-12 rounded-md border text-type-14 text-destructive"
           role="alert"
         >
-          <p className="font-medium">Cycle detected in metadata lineage.</p>
+          <p className="font-medium">{t("metadata.lineage.cycle")}</p>
           <p>{cycleError.message}</p>
           {cycleLabels && cycleLabels.length > 0 ? (
-            <p className="mt-1">Affected assets: {cycleLabels.join(", ")}</p>
+            <p className="mt-space-4">
+              {t("metadata.lineage.affected")}: {cycleLabels.join(", ")}
+            </p>
           ) : null}
         </div>
       ) : null}
       {!cycleError && dependencyOrder.length > 0 ? (
-        <div className="mb-3 rounded-md bg-muted p-3 text-sm">
-          <p className="mb-2 font-medium">Dependency order</p>
-          <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+        <div className="mb-space-12 p-space-12 rounded-md bg-muted text-type-14">
+          <p className="mb-space-8 font-medium">
+            {t("metadata.lineage.dependencyOrder")}
+          </p>
+          <ol className="list-decimal space-y-space-4 pl-space-16 text-muted-foreground">
             {dependencyOrder.map((node) => (
               <li key={node.id}>
                 <Link
@@ -45,13 +55,13 @@ export function MetadataLineageGraph({
                 >
                   {node.label}
                 </Link>{" "}
-                <span className="text-xs">({node.type})</span>
+                <span className="text-type-12">({node.type})</span>
               </li>
             ))}
           </ol>
         </div>
       ) : null}
-      <ul className="flex flex-col gap-space-8 text-sm">
+      <ul className="flex flex-col gap-space-8 text-type-14">
         {edges.map((edge) => {
           const source = nodeMap.get(edge.source);
           const target = nodeMap.get(edge.target);
@@ -84,7 +94,9 @@ export function MetadataLineageGraph({
         })}
       </ul>
       {edges.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No lineage edges.</p>
+        <p className="text-type-14 text-muted-foreground">
+          {t("metadata.lineage.emptyEdges")}
+        </p>
       ) : null}
     </div>
   );

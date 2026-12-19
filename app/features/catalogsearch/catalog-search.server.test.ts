@@ -144,6 +144,24 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
     expect((model.relatedSuggestions?.length ?? 0) > 0).toBe(true);
   });
 
+  it("keeps only partner APIs on signed-in empty external-partners browse", () => {
+    const model = getCatalogSearchViewModel("", {
+      packId: METALCRAFT_PACK,
+      portalAudience: "external-partners",
+      scopeClassifications: ["public", "internal", "confidential", "PII"],
+    });
+    expect(model.sourceCounts?.metadata).toBeGreaterThan(0);
+    expect(model.results.length).toBeGreaterThan(0);
+    expect(
+      model.results.every(
+        (row) =>
+          row.id === "api-orders-status-public" ||
+          row.detailHref?.includes("api-orders-status-public")
+      )
+    ).toBe(true);
+    expect(model.results.some((row) => row.id === "tbl-orders")).toBe(false);
+  });
+
   it("pages hybrid results past page 1", () => {
     const pageOne = getCatalogSearchViewModel("");
     expect(pageOne.pagination.total).toBeGreaterThan(
