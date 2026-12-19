@@ -95,12 +95,19 @@ export function apiVendor(id: string) {
 
 export function apiChatQuery(
   query: string,
-  options?: { requestId?: string; sessionId?: string }
+  options?: {
+    requestId?: string;
+    sessionId?: string;
+    pack?: string;
+    task?: string;
+  }
 ) {
   const sp = new URLSearchParams();
   sp.set("q", query);
   if (options?.sessionId) sp.set("sessionId", options.sessionId);
   if (options?.requestId) sp.set("requestId", options.requestId);
+  if (options?.pack) sp.set("pack", options.pack);
+  if (options?.task) sp.set("task", options.task);
   return `${API_CHAT}?${sp.toString()}`;
 }
 

@@ -33,6 +33,11 @@ export {
   type RetrieveLocalOptions,
 } from "./rag/local-store.js";
 export { runLocalRag, runRagPipelineEvents } from "./rag/pipeline.js";
+export type {
+  ChatFixtureCatalogContext,
+  ChatFixtureEnricher,
+  ChatFixtureEnricherResult,
+} from "./stream.js";
 export type { SseEventPart } from "./stream.js";
 export { streamChatInternalEvents } from "./stream.js";
 export {

@@ -25,8 +25,23 @@ export const chatStreamOutcomeSchema = z.enum([
   "answered",
   "no_result",
   "timeout",
+  "related_docs_only",
 ]);
 export type ChatStreamOutcome = z.infer<typeof chatStreamOutcomeSchema>;
+
+export const catalogPrimaryVerdictKindSchema = z.enum([
+  "accessible",
+  "restricted_found",
+  "related_docs_only",
+  "empty",
+]);
+
+export const stableChatCatalogContextSchema = z.object({
+  pack: z.string().min(1).optional(),
+  task: z.string().min(1).optional(),
+  query: z.string().optional(),
+  catalogPrimaryVerdict: catalogPrimaryVerdictKindSchema.nullable().optional(),
+});
 
 export const chatStageTimingsMsSchema = z.object({
   retrieval: z.number().int().nonnegative(),
@@ -44,6 +59,7 @@ export const stableChatMetaSchema = z.object({
   /** Correlates one chat request across UI, SSE, and server logs. */
   requestId: z.string().uuid().optional(),
   outcome: chatStreamOutcomeSchema.optional(),
+  catalogContext: stableChatCatalogContextSchema.optional(),
   stageTimingsMs: chatStageTimingsMsSchema.optional(),
   /** Honest UI badge — Live LLM vs Offline fixture (not auth). */
   agentMode: chatAgentModeSchema.optional(),

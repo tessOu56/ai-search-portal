@@ -17,7 +17,11 @@ import {
   shouldUseLiveLlm,
 } from "./llm/mode.js";
 import { tryOptionalLlmCompose } from "./llm/optional-openai.js";
-import { buildLuiResponse, splitToTokens } from "./lui-mock.js";
+import {
+  buildLuiResponse,
+  type LuiResponse,
+  splitToTokens,
+} from "./lui-mock.js";
 import { beginChatTrace } from "./observability/langfuse.js";
 import {
   type RagPipelineRetrieveOptions,
@@ -35,6 +39,37 @@ import { assertQueryableText, GuardrailViolation } from "./tools/guardrails.js";
 import { isAllowedTool } from "./tools/registry.js";
 
 export type { SseEventPart } from "./sse-types.js";
+
+export type ChatFixtureCatalogContext = {
+  pack?: string;
+  task?: string;
+  query?: string;
+  catalogPrimaryVerdict?: string | null;
+};
+
+export type ChatFixtureEnricherResult = {
+  response: LuiResponse;
+  catalogContext?: ChatFixtureCatalogContext;
+};
+
+export type ChatFixtureEnricher = (
+  fixture: LuiResponse,
+  ctx: { query: string; packId?: string }
+) => LuiResponse | ChatFixtureEnricherResult;
+
+function normalizeFixtureEnrichment(
+  fixture: LuiResponse,
+  enriched: LuiResponse | ChatFixtureEnricherResult
+): ChatFixtureEnricherResult {
+  if (
+    typeof enriched === "object" &&
+    enriched !== null &&
+    "response" in enriched
+  ) {
+    return enriched;
+  }
+  return { response: enriched as LuiResponse };
+}
 
 function toolStatusPart(tool: string, status: string): SseEventPart | null {
   if (!isAllowedTool(tool)) {
@@ -105,6 +140,8 @@ export async function* streamChatInternalEvents(args: {
   executeMetadataLookup?: boolean;
   /** Optional pre-bundled corpus (e.g. Cloudflare Workers). */
   retrieveOptions?: RagPipelineRetrieveOptions;
+  /** App-layer hook (catalog verdict alignment) — optional. */
+  enrichFixture?: ChatFixtureEnricher;
 }): AsyncGenerator<SseEventPart> {
   const {
     query,
@@ -159,7 +196,14 @@ export async function* streamChatInternalEvents(args: {
         fixture,
       })
     : null;
-  const response = llm?.response ?? fixture;
+  const baseResponse = llm?.response ?? fixture;
+  const enriched = args.enrichFixture
+    ? normalizeFixtureEnrichment(
+        baseResponse,
+        args.enrichFixture(baseResponse, { query, packId })
+      )
+    : { response: baseResponse };
+  const response = enriched.response;
   const agentMode = llm ? agentModeLabel(llmMode) : "offline_fixture";
   if (injectDelayMs > 0) {
     await sleepMs(injectDelayMs);
@@ -175,6 +219,7 @@ export async function* streamChatInternalEvents(args: {
     traceId,
     requestId,
     outcome,
+    catalogContext: enriched.catalogContext,
     stageTimingsMs: {
       retrieval: retrievalMs,
       model: modelMs,

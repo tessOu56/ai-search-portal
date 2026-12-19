@@ -33,11 +33,11 @@ const TOUR_STEPS = [
   },
   {
     key: "home.tour.step2",
-    href: `/metadata/agg-daily-orders-summary?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}`,
+    href: `/metadata/agg-daily-orders-summary?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
   },
   {
     key: "home.tour.step3",
-    href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}`,
+    href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
   },
 ] as const;
 

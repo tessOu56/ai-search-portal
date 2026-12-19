@@ -257,6 +257,16 @@ flowchart LR
 - **驗收**：Vitest `catalog-return-context.test.ts`、`catalog-primary-verdict.test.ts`、`asset-permission-preview.test.ts`；Playwright `e2e/daily-orders-metalcraft-journey.spec.ts`（含 mobile / tablet / 200% zoom smoke）。
 - **除錯**：確認 pack cookie／`?pack=`；metadata 是否帶 `catQ`；`pnpm run build:contracts` 後資產 schema 是否 parse；E2E 先看 `catalog-verdict-restricted-found` 是否出現而非 `catalog.results.empty`。
 
+## 4.6 P2：統一 AI／目錄四態主裁決、逾時韌性與跨頁契約
+
+- **Metadata 返回目錄契約**：`CATALOG_RETURN_QUERY_KEYS` 新增 `catTask` / `catAudience`；`buildMetadataDetailHrefFromCatalog` 與 `buildReturnToCatalogHref` 還原 `task` / `audience`（與 `catQ` / `catPack` 同列）。實作：`app/shared/navigation/catalog-return-context.ts`。
+- **跨站語系 handoff**：`parseCrossSiteLocaleFromSearchParams`（`eventLocale` / `lang` / `locale`）在 **無** `locale` cookie 時由 `getLocale` 套用，使 nx-playground `zh-TW` 深鏈首屏即為繁中 UI；手動語系切換仍優先 cookie。實作：`app/shared/i18n/cross-site-locale.ts`。
+- **AI Q&A 與 catalog 共用四態**：`resolveCatalogPrimaryVerdict` 經 `app/services/chat-catalog-enrichment.server.ts` 注入 agent-core `enrichFixture`；`related_docs_only` → chat outcome `related_docs_only` + 文案「只有相關文件」／英語對句，**不**虛構數字。Stable SSE：`stableChatMetaSchema.catalogContext`（`pack` / `task` / `catalogPrimaryVerdict`）。
+- **目錄逾時／降級（與 empty 分離）**：`?catalogExec=timeout|error` → `CatalogSearchResiliencePanel`（保留 `pack` / `task` / `q`、重試與「在目錄搜尋繼續」）。與 `resolveCatalogPrimaryVerdict` 的 `empty` 互不混淆。
+- **跨頁契約屬性**（E2E / trace）：`data-pack`、`data-asset-id`、`data-purpose`、`data-result-state` — `buildCrossPageContractAttrs`；掛於 `catalog-search-surface`、`catalog-verdict-*`、`ai-catalog-verdict-panel`、`metadata-asset-detail`。
+- **驗收**：Vitest `catalog-return-context.test.ts`、`cross-site-locale.test.ts`、`chat-catalog-enrichment.test.ts`；Playwright `e2e/p2-ai-verdict-resilience.spec.ts`、`e2e/daily-orders-metalcraft-journey.spec.ts`、`e2e/p1-audience-provenance.spec.ts`。
+- **除錯**：metadata URL 是否帶 `catTask`；catalog 返回是否還原 `task=`；AI SSE meta 是否含 `catalogContext`；跨站語系確認無 `locale` cookie 時 `eventLocale=zh-TW` 於 `/catalog-search` loader 生效。
+
 ## 4.5 P1：入口受眾分流與跨站資料來源捷徑
 
 - **單一產品、雙受眾入口**（預設 **內部營運**，不覆寫 P0 `task=daily-orders` / pack 鎖定 / 四態主裁決 / 三行權限卡）：

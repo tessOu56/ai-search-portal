@@ -12,6 +12,11 @@ export {
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
 export {
+  buildCrossPageContractAttrs,
+  type CrossPageContractAttrs,
+  type CrossPageResultState,
+} from "./cross-page-contract";
+export {
   buildMetadataSearchUrl,
   type MetadataSearchUrlParams,
 } from "./metadata-search-url";

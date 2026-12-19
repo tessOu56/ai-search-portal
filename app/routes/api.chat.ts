@@ -17,13 +17,35 @@ import {
   rejectIfRateLimited,
   requirePrincipal,
 } from "~/services/route-guard.server";
+import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
+import { getLocale } from "~/shared/i18n";
 
 const STABLE_FAILURE = {
   message: "Chat temporarily unavailable. Please try again.",
   code: "chat_gateway_error",
 } as const;
 
-export function loader({ request }: LoaderFunctionArgs) {
+function resolveChatPackId(
+  request: Request,
+  url: URL,
+  query: string,
+  journeyTask?: string
+): string {
+  const taskPack =
+    journeyTask === "daily-orders" ? "metalcraft-studio" : undefined;
+  const enterpriseQuery =
+    /\borders\b|訂單|pii|個資|customer_profile|lineage|血緣|upstream/i.test(
+      query
+    );
+  const packFromQuery = url.searchParams.get("pack")?.trim();
+  return (
+    taskPack ??
+    (packFromQuery ||
+      (enterpriseQuery ? "enterprise-mau" : parsePackIdFromRequest(request)))
+  );
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
   const limited = rejectIfRateLimited(request, "chat");
   if (limited) return limited;
 
@@ -47,14 +69,12 @@ export function loader({ request }: LoaderFunctionArgs) {
     query: parsed.success ? parsed.data.requestId : undefined,
   });
   const agentBaseUrl = resolveAgentRuntimeUrl();
-  // Homepage samples map to Enterprise analytics assets, not agri glossary.
-  const enterpriseQuery =
-    /\borders\b|訂單|pii|個資|customer_profile|lineage|血緣|upstream/i.test(
-      parsed.data.q
-    );
-  const packId = enterpriseQuery
-    ? "enterprise-mau"
-    : parsePackIdFromRequest(request);
+  const locale = await getLocale(request);
+  const journeyTask = url.searchParams.get("task")?.trim() || undefined;
+  const packId = resolveChatPackId(request, url, parsed.data.q, journeyTask);
+  const scopeClassifications = resolveScopeClassificationsFromRequest(
+    request
+  ) ?? ["public", "internal", "PII", "confidential"];
 
   return eventStream(
     request.signal,
@@ -91,6 +111,9 @@ export function loader({ request }: LoaderFunctionArgs) {
               traceId,
               requestId,
               packId,
+              journeyTask,
+              locale,
+              scopeClassifications,
               send: stableSend,
             });
           }

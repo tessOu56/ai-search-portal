@@ -15,15 +15,22 @@ describe("catalog return context", () => {
         type: "Table",
         pack: "metalcraft-studio",
         page: 1,
+        task: "daily-orders",
+        audience: "external-partners",
       }
     );
     expect(href).toContain("pack=metalcraft-studio");
     expect(href).toContain("catQ=");
+    expect(href).toContain("catTask=daily-orders");
+    expect(href).toContain("catAudience=external-partners");
     const sp = new URLSearchParams(href.split("?")[1]);
     const back = buildReturnToCatalogHref(sp, "metalcraft-studio");
     expect(back).toContain("q=");
     expect(back).toContain("pack=metalcraft-studio");
     expect(back).toContain("type=Table");
+    expect(back).toContain("task=daily-orders");
+    expect(back).toContain("audience=external-partners");
     expect(readCatalogReturnContext(sp)?.q).toBe("每日訂單");
+    expect(readCatalogReturnContext(sp)?.task).toBe("daily-orders");
   });
 });

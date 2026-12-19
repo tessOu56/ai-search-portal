@@ -109,6 +109,34 @@ test.describe("P1 audience split and provenance shortcuts", () => {
     await expect(page.getByTestId("plinth-public-not-found")).toHaveCount(0);
   });
 
+  test("unmapped Plinth prod-exp-2 shows unsynced notice", async ({ page }) => {
+    await page.goto(
+      `/catalog-search?source=plinth&productId=prod-exp-2&${PACK}`,
+      { waitUntil: WAIT }
+    );
+    await expect(
+      page.getByTestId("plinth-product-unsynced-notice")
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("plinth-public-not-found")).toHaveCount(0);
+  });
+
+  test("nx-playground eventLocale zh-TW renders Traditional Chinese provenance", async ({
+    page,
+  }) => {
+    const officialUrl = encodeURIComponent(
+      "https://nact.jp/exhibition_special/2026/shojomanga/"
+    );
+    await page.goto(
+      `/catalog-search?source=nx-playground&eventSource=nact-tokyo&scope=public&eventId=event_ext_nact_shojo_manga&officialUrl=${officialUrl}&eventLocale=zh-TW&${PACK}`,
+      { waitUntil: WAIT }
+    );
+    await expect(page.getByTestId(NX_SHORTCUT)).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId(NX_SHORTCUT)).toContainText("國立新美術館");
+    await expect(page.getByTestId(NX_SHORTCUT)).toContainText("示範資料快照");
+  });
+
   test("nx-playground eventSource nact-tokyo provenance shortcut", async ({
     page,
   }) => {

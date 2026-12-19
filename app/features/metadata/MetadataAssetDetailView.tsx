@@ -25,6 +25,7 @@ import type {
 import { isPendingApprovalApplication } from "~/shared/governance/access-application-match";
 import { useI18n } from "~/shared/i18n/context";
 import {
+  buildCrossPageContractAttrs,
   buildReturnToCatalogHref,
   myApisHighlightHref,
 } from "~/shared/navigation";
@@ -189,6 +190,8 @@ function AccessContextForm({
   const catScope = searchParams.get("catScope");
   const catPack = searchParams.get("catPack");
   const catPage = searchParams.get("catPage");
+  const catTask = searchParams.get("catTask");
+  const catAudience = searchParams.get("catAudience");
 
   function submitContext() {
     if (formRef.current) void submit(formRef.current, { method: "get" });
@@ -229,6 +232,12 @@ function AccessContextForm({
           ) : null}
           {catPage ? (
             <input type="hidden" name="catPage" value={catPage} />
+          ) : null}
+          {catTask ? (
+            <input type="hidden" name="catTask" value={catTask} />
+          ) : null}
+          {catAudience ? (
+            <input type="hidden" name="catAudience" value={catAudience} />
           ) : null}
           <FormField
             id="access-context-purpose"
@@ -1015,8 +1024,20 @@ export function MetadataAssetDetailView({
   existingApplication,
   submitResult,
 }: MetadataAssetDetailProps) {
+  const [searchParams] = useSearchParams();
+  const packId = searchParams.get("pack") ?? undefined;
+  const contract = buildCrossPageContractAttrs({
+    packId,
+    assetId: asset.id,
+    purpose,
+    resultState: "ready",
+  });
   return (
-    <div className="space-y-6">
+    <div
+      className="space-y-6"
+      data-testid="metadata-asset-detail"
+      {...contract}
+    >
       <MetadataBackToCatalog />
       <GenUiRenderer document={genUiDocument} />
 

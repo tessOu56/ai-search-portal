@@ -42,6 +42,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     nxOfficialUrl,
     portalAudience,
     journeyTask,
+    catalogExecution,
   } = parseCatalogSearchRequest(url.searchParams);
   const isNxPlaygroundShortcut =
     plinthSource === "nx-playground" && Boolean(eventSource?.trim());
@@ -116,6 +117,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       ),
       journeyTask,
       portalAudience,
+      catalogExecution,
     },
   };
 }

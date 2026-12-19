@@ -37,6 +37,12 @@ test.describe("metalcraft daily orders P0 journey", () => {
     await expect(page).toHaveURL(/catalog-search/);
     await expect(page).toHaveURL(/q=/);
     await expect(page).toHaveURL(/metalcraft-studio/);
+    await expect(page).toHaveURL(/task=daily-orders/);
+    await expect(page.getByTestId("daily-orders-journey-boundary")).toBeVisible(
+      {
+        timeout: 60_000,
+      }
+    );
   });
 
   test("restricted search does not show empty results with restricted verdict", async ({
