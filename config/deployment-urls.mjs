@@ -98,6 +98,17 @@ export function buildStorefrontWorksUrl(locale, worksPathId) {
 
 export const NX_EVENT_PORTAL_EVENTS_LIVE = `${EVENT_PORTAL_BASE_URL}/zh-TW/events`;
 
+/**
+ * Deep link into nx-playground / event portal for a collector id or relative path.
+ * @param {string} eventPortalPath path + query (e.g. `/zh-TW/events?collector=nact-tokyo`)
+ */
+export function buildEventPortalUrl(eventPortalPath) {
+  const path = eventPortalPath.startsWith("/")
+    ? eventPortalPath
+    : `/${eventPortalPath}`;
+  return `${EVENT_PORTAL_BASE_URL}${path}`;
+}
+
 export const PLINTH_LOT_LIVE = `${STOREFRONT_BASE_URL}/${DEFAULT_STOREFRONT_LOCALE_EN}/lots/lot-1`;
 
 export const PLINTH_AUCTIONS_LIVE = `${STOREFRONT_BASE_URL}/${DEFAULT_STOREFRONT_LOCALE_EN}/auctions`;

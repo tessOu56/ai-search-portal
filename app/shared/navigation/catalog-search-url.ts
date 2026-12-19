@@ -38,24 +38,40 @@ export type CatalogSearchUrlParams = {
   source?: string;
   /** Guided journey marker (e.g. `daily-orders` on the metalcraft-studio path). */
   task?: string;
+  /** Portal entry audience (`internal-ops` default, `external-partners` for partner API docs). */
+  audience?: "internal-ops" | "external-partners";
+  /** nx-playground collector id when `source=nx-playground`. */
+  eventSource?: string;
 };
+
+function setSearchParam(
+  sp: URLSearchParams,
+  key: string,
+  value: string | undefined
+) {
+  if (value) sp.set(key, value);
+}
 
 export function catalogSearchParamsToQuery(
   params: CatalogSearchUrlParams
 ): URLSearchParams {
   const sp = new URLSearchParams();
-  if (params.q) sp.set("q", params.q);
-  if (params.type) sp.set("type", params.type);
-  if (params.intent) sp.set("intent", params.intent);
-  if (params.pack) sp.set("pack", params.pack);
-  if (params.material) sp.set("material", params.material);
-  if (params.standard) sp.set("standard", params.standard);
-  if (params.productType) sp.set("productType", params.productType);
+  setSearchParam(sp, "q", params.q);
+  setSearchParam(sp, "type", params.type);
+  setSearchParam(sp, "intent", params.intent);
+  setSearchParam(sp, "pack", params.pack);
+  setSearchParam(sp, "material", params.material);
+  setSearchParam(sp, "standard", params.standard);
+  setSearchParam(sp, "productType", params.productType);
   if (params.auctionEligible) sp.set("auctionEligible", "true");
   if (params.scope === "public") sp.set("scope", "public");
-  if (params.productId) sp.set("productId", params.productId);
-  if (params.source) sp.set("source", params.source);
-  if (params.task) sp.set("task", params.task);
+  setSearchParam(sp, "productId", params.productId);
+  setSearchParam(sp, "source", params.source);
+  setSearchParam(sp, "task", params.task);
+  if (params.audience && params.audience !== "internal-ops") {
+    sp.set("audience", params.audience);
+  }
+  setSearchParam(sp, "eventSource", params.eventSource);
   if (params.page !== undefined && params.page > 1) {
     sp.set("page", String(params.page));
   }

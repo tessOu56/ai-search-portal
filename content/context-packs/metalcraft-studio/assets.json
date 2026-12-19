@@ -196,6 +196,24 @@
     "packId": "metalcraft-studio",
     "facets": {
       "domain": "metalcraft"
+    },
+    "publicPartnerApiProfile": {
+      "apiVersion": "v2",
+      "httpMethod": "GET",
+      "path": "/api/v2/orders/status",
+      "authModel": "Partner API key (issued after onboarding review — not the internal data_admin role console).",
+      "onboardingNextSteps": [
+        "Email partner-onboarding@metalcraft.demo with your integration name and callback domains.",
+        "Receive a sandbox key scoped to tracking-token lookups only (no customer PII fields).",
+        "Promote to production after contract + rate-limit review (synthetic demo data in this portal)."
+      ],
+      "syntheticSampleJson": {
+        "tracking_token": "MC-DEMO-7F3A",
+        "status": "shipped",
+        "status_label_en": "Shipped",
+        "last_updated": "2026-12-17T08:00:00.000Z",
+        "is_synthetic": true
+      }
     }
   },
   {

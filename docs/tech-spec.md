@@ -257,6 +257,23 @@ flowchart LR
 - **驗收**：Vitest `catalog-return-context.test.ts`、`catalog-primary-verdict.test.ts`、`asset-permission-preview.test.ts`；Playwright `e2e/daily-orders-metalcraft-journey.spec.ts`（含 mobile / tablet / 200% zoom smoke）。
 - **除錯**：確認 pack cookie／`?pack=`；metadata 是否帶 `catQ`；`pnpm run build:contracts` 後資產 schema 是否 parse；E2E 先看 `catalog-verdict-restricted-found` 是否出現而非 `catalog.results.empty`。
 
+## 4.5 P1：入口受眾分流與跨站資料來源捷徑
+
+- **單一產品、雙受眾入口**（預設 **內部營運**，不覆寫 P0 `task=daily-orders` / pack 鎖定 / 四態主裁決 / 三行權限卡）：
+  - URL：`?audience=internal-ops`（預設，可省略）| `external-partners`；與 `pack`、`task`、`q` 同時保留。
+  - UI：`CatalogPortalAudienceEntry`（`catalog-portal-audience-entry`、`catalog-audience-internal-ops` / `catalog-audience-external-partners`）。
+  - **內部營運**：`agg-daily-orders-summary`、血緣／My APIs 申請追蹤、示範登入 deep link（`resolvePortalAudienceHighlights`）。
+  - **外部合作方**：`api-orders-status-public` 之 `publicPartnerApiProfile`（版本、路徑、合成 JSON、partner onboarding 步驟；**無** `data_admin` 角色切換）。
+- **Plinth `?source=plinth&productId=` 直達資料來源**（`/catalog-search`、`/en/search`、`/embed/search` 共用 `parseCatalogSearchRequest`）：
+  - 命中鏡像：`PlinthProductDataSourceShortcut`（`plinth-product-datasource-shortcut`）— 出處、索引時間、更新節奏、回 Plinth `/works/{id}`；保留單列結果列。
+  - 未映射：`plinth-product-unsynced-notice`（禁止落成「0 筆」空白搜尋）。
+- **nx-playground `?source=nx-playground&eventSource=`**：
+  - 語料：`content/context-packs/ecosystem-glossary/nx-playground-event-sources.json`；契約 `nxPlaygroundEventSourcesFileSchema`。
+  - 入口 URL：`buildEventPortalUrl`（`config/deployment-urls.mjs`，`EVENT_PORTAL_BASE_URL`）。
+  - UI：`NxPlaygroundEventSourceShortcut` + `nx-playground-back-event-portal`；未知 collector 仍顯示誠實說明與回活動入口連結。
+- **驗收**：Vitest `catalog-portal-audience.test.ts`、`nx-playground-event-sources.test.ts`、`catalog-search-request.test.ts`；Playwright `e2e/p1-audience-provenance.spec.ts`。
+- **除錯**：確認 `source` / `productId` / `eventSource` 未被 `scope=public` 的 Plinth 瀏覽模式蓋過；跨站 origin 僅出自 `deployment-urls.mjs`。
+
 ---
 
 ## 5. Quality Gates & Verification Commands
