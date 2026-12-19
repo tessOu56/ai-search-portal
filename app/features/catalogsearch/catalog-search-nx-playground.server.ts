@@ -7,7 +7,11 @@ export function buildNxPlaygroundEventSourceViewModel(
   params: CatalogSearchParams & { packId: string; page: number }
 ): CatalogSearchViewModel {
   const eventSource = params.eventSource?.trim() ?? "";
-  const resolved = resolveNxPlaygroundEventCollector(eventSource);
+  const resolved = resolveNxPlaygroundEventCollector(eventSource, {
+    eventId: params.nxEventId,
+    eventLocale: params.nxEventLocale ?? "zh-TW",
+    officialUrl: params.nxOfficialUrl,
+  });
   const page = Math.max(1, params.page ?? 1);
 
   return {

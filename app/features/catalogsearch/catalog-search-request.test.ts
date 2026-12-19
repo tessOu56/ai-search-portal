@@ -25,4 +25,26 @@ describe("parseCatalogSearchRequest", () => {
     expect(params.eventSource).toBe("nact-tokyo");
     expect(params.portalAudience).toBe("external-partners");
   });
+
+  it("sanitizes nx-playground eventId and reads officialUrl", () => {
+    const params = parseCatalogSearchRequest(
+      new URLSearchParams(
+        "source=nx-playground&eventSource=nact-tokyo&eventId=event_ext_nact_shojo_manga&eventLocale=en&officialUrl=https%3A%2F%2Fwww.nact.jp%2Fexhibition_special%2F2026%2Fshojomanga%2F"
+      )
+    );
+    expect(params.nxEventId).toBe("event_ext_nact_shojo_manga");
+    expect(params.nxEventLocale).toBe("en");
+    expect(params.nxOfficialUrl).toBe(
+      "https://www.nact.jp/exhibition_special/2026/shojomanga/"
+    );
+  });
+
+  it("drops invalid nx-playground eventId", () => {
+    const params = parseCatalogSearchRequest(
+      new URLSearchParams(
+        "source=nx-playground&eventSource=nact-tokyo&eventId=bad%20id"
+      )
+    );
+    expect(params.nxEventId).toBeUndefined();
+  });
 });

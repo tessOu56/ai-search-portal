@@ -4,6 +4,7 @@ import type {
 } from "@ai-search-portal/contracts";
 import {
   DEFAULT_CONTEXT_PACK_ID,
+  type NxPlaygroundEventLocale,
   type PortalAudience,
 } from "@ai-search-portal/contracts";
 
@@ -77,6 +78,9 @@ export type CatalogSearchParams = {
   productId?: string;
   plinthSource?: string;
   eventSource?: string;
+  nxEventId?: string;
+  nxEventLocale?: NxPlaygroundEventLocale;
+  nxOfficialUrl?: string;
   portalAudience?: PortalAudience;
   journeyTask?: string;
 };

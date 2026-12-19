@@ -2,80 +2,110 @@
   "provenance": {
     "sourceApp": "nx-playground-event-portal",
     "mirrorIndexedAt": "2026-12-18T09:00:00.000Z",
-    "updateCadenceNote": "Collector feeds refresh on a fixed cadence; exhibition dates and ticket prices remain authoritative on the event portal."
+    "updateCadenceNote": "Bundled collector metadata is a demo snapshot in this portal; exhibition dates, tickets, and registration remain authoritative on each museum site and the nx-playground event portal."
   },
   "collectors": [
     {
       "id": "tfam-official",
       "displayNameEn": "Taipei Fine Arts Museum",
       "displayNameZh": "臺北市立美術館",
-      "dataOrigin": "Official TFAM open-data calendar normalized by nx-playground event-cms",
-      "refreshSchedule": "Every 6 hours (Asia/Taipei)",
-      "lastIndexedAt": "2026-12-18T06:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=tfam-official"
+      "dataOrigin": "TFAM official exhibition calendar (open data) ingested into the nx-playground event portal demo mirror.",
+      "refreshSchedule": "Every 6 hours (Asia/Taipei) when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=tfam-official",
+      "officialVenueUrl": "https://www.tfam.museum/",
+      "allowedOfficialHosts": ["www.tfam.museum", "tfam.museum"],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-18T06:00:00.000Z"
     },
     {
       "id": "nact-tokyo",
-      "displayNameEn": "National Theatre of Japan (Tokyo)",
-      "displayNameZh": "東京國立劇場",
-      "dataOrigin": "Venue RSS + nx-playground collector tfam-official pattern (synthetic demo blend)",
-      "refreshSchedule": "Every 6 hours (Asia/Tokyo)",
-      "lastIndexedAt": "2026-12-18T06:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=nact-tokyo"
+      "displayNameEn": "The National Art Center, Tokyo",
+      "displayNameZh": "國立新美術館",
+      "dataOrigin": "National Art Center, Tokyo exhibition listings (current and upcoming shows) mirrored for the nx-playground event portal demo.",
+      "refreshSchedule": "Every 6 hours (Asia/Tokyo) when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=nact-tokyo",
+      "officialVenueUrl": "https://www.nact.jp/",
+      "allowedOfficialHosts": ["www.nact.jp", "nact.jp"],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-18T06:00:00.000Z"
     },
     {
       "id": "huashan1914",
       "displayNameEn": "Huashan 1914 Creative Park",
       "displayNameZh": "華山1914文創園區",
-      "dataOrigin": "Huashan public listings feed via nx-playground normalization job",
-      "refreshSchedule": "Every 12 hours (Asia/Taipei)",
-      "lastIndexedAt": "2026-12-18T00:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=huashan1914"
+      "dataOrigin": "Huashan 1914 public event and exhibition listings normalized into the nx-playground event portal demo mirror.",
+      "refreshSchedule": "Every 12 hours (Asia/Taipei) when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=huashan1914",
+      "officialVenueUrl": "https://www.huashan1914.com/",
+      "allowedOfficialHosts": ["www.huashan1914.com", "huashan1914.com"],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-18T00:00:00.000Z"
     },
     {
       "id": "songshanculturalpark",
       "displayNameEn": "Songshan Cultural and Creative Park",
       "displayNameZh": "松山文創園區",
-      "dataOrigin": "Songshan venue API mirror (read-only, synthetic rows in portal)",
-      "refreshSchedule": "Every 12 hours (Asia/Taipei)",
-      "lastIndexedAt": "2026-12-18T00:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=songshanculturalpark"
+      "dataOrigin": "Songshan Cultural and Creative Park public program listings mirrored for the nx-playground event portal demo.",
+      "refreshSchedule": "Every 12 hours (Asia/Taipei) when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=songshanculturalpark",
+      "officialVenueUrl": "https://www.songshanculturalpark.org/",
+      "allowedOfficialHosts": [
+        "www.songshanculturalpark.org",
+        "songshanculturalpark.org"
+      ],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-18T00:00:00.000Z"
     },
     {
       "id": "mori-art-museum",
       "displayNameEn": "Mori Art Museum",
       "displayNameZh": "森美術館",
-      "dataOrigin": "Mori Art Museum exhibition index (HTML snapshot → structured collector)",
-      "refreshSchedule": "Daily 03:00 JST",
-      "lastIndexedAt": "2026-12-17T18:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=mori-art-museum"
+      "dataOrigin": "Mori Art Museum official exhibition index pages structured into the nx-playground event portal demo mirror.",
+      "refreshSchedule": "Daily 03:00 JST when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=mori-art-museum",
+      "officialVenueUrl": "https://www.mori.art.museum/",
+      "allowedOfficialHosts": ["www.mori.art.museum", "mori.art.museum"],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-17T18:00:00.000Z"
     },
     {
       "id": "teien-art-museum",
       "displayNameEn": "Tokyo Metropolitan Teien Art Museum",
       "displayNameZh": "東京都庭園美術館",
-      "dataOrigin": "Teien official calendar collector",
-      "refreshSchedule": "Daily 04:00 JST",
-      "lastIndexedAt": "2026-12-17T19:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=teien-art-museum"
+      "dataOrigin": "Tokyo Metropolitan Teien Art Museum official exhibition calendar mirrored for the nx-playground event portal demo.",
+      "refreshSchedule": "Daily 04:00 JST when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=teien-art-museum",
+      "officialVenueUrl": "https://www.teien-art-museum.ne.jp/",
+      "allowedOfficialHosts": [
+        "www.teien-art-museum.ne.jp",
+        "teien-art-museum.ne.jp"
+      ],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-17T19:00:00.000Z"
     },
     {
       "id": "mot-tokyo",
       "displayNameEn": "Museum of Contemporary Art Tokyo",
       "displayNameZh": "東京都現代美術館",
-      "dataOrigin": "MOT Tokyo public program feed",
-      "refreshSchedule": "Every 12 hours (Asia/Tokyo)",
-      "lastIndexedAt": "2026-12-18T00:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=mot-tokyo"
+      "dataOrigin": "Museum of Contemporary Art Tokyo public exhibition program feed mirrored for the nx-playground event portal demo.",
+      "refreshSchedule": "Every 12 hours (Asia/Tokyo) when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=mot-tokyo",
+      "officialVenueUrl": "https://www.mot-art-museum.jp/",
+      "allowedOfficialHosts": ["www.mot-art-museum.jp", "mot-art-museum.jp"],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-18T00:00:00.000Z"
     },
     {
       "id": "2121-design-sight",
       "displayNameEn": "21_21 DESIGN SIGHT",
       "displayNameZh": "21_21 DESIGN SIGHT",
-      "dataOrigin": "21_21 DESIGN SIGHT exhibition listing collector",
-      "refreshSchedule": "Daily 05:00 JST",
-      "lastIndexedAt": "2026-12-17T20:00:00.000Z",
-      "eventPortalPath": "/zh-TW/events?collector=2121-design-sight"
+      "dataOrigin": "21_21 DESIGN SIGHT official exhibition listings mirrored for the nx-playground event portal demo.",
+      "refreshSchedule": "Daily 05:00 JST when live sync is enabled",
+      "eventPortalPath": "/zh-TW/events?collector=2121-design-sight",
+      "officialVenueUrl": "https://www.2121designsight.jp/",
+      "allowedOfficialHosts": ["www.2121designsight.jp", "2121designsight.jp"],
+      "freshnessMode": "demo_snapshot",
+      "snapshotReferenceAt": "2026-12-17T20:00:00.000Z"
     }
   ]
 }

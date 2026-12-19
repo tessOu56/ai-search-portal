@@ -299,15 +299,27 @@ export {
 } from "./metadata.contract.js";
 export type {
   NxPlaygroundEventCollectorContract,
+  NxPlaygroundEventLocale,
   NxPlaygroundEventSourcesFile,
   NxPlaygroundEventSourcesProvenance,
+  NxPlaygroundFreshnessMode,
+  NxPlaygroundMuseumCollectorId,
+  NxPlaygroundOfficialLinkResolution,
 } from "./nx-playground-event-source.contract.js";
 export {
+  buildNxPlaygroundEventPortalPath,
+  isNxPlaygroundOfficialHostAllowed,
+  NX_PLAYGROUND_EVENT_ID_PATTERN,
   NX_PLAYGROUND_EVENT_SOURCE_ACCEPTANCE_ID,
+  NX_PLAYGROUND_MUSEUM_COLLECTOR_IDS,
   nxPlaygroundEventCollectorSchema,
   nxPlaygroundEventSourcesFileSchema,
   nxPlaygroundEventSourcesProvenanceSchema,
+  nxPlaygroundFreshnessModeSchema,
+  parseNxPlaygroundEventLocale,
   parseNxPlaygroundEventSourcesFile,
+  resolveNxPlaygroundOfficialUrl,
+  sanitizeNxPlaygroundEventId,
 } from "./nx-playground-event-source.contract.js";
 export type {
   HealthResponse,

@@ -118,12 +118,20 @@ export type CatalogSearchViewModel = {
         status: "resolved";
         collector: NxPlaygroundEventCollectorContract;
         eventPortalUrl: string;
+        officialLink: {
+          href: string;
+          kind: "exhibition" | "venue";
+        };
         provenance: NxPlaygroundEventSourcesProvenance;
       }
     | {
         status: "unknown";
         collectorId: string;
         eventPortalUrl: string;
+        officialLink: {
+          href: string;
+          kind: "exhibition" | "venue";
+        };
         provenance: NxPlaygroundEventSourcesProvenance;
       };
   /** metalcraft-studio portal entry audience highlights. */

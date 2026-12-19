@@ -4,6 +4,19 @@ import { useI18n } from "~/shared/i18n/context";
 
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 
+function formatPlinthMirrorFreshness(
+  provenance: CatalogSearchViewModel["plinthMirrorProvenance"],
+  locale: string,
+  t: (key: string, vars?: Record<string, string>) => string
+): string {
+  const indexedAt = provenance?.indexedAt;
+  const snapshotDate = indexedAt ? indexedAt.slice(0, 10) : "—";
+  if (locale === "zh-TW") {
+    return t("catalog.plinth.shortcut.freshnessDemoZh", { date: snapshotDate });
+  }
+  return t("catalog.plinth.shortcut.freshnessDemoEn", { date: snapshotDate });
+}
+
 export function PlinthProductDataSourceShortcut({
   model,
 }: {
@@ -14,8 +27,7 @@ export function PlinthProductDataSourceShortcut({
   if (deepLink?.status !== "resolved") return null;
   const row = model.results[0];
   const provenance = model.plinthMirrorProvenance;
-  const indexedAt = provenance?.indexedAt;
-  const displayIndexed = indexedAt ? indexedAt.slice(0, 10) : "—";
+  const freshnessValue = formatPlinthMirrorFreshness(provenance, locale, t);
 
   return (
     <Panel
@@ -42,10 +54,15 @@ export function PlinthProductDataSourceShortcut({
           <dd className="text-type-14">{row?.name ?? deepLink.productId}</dd>
         </div>
         <div>
-          <dt className="text-type-12 font-medium text-muted-foreground">
+          <dt
+            className="text-type-12 font-medium text-muted-foreground"
+            data-testid="plinth-freshness-label"
+          >
             {t("catalog.plinth.shortcut.mirrorIndexed")}
           </dt>
-          <dd className="font-mono text-type-14">{displayIndexed}</dd>
+          <dd className="text-type-14" data-testid="plinth-freshness-value">
+            {freshnessValue}
+          </dd>
         </div>
         <div>
           <dt className="text-type-12 font-medium text-muted-foreground">
