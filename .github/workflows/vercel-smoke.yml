@@ -2,8 +2,9 @@
 # Catches platform NOT_FOUND (Remix Framework Preset vs React Router output).
 #
 # Two jobs:
-# - `smoke`: the hashed deployment URL from deployment_status. Previews sit
-#   behind Vercel Authentication, so SSO there is SKIP (app unobservable).
+# - `smoke`: the hashed preview URL from deployment_status. A preview that
+#   stays behind Vercel Authentication and observes no route fails, because
+#   main is updated only after the preview is inspected.
 # - `production-alias`: the Cloudflare production URL from main, in strict mode.
 #   SSO, 404, wrong body or unreachable all FAIL. Runs after every Vercel
 #   Production deployment, daily, and on demand.

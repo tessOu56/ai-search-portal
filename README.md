@@ -125,7 +125,7 @@ GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/wor
 
 `pnpm run build:node` then `react-router-serve ./build/server/index.js` (see `Dockerfile`).
 
-Vercel preview is the test host for unmerged branches. `https://ai-search-portal.vercel.app` is the Vercel production alias for `main`, not the product Production URL. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
+Every change goes to the Vercel preview for that branch first. `main` is updated from that preview only after the preview is inspected. `https://ai-search-portal.vercel.app` is the Vercel production alias for `main`, not the product Production URL. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
 
 ## License
 

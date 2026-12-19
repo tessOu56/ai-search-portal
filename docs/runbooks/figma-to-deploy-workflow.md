@@ -2,7 +2,7 @@
 
 **類型**：runbook | **權重**：2
 
-本文件說明從 Figma 設計稿到前端專案維護再到上線部署的 **AI-assisted Design-to-Code Pipeline**，供展示或協作對齊用。測試走功能分支的 Vercel preview；正式部署由 **repo → CI → `main` → Cloudflare Workers** 主導，不將「改 Figma」納入 pipeline，保持穩定。**AI 修改邊界**（token / component / layout）見 [figma-mcp §4](../architecture/figma-mcp.md#四figma--ai-修改邊界治理三風險)。
+本文件說明從 Figma 設計稿到前端專案維護再到上線部署的 **AI-assisted Design-to-Code Pipeline**，供展示或協作對齊用。所有變動先上該分支的 Vercel preview，檢驗通過後才更新 `main`；正式部署由 **repo → preview 檢驗 → `main` → Cloudflare Workers** 主導，不將「改 Figma」納入 pipeline，保持穩定。**AI 修改邊界**（token / component / layout）見 [figma-mcp §4](../architecture/figma-mcp.md#四figma--ai-修改邊界治理三風險)。
 
 ---
 
@@ -14,7 +14,7 @@
 | **Token Extraction** | MCP（read-only）：透過 Figma MCP server 讀取檔案、variables、component spec                       |
 | **Code Update**      | Cursor Agent：依 mapping 更新 token、docs；新增 component 須人工確認                              |
 | **Validation**       | CI：`pnpm run build`、`pnpm run test`、`pnpm run lint:ci`（見 [local-dev](local-dev.md)）         |
-| **Deployment**       | 功能分支產生 Vercel preview 供測試；`main` push 後部署 Cloudflare 正式站（見 [deployment](deployment.md)） |
+| **Deployment**       | 所有變動先上該分支的 Vercel preview；檢驗通過後才更新 `main`，再部署 Cloudflare 正式站（見 [deployment](deployment.md)） |
 
 ---
 

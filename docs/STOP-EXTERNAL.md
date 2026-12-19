@@ -3,7 +3,7 @@
 ## STOP-001 Cloudflare production（T-2026-001）
 
 1. 正式站是 [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)，只從 `main` 部署。
-2. 測試站是功能分支的 Vercel preview。設定 GitHub Secrets：`VERCEL_TOKEN`、`VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`。
+2. 所有變動先上該分支的 Vercel preview。preview 檢驗通過後才更新 `main`。設定 GitHub Secrets：`VERCEL_TOKEN`、`VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`。
 3. 正式部署走 **Deploy Cloudflare Workers**；見 [deployment](runbooks/deployment.md)。
 4. 正式站路由可開後，將 URL 填入 `platform-command/registry/projects.json`。
 

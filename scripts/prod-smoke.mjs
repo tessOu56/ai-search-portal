@@ -7,9 +7,9 @@
  * Optional: VERCEL_AUTOMATION_BYPASS_SECRET for SSO-protected previews.
  * Optional: VERCEL_TOKEN + VERCEL_ORG_ID to mint a shareable link when SSO blocks.
  *
- * Preview mode (default for hashed deploy URLs): SSO without a bypass is SKIP,
- * because the app status is unobservable. A run where every route SKIPs still
- * exits 0 but emits a GitHub warning so it is not mistaken for a real pass.
+ * Preview mode (default for hashed deploy URLs): SSO without a bypass is SKIP
+ * for that route. A run where every route SKIPs fails, because the preview
+ * was not inspected and main must not be updated from it.
  *
  * Strict mode (`--strict`, SMOKE_STRICT=1, or the public production URL):
  * nothing may SKIP. SSO, 404, non-portal bodies and network errors all FAIL.
@@ -209,8 +209,9 @@ async function main() {
     }
   }
   if (!strict && skipped === paths.length) {
-    console.log(
-      `::warning::All ${paths.length} routes SKIPped behind SSO on ${base}; this run did not observe the app. Production is checked separately in strict mode.`
+    failed += 1;
+    console.error(
+      `All ${paths.length} routes SKIPped behind SSO on ${base}; preview inspection did not observe the app. main must not be updated from an uninspected preview.`
     );
   }
   if (failed > 0) {

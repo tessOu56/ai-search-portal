@@ -8,7 +8,7 @@
 ## Demo
 
 - Live: https://ai.tess-portfolio.workers.dev
-- Test: Vercel preview for the feature branch. Production deploys only from `main`.
+- Test: every change, including feature branches, goes to that branch's Vercel preview first. Update `main` only after that preview passes inspection. Production then deploys from `main` to Cloudflare.
 - Click-through: [`docs/RESUME-DEMO.md`](./RESUME-DEMO.md) (Journey C)
 - Public wording: [`docs/PUBLIC-NARRATIVE.md`](./PUBLIC-NARRATIVE.md)
 

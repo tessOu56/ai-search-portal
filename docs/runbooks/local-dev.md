@@ -7,9 +7,9 @@
 ## 分支與 PR
 
 - **主分支**：`main`。正式站只從 `main` 部署到 [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)。
-- **測試**：功能分支與 PR 只產生 Vercel **preview**。preview 是測試站，不是正式站。
-- **功能開發**：自 `main` 開 `feature/xxx` 或 `fix/xxx`，完成後開 PR 合回 `main`。
-- **PR 合併前**：CI 必須全綠（見下方 CI 檢查項）；建議至少一人 Review 後再合併。
+- **測試**：所有變動先上功能分支的 Vercel **preview**。preview 是測試站，不是正式站。
+- **功能開發**：自 `main` 開 `feature/xxx` 或 `fix/xxx`，完成後開 PR。
+- **更新 main**：preview 檢驗通過後，才從該 preview 對應的變更合回 `main`。CI 必須全綠；preview smoke 若因登入牆全部 SKIP，不算檢驗通過。建議至少一人 Review 後再合併。
 - 部署對照見 [deployment](deployment.md)。
 
 ## CI 檢查（GitHub Actions）

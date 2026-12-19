@@ -4,7 +4,7 @@ Public showcase of the offline HITL access-request path. No employer / resume fr
 
 **Live:** [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)
 
-正式站從 `main` 部署。未合併變更的測試站是該分支的 Vercel preview。
+正式站從 `main` 部署。所有變動先上該分支的 Vercel preview；preview 檢驗通過後，才更新 `main` 並部署 Cloudflare。
 
 ## Local
 
