@@ -71,6 +71,8 @@ export type MetadataAssetDetailProps = {
   /** Most recent application by this requester on this asset (lifecycle stepper). */
   existingApplication?: AccessApplicationContract | null;
   externalPartnerView?: boolean;
+  signedIn?: boolean;
+  purposeRoleComboBlocked?: boolean;
   /** No-JS fallback submit result (real actionData); fetcher.data wins when present. */
   submitResult?: MetadataAssetSubmitResult;
 };
@@ -477,6 +479,7 @@ function AccessRequestPanel({
   assetName,
   existingApplication,
   submitResult,
+  purposeRoleComboBlocked = false,
 }: {
   policyDecision: PolicyDecisionContract;
   role: string;
@@ -484,13 +487,14 @@ function AccessRequestPanel({
   assetName: string;
   existingApplication?: AccessApplicationContract | null;
   submitResult?: MetadataAssetSubmitResult;
+  purposeRoleComboBlocked?: boolean;
 }) {
   // URL-driven HITL step (not useState) so E2E / dual-path work without waiting on hydration.
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const showConfirm = searchParams.get("confirm") === "1";
-  const { canRequest, blocked } =
-    resolveMetadataAccessEligibility(policyDecision);
+  const { canRequest } = resolveMetadataAccessEligibility(policyDecision);
+  const blocked = Boolean(purposeRoleComboBlocked);
   const fetcher = useFetcher<MetadataAssetSubmitResult>();
   const effectiveResult = fetcher.data ?? submitResult;
   const busy = fetcher.state !== "idle";
@@ -1100,14 +1104,14 @@ export function MetadataAssetDetailView({
   aiAccessRequest,
   existingApplication,
   externalPartnerView = false,
+  purposeRoleComboBlocked = false,
   submitResult,
 }: MetadataAssetDetailProps) {
   const [searchParams] = useSearchParams();
   const packId = searchParams.get("pack") ?? undefined;
   const partnerProfile = asset.publicPartnerApiProfile;
   const showExternalPartner = externalPartnerView && Boolean(partnerProfile);
-  const accessBlocked =
-    resolveMetadataAccessEligibility(policyDecision).blocked;
+  const accessBlocked = purposeRoleComboBlocked;
   const contract = buildCrossPageContractAttrs({
     packId,
     assetId: asset.id,
@@ -1169,6 +1173,7 @@ export function MetadataAssetDetailView({
               assetName={asset.name}
               existingApplication={existingApplication}
               submitResult={submitResult}
+              purposeRoleComboBlocked={purposeRoleComboBlocked}
             />
           ) : (
             <AiAccessRequestPanel

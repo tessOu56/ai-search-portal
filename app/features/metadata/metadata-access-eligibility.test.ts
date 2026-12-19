@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveMetadataAccessEligibility } from "./metadata-access-eligibility";
+import {
+  isMetadataPurposeRoleComboBlocked,
+  resolveMetadataAccessEligibility,
+} from "./metadata-access-eligibility";
 
 describe("resolveMetadataAccessEligibility", () => {
   it("marks operations+analyst default deny as blocked", () => {
@@ -27,5 +30,46 @@ describe("resolveMetadataAccessEligibility", () => {
     });
     expect(result.blocked).toBe(false);
     expect(result.canRequest).toBe(true);
+  });
+});
+
+describe("isMetadataPurposeRoleComboBlocked", () => {
+  const hardDeny = {
+    allow: false,
+    need_approval: false,
+    require_audit: false,
+    mask_fields: [] as string[],
+    reasons: ["policy: default deny"],
+    decision_id: "x",
+  };
+
+  it("guest public aggregate stays simulator-eligible", () => {
+    expect(
+      isMetadataPurposeRoleComboBlocked(hardDeny, {
+        signedIn: false,
+        classification: "public",
+        hasAggregateCatalogProfile: true,
+      })
+    ).toBe(false);
+  });
+
+  it("guest internal operations hard deny stays combo blocked", () => {
+    expect(
+      isMetadataPurposeRoleComboBlocked(hardDeny, {
+        signedIn: false,
+        classification: "internal",
+        hasAggregateCatalogProfile: false,
+      })
+    ).toBe(true);
+  });
+
+  it("signed-in hard deny stays combo blocked", () => {
+    expect(
+      isMetadataPurposeRoleComboBlocked(hardDeny, {
+        signedIn: true,
+        classification: "public",
+        hasAggregateCatalogProfile: true,
+      })
+    ).toBe(true);
   });
 });
