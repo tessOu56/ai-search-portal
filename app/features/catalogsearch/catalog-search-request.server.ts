@@ -1,3 +1,8 @@
+import {
+  parsePortalAudience,
+  type PortalAudience,
+} from "@ai-search-portal/contracts";
+
 import type { CatalogSearchIntent } from "./catalog-search.types";
 
 export type CatalogSearchRequestParams = {
@@ -7,30 +12,44 @@ export type CatalogSearchRequestParams = {
   intent?: CatalogSearchIntent;
   productId?: string;
   plinthSource?: string;
+  eventSource?: string;
+  portalAudience: PortalAudience;
+  journeyTask?: string;
 };
+
+function optionalSearchParam(
+  searchParams: URLSearchParams,
+  key: string
+): string | undefined {
+  const raw = searchParams.get(key)?.trim();
+  return raw ? raw : undefined;
+}
+
+function parseCatalogSearchIntent(
+  intentParam: string | null
+): CatalogSearchIntent | undefined {
+  if (intentParam === "ai-fallback" || intentParam === "manual") {
+    return intentParam;
+  }
+  return undefined;
+}
 
 /** Shared URL → loader params for /catalog-search, /en/search, and embed.search. */
 export function parseCatalogSearchRequest(
   searchParams: URLSearchParams
 ): CatalogSearchRequestParams {
-  const query = searchParams.get("q") ?? "";
-  const type = searchParams.get("type") ?? undefined;
   const page = Number(searchParams.get("page") ?? "1");
-  const intentParam = searchParams.get("intent");
-  const intent: CatalogSearchIntent | undefined =
-    intentParam === "ai-fallback" || intentParam === "manual"
-      ? intentParam
-      : undefined;
-  const productIdRaw = searchParams.get("productId")?.trim();
-  const productId = productIdRaw ? productIdRaw : undefined;
-  const plinthSourceRaw = searchParams.get("source")?.trim();
-  const plinthSource = plinthSourceRaw ? plinthSourceRaw : undefined;
   return {
-    query,
-    type,
+    query: searchParams.get("q") ?? "",
+    type: optionalSearchParam(searchParams, "type"),
     page: Number.isFinite(page) ? page : 1,
-    intent,
-    productId,
-    plinthSource,
+    intent: parseCatalogSearchIntent(searchParams.get("intent")),
+    productId: optionalSearchParam(searchParams, "productId"),
+    plinthSource: optionalSearchParam(searchParams, "source"),
+    eventSource: optionalSearchParam(searchParams, "eventSource"),
+    portalAudience: parsePortalAudience(
+      searchParams.get("audience") ?? undefined
+    ),
+    journeyTask: optionalSearchParam(searchParams, "task"),
   };
 }

@@ -1,5 +1,11 @@
-import type { PlinthProductsProvenance } from "@ai-search-portal/contracts";
+import type {
+  NxPlaygroundEventCollectorContract,
+  NxPlaygroundEventSourcesProvenance,
+  PlinthProductsProvenance,
+  PortalAudience,
+} from "@ai-search-portal/contracts";
 
+import type { PortalAudienceHighlights } from "./catalog-portal-audience.server";
 import type { EnterpriseCatalogState } from "./enterprise-catalog-state";
 
 /** Placeholder types — align with the internal reference catalog when porting. */
@@ -106,4 +112,21 @@ export type CatalogSearchViewModel = {
   };
   /** Primary enterprise catalog outcome when structured assets are absent. */
   enterpriseCatalogState?: EnterpriseCatalogState | null;
+  /** nx-playground `?source=nx-playground&eventSource=` provenance shortcut. */
+  nxPlaygroundEventSource?:
+    | {
+        status: "resolved";
+        collector: NxPlaygroundEventCollectorContract;
+        eventPortalUrl: string;
+        provenance: NxPlaygroundEventSourcesProvenance;
+      }
+    | {
+        status: "unknown";
+        collectorId: string;
+        eventPortalUrl: string;
+        provenance: NxPlaygroundEventSourcesProvenance;
+      };
+  /** metalcraft-studio portal entry audience highlights. */
+  portalAudience?: PortalAudience;
+  portalAudienceHighlights?: PortalAudienceHighlights | null;
 };

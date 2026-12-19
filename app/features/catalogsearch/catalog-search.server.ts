@@ -2,7 +2,10 @@ import type {
   KnowledgeMaterial,
   KnowledgeProductType,
 } from "@ai-search-portal/contracts";
-import { DEFAULT_CONTEXT_PACK_ID } from "@ai-search-portal/contracts";
+import {
+  DEFAULT_CONTEXT_PACK_ID,
+  type PortalAudience,
+} from "@ai-search-portal/contracts";
 
 import { searchKnowledge } from "~/services/knowledge-search.server";
 import { listMetadataAssets } from "~/services/metadata.server";
@@ -19,11 +22,13 @@ import { resolvePlinthStorefrontWorksUrl } from "~/shared/services/plinth-storef
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
 import { resolveCatalogAssetMatch } from "./catalog-asset-match";
+import { resolvePortalAudienceHighlights } from "./catalog-portal-audience.server";
 import type {
   CatalogApiRow,
   CatalogSearchIntent,
   CatalogSearchViewModel,
 } from "./catalog-search.types";
+import { buildNxPlaygroundEventSourceViewModel } from "./catalog-search-nx-playground.server";
 import {
   mapPlinthProductToCatalogRow,
   resolvePlinthProductDeepLink,
@@ -71,6 +76,9 @@ export type CatalogSearchParams = {
   /** Canonical Plinth product id from `?productId=` (cross-site deep link). */
   productId?: string;
   plinthSource?: string;
+  eventSource?: string;
+  portalAudience?: PortalAudience;
+  journeyTask?: string;
 };
 
 function filterPlaceholderRows(
@@ -367,6 +375,15 @@ function buildEnterpriseHybridCatalogViewModel(
       : undefined,
     packId,
     scopePublic: params.scopePublic,
+    portalAudience: params.portalAudience,
+    portalAudienceHighlights:
+      params.portalAudience && params.packId
+        ? resolvePortalAudienceHighlights(
+            packId,
+            params.portalAudience,
+            trimmedQuery
+          )
+        : null,
   };
 }
 
@@ -380,6 +397,15 @@ export function getCatalogSearchViewModel(
   const trimmedQuery = query.trim();
   const page = Math.max(1, params.page ?? 1);
   const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
+
+  if (params.plinthSource === "nx-playground" && params.eventSource?.trim()) {
+    return buildNxPlaygroundEventSourceViewModel({
+      ...params,
+      query: trimmedQuery,
+      packId,
+      page,
+    });
+  }
 
   if (params.scopePublic) {
     return getPlinthPublicCatalogSearchViewModel(trimmedQuery, {

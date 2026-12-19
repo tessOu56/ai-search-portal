@@ -298,6 +298,18 @@ export {
   metadataPaginationSchema,
 } from "./metadata.contract.js";
 export type {
+  NxPlaygroundEventCollectorContract,
+  NxPlaygroundEventSourcesFile,
+  NxPlaygroundEventSourcesProvenance,
+} from "./nx-playground-event-source.contract.js";
+export {
+  NX_PLAYGROUND_EVENT_SOURCE_ACCEPTANCE_ID,
+  nxPlaygroundEventCollectorSchema,
+  nxPlaygroundEventSourcesFileSchema,
+  nxPlaygroundEventSourcesProvenanceSchema,
+  parseNxPlaygroundEventSourcesFile,
+} from "./nx-playground-event-source.contract.js";
+export type {
   HealthResponse,
   StructuredApiError,
 } from "./observability.contract.js";
@@ -326,6 +338,14 @@ export {
   plinthProductsPackFileSchema,
   plinthProductsProvenanceSchema,
 } from "./plinth-product.contract.js";
+export type { PortalAudience } from "./portal-audience.contract.js";
+export {
+  parsePortalAudience,
+  PORTAL_AUDIENCE_DEFAULT,
+  portalAudienceSchema,
+} from "./portal-audience.contract.js";
+export type { PublicPartnerApiProfileContract } from "./public-partner-api-profile.contract.js";
+export { publicPartnerApiProfileSchema } from "./public-partner-api-profile.contract.js";
 export type {
   AgentGovernedToolName,
   AgentToolName,

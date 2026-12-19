@@ -31,10 +31,13 @@ import {
   buildCatalogSearchUrl,
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
+import { CatalogPortalAudienceEntry } from "./CatalogPortalAudienceEntry";
 import { CatalogPrimaryVerdictPanel } from "./CatalogPrimaryVerdictPanel";
 import { CatalogScopeTransparency } from "./CatalogScopeTransparency";
 import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
+import { NxPlaygroundEventSourceShortcut } from "./NxPlaygroundEventSourceShortcut";
+import { PlinthProductDataSourceShortcut } from "./PlinthProductDataSourceShortcut";
 
 export type CatalogSearchPanelProps = {
   model: CatalogSearchViewModel;
@@ -717,6 +720,14 @@ export function CatalogSearchPanel({
   model,
   transparency,
 }: CatalogSearchPanelProps) {
+  if (model.nxPlaygroundEventSource) {
+    return (
+      <NxPlaygroundCatalogSearchPanel
+        model={model}
+        transparency={transparency}
+      />
+    );
+  }
   if (model.scopePublic) {
     return (
       <PlinthPublicCatalogSearchPanel
@@ -727,6 +738,23 @@ export function CatalogSearchPanel({
   }
   return (
     <EnterpriseCatalogSearchPanel model={model} transparency={transparency} />
+  );
+}
+
+function NxPlaygroundCatalogSearchPanel({
+  model,
+  transparency,
+}: CatalogSearchPanelProps) {
+  const { t } = useI18n();
+  return (
+    <Stack gap="md">
+      <ProductPageHeader
+        title={t("catalog.nxPlayground.page.title")}
+        description={t("catalog.nxPlayground.page.lead")}
+      />
+      <CatalogScopeTransparency model={model} transparency={transparency} />
+      <NxPlaygroundEventSourceShortcut model={model} />
+    </Stack>
   );
 }
 
@@ -755,6 +783,7 @@ function PlinthPublicCatalogSearchPanel({
         description={t("catalog.plinth.page.lead")}
       />
       <CatalogScopeTransparency model={model} transparency={transparency} />
+      <PlinthProductDataSourceShortcut model={model} />
       <PlinthMirrorFreshnessNote model={model} t={t} />
       {model.enterpriseCatalogState ? (
         <EnterpriseCatalogStatePanel
@@ -909,6 +938,12 @@ function EnterpriseCatalogSearchPanel({
         }
       />
       <CatalogScopeTransparency model={model} transparency={transparency} />
+      {model.portalAudienceHighlights ? (
+        <CatalogPortalAudienceEntry
+          model={model}
+          highlights={model.portalAudienceHighlights}
+        />
+      ) : null}
       <DailyOrdersJourneyBoundary task={model.journeyTask} />
       {model.facetWarning ? (
         <Callout tone="warning" role="status">

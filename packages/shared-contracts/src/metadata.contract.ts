@@ -8,6 +8,7 @@ import { z } from "zod";
 import { aggregateCatalogProfileSchema } from "./aggregate-catalog-profile.contract.js";
 import { datasetCatalogProfileSchema } from "./dataset-catalog-profile.contract.js";
 import { domainFacetsSchema } from "./domain-facets.contract.js";
+import { publicPartnerApiProfileSchema } from "./public-partner-api-profile.contract.js";
 
 export const metadataAssetTypeSchema = z.enum([
   "Database",
@@ -65,6 +66,8 @@ export const metadataAssetDetailSchema = metadataAssetSummarySchema.extend({
   datasetCatalogProfile: datasetCatalogProfileSchema.optional(),
   /** Non-PII aggregate asset profile (daily rollups, synthetic samples). */
   aggregateCatalogProfile: aggregateCatalogProfileSchema.optional(),
+  /** Partner-facing public API documentation block (external audience). */
+  publicPartnerApiProfile: publicPartnerApiProfileSchema.optional(),
 });
 
 export type MetadataAssetDetailContract = z.infer<

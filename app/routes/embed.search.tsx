@@ -21,8 +21,19 @@ import { parseIndustryFacetsFromSearchParams } from "~/shared/utils/industry-fac
 /** Lightweight embed surface — no app chrome; safe for iframe from storefront / events. */
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const { query, type, page, intent, productId, plinthSource } =
-    parseCatalogSearchRequest(url.searchParams);
+  const {
+    query,
+    type,
+    page,
+    intent,
+    productId,
+    plinthSource,
+    eventSource,
+    portalAudience,
+    journeyTask,
+  } = parseCatalogSearchRequest(url.searchParams);
+  const isNxPlaygroundShortcut =
+    plinthSource === "nx-playground" && Boolean(eventSource?.trim());
   const { material, standard, productType, auctionEligible, facetWarning } =
     parseIndustryFacetsFromSearchParams(url.searchParams);
   const packId = parsePackIdFromRequest(request);
@@ -30,8 +41,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const scopePublic =
     url.searchParams.get("scope")?.trim().toLowerCase() === "public";
   const plinthPublicBrowse =
+    !isNxPlaygroundShortcut &&
     !query.trim() &&
     !productId &&
+    plinthSource !== "nx-playground" &&
     packId === "metalcraft-studio" &&
     (scopePublic || isEmbedFriendlyRequest(request));
   const locale = await getLocale(request);
@@ -62,6 +75,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
           scopePublic: scopePublic || undefined,
           productId,
           plinthSource,
+          eventSource,
+          portalAudience,
+          journeyTask,
         }),
         {
           packId,
@@ -73,7 +89,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
           ],
         }
       ),
-      journeyTask: url.searchParams.get("task") ?? undefined,
+      journeyTask,
+      portalAudience,
     },
   };
 }
