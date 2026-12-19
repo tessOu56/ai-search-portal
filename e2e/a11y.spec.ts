@@ -61,6 +61,7 @@ async function enableDarkMode(page: Page) {
 test.describe("axe-core a11y", () => {
   for (const route of ROUTES) {
     test(`${route.name} has no serious axe violations`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(route.path, { waitUntil: WAIT });
       await waitForHydration(page);
       await expect(page.getByTestId("route-error-shell")).toHaveCount(0);

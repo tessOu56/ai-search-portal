@@ -136,15 +136,15 @@ export function HomeWorkbench({
         <p className="mb-space-8 text-type-12 text-muted-foreground">
           {t("home.tour.desc")}
         </p>
-        <ol className="space-y-space-4 text-type-12">
+        <ol className="space-y-space-8 text-type-12">
           {TOUR_STEPS.map((step, index) => (
-            <li key={step.key} className="flex items-baseline gap-space-8">
+            <li key={step.key} className="flex items-center gap-space-8">
               <span className="font-mono text-muted-foreground">
                 {index + 1}.
               </span>
               <Link
                 to={step.href}
-                className="text-primary underline underline-offset-4"
+                className="inline-flex min-h-6 min-w-[theme(spacing.6)] items-center py-space-4 text-primary underline underline-offset-4"
                 data-testid={`home-tour-step-${index + 1}`}
               >
                 {t(step.key)}
