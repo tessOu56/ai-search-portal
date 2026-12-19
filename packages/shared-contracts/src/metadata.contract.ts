@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 
+import { aggregateCatalogProfileSchema } from "./aggregate-catalog-profile.contract.js";
 import { datasetCatalogProfileSchema } from "./dataset-catalog-profile.contract.js";
 import { domainFacetsSchema } from "./domain-facets.contract.js";
 
@@ -62,6 +63,8 @@ export const metadataAssetDetailSchema = metadataAssetSummarySchema.extend({
   dataContractId: z.string().optional(),
   /** Enterprise catalog governance block (orders / fact tables). */
   datasetCatalogProfile: datasetCatalogProfileSchema.optional(),
+  /** Non-PII aggregate asset profile (daily rollups, synthetic samples). */
+  aggregateCatalogProfile: aggregateCatalogProfileSchema.optional(),
 });
 
 export type MetadataAssetDetailContract = z.infer<

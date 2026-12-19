@@ -2,6 +2,8 @@ import { FormField } from "@is_tess/components";
 import { lazy, Suspense, useRef } from "react";
 import { Link, useFetcher, useSearchParams, useSubmit } from "react-router";
 
+import { AggregateCatalogProfileCard } from "./AggregateCatalogProfileCard";
+
 const AiFallbackPanel = lazy(async () => {
   const mod = await import("~/components/shared/chat/AiFallbackPanel");
   return { default: mod.AiFallbackPanel };
@@ -22,7 +24,10 @@ import type {
 } from "~/shared/contracts";
 import { isPendingApprovalApplication } from "~/shared/governance/access-application-match";
 import { useI18n } from "~/shared/i18n/context";
-import { myApisHighlightHref } from "~/shared/navigation";
+import {
+  buildReturnToCatalogHref,
+  myApisHighlightHref,
+} from "~/shared/navigation";
 import { cn } from "~/shared/utils/cn";
 
 const AI_BADGE_KEY = "metadata.access.ai.badge";
@@ -179,6 +184,11 @@ function AccessContextForm({
   const [searchParams] = useSearchParams();
   const packParam = searchParams.get("pack");
   const aiFillParam = searchParams.get("aiFill");
+  const catQ = searchParams.get("catQ");
+  const catType = searchParams.get("catType");
+  const catScope = searchParams.get("catScope");
+  const catPack = searchParams.get("catPack");
+  const catPage = searchParams.get("catPage");
 
   function submitContext() {
     if (formRef.current) void submit(formRef.current, { method: "get" });
@@ -206,6 +216,19 @@ function AccessContextForm({
           ) : null}
           {aiFillParam ? (
             <input type="hidden" name="aiFill" value={aiFillParam} />
+          ) : null}
+          {catQ ? <input type="hidden" name="catQ" value={catQ} /> : null}
+          {catType ? (
+            <input type="hidden" name="catType" value={catType} />
+          ) : null}
+          {catScope ? (
+            <input type="hidden" name="catScope" value={catScope} />
+          ) : null}
+          {catPack ? (
+            <input type="hidden" name="catPack" value={catPack} />
+          ) : null}
+          {catPage ? (
+            <input type="hidden" name="catPage" value={catPage} />
           ) : null}
           <FormField
             id="access-context-purpose"
@@ -253,7 +276,6 @@ function AccessRequestCta({
   canRequest,
   purpose,
   role,
-  assetName,
   requestLabel,
   t,
 }: {
@@ -265,6 +287,11 @@ function AccessRequestCta({
   requestLabel: string;
   t: (key: string, vars?: Record<string, string>) => string;
 }) {
+  const [searchParams] = useSearchParams();
+  const catalogHref = buildReturnToCatalogHref(
+    searchParams,
+    searchParams.get("pack") ?? "metalcraft-studio"
+  );
   if (matchingPending) {
     return (
       <Button asChild variant="secondary">
@@ -290,7 +317,6 @@ function AccessRequestCta({
     );
   }
   const allowedComboHref = buildConfirmHref("analytics", "data_admin", false);
-  const catalogHref = `/catalog-search?q=${encodeURIComponent(assetName)}&pack=metalcraft-studio`;
   return (
     <div className="space-y-space-8" data-testid="access-denied-next">
       <Button type="button" disabled>
@@ -962,6 +988,23 @@ function AssetFaqCard({ asset }: { asset: MetadataAssetDetailContract }) {
   );
 }
 
+function MetadataBackToCatalog() {
+  const { t } = useI18n();
+  const [searchParams] = useSearchParams();
+  const packId = searchParams.get("pack") ?? undefined;
+  return (
+    <p className="text-type-14">
+      <Link
+        to={buildReturnToCatalogHref(searchParams, packId)}
+        className={PRODUCT_TABLE_LINK_CLASS}
+        data-testid="metadata-back-to-catalog"
+      >
+        {t("metadata.asset.backToCatalog")}
+      </Link>
+    </p>
+  );
+}
+
 export function MetadataAssetDetailView({
   asset,
   genUiDocument,
@@ -974,7 +1017,12 @@ export function MetadataAssetDetailView({
 }: MetadataAssetDetailProps) {
   return (
     <div className="space-y-6">
+      <MetadataBackToCatalog />
       <GenUiRenderer document={genUiDocument} />
+
+      {asset.aggregateCatalogProfile ? (
+        <AggregateCatalogProfileCard profile={asset.aggregateCatalogProfile} />
+      ) : null}
 
       <DatasetCatalogProfileCard asset={asset} />
 

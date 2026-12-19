@@ -73,12 +73,12 @@ export const loader = async ({ request, context }: LoaderFunctionArgs) => {
       pendingKind = "queue";
     }
   }
-  const suggestedAssets = listMetadataAssets({})
+  const suggestedAssets = listMetadataAssets({ packId: "metalcraft-studio" })
     .data.slice(0, 3)
     .map((asset) => ({
       id: asset.id,
       name: asset.name,
-      href: `/metadata/${asset.id}?purpose=analytics&role=analyst`,
+      href: `/metadata/${asset.id}?pack=metalcraft-studio&purpose=analytics&role=analyst`,
       classification: asset.classification,
     }));
   return {

@@ -61,6 +61,7 @@ export {
   metadataAssetDetailSchema,
   metadataColumnsTablePropsSchema,
   metadataLineageResponseSchema,
+  metadataPermissionPreviewPropsSchema,
   metadataSummaryCardPropsSchema,
   policyDecisionSchema,
   reviewAccessRequestSchema,

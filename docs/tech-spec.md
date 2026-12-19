@@ -246,6 +246,17 @@ flowchart LR
 - **Reviewer**：無 `next` → `/access-requests/review?sessionRole=owner`（`app/routes/login.tsx`）。
 - **Admin**：無 `next` → `/access-requests/audit`；頂欄 `data-testid="topnav-admin-audit"`（`WorkspaceTopbar`）。
 
+## 4.4 metalcraft-studio「每日訂單」導覽（P0）
+
+- **Pack 鎖定（task context，非全站）**：首頁任務卡、`?task=daily-orders` 導覽、`pack=metalcraft-studio` 搜尋與 metadata 深鏈預設走 `GET /api/v2/orders` 生態（`api-orders` / `api-orders-status-public`），不靜默跳到 `enterprise-mau` 的 `GET /api/orders`。使用者仍可用 pack selector 手動切換。
+- **目錄狀態回放**：`buildMetadataDetailHrefFromCatalog` 在 metadata URL 帶 `catQ` / `catType` / `catScope` / `catPack` / `catPage`；`buildReturnToCatalogHref` 還原搜尋（**禁止**用資產 full name 覆寫 `q`）。實作：`app/shared/navigation/catalog-return-context.ts`。
+- **首頁任務語言**：`HomeDailyOrdersTasks` + `home.task.*`（看每日訂單數 / 串接 / 申請明細）。邊界句：`catalog.dailyOrders.boundary`（`task=daily-orders` 時 `DailyOrdersJourneyBoundary`）。
+- **彙總資產**：`content/context-packs/metalcraft-studio/assets.json` → `agg-daily-orders-summary` + Zod `aggregateCatalogProfileSchema`；UI `AggregateCatalogProfileCard`；缺彙總時文案 `metadata.aggregate.missingAggregateFallback`（不引導「必須申請明細」）。
+- **四態主裁決**（互斥 headline，與 loading/error 分離）：`resolveCatalogPrimaryVerdict` → `accessible` | `restricted_found` | `related_docs_only` | `empty`；`shouldSuppressCatalogEmptyTable` 避免「查無」與受限資產並存。UI：`CatalogPrimaryVerdictPanel`（`catalog-verdict-*` testid）。`product_scope_no_live_warehouse` 仍走 `EnterpriseCatalogStatePanel`。
+- **三行權限卡**：`resolveAssetPermissionPreviewLines` + GenUI node `metadata-permission-preview`（`metadata-permission-preview` / `metadata-policy-simulator-disclaimer`）。Loader：`metadata.$assetId.tsx` 依 session + OPA 決策組字串鍵。
+- **驗收**：Vitest `catalog-return-context.test.ts`、`catalog-primary-verdict.test.ts`、`asset-permission-preview.test.ts`；Playwright `e2e/daily-orders-metalcraft-journey.spec.ts`（含 mobile / tablet / 200% zoom smoke）。
+- **除錯**：確認 pack cookie／`?pack=`；metadata 是否帶 `catQ`；`pnpm run build:contracts` 後資產 schema 是否 parse；E2E 先看 `catalog-verdict-restricted-found` 是否出現而非 `catalog.results.empty`。
+
 ---
 
 ## 5. Quality Gates & Verification Commands

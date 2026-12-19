@@ -3,16 +3,19 @@ import {
   genUiDocumentSchema,
   lineageGraphPropsSchema,
   metadataColumnsTablePropsSchema,
+  metadataPermissionPreviewPropsSchema,
   metadataSummaryCardPropsSchema,
 } from "~/shared/contracts";
 
 import { MetadataColumnsTable } from "./MetadataColumnsTable";
 import { MetadataLineageGraph } from "./MetadataLineageGraph";
+import { MetadataPermissionPreviewCard } from "./MetadataPermissionPreviewCard";
 import { MetadataSummaryCard } from "./MetadataSummaryCard";
 
 const NODE_LINEAGE_GRAPH = "data-lineage-graph";
 const NODE_COLUMNS_TABLE = "metadata-columns-table";
 const NODE_SUMMARY_CARD = "metadata-summary-card";
+const NODE_PERMISSION_PREVIEW = "metadata-permission-preview";
 
 export type GenUiRendererProps = {
   document: GenUiDocumentContract;
@@ -57,6 +60,18 @@ export function GenUiRenderer({ document }: GenUiRendererProps) {
               key={nodeRenderKey(node.type, index)}
               columns={props.data.columns}
               maskFields={props.data.maskFields}
+            />
+          );
+        }
+        if (node.type === NODE_PERMISSION_PREVIEW) {
+          const props = metadataPermissionPreviewPropsSchema.safeParse(
+            node.props
+          );
+          if (!props.success) return null;
+          return (
+            <MetadataPermissionPreviewCard
+              key={nodeRenderKey(node.type, index)}
+              {...props.data}
             />
           );
         }
@@ -118,10 +133,25 @@ export function buildDetailGenUiDocument(args: {
   lineageEdges: { source: string; target: string }[];
   lineageDependencyOrder?: { id: string; label: string; type: string }[];
   lineageCycleError?: { message: string; nodeIds: string[] } | null;
+  permissionPreview?: {
+    documentationKey: string;
+    dataAccessKey: string;
+    currentKey: string;
+    showDemoSignInCta?: boolean;
+    loginNext?: string;
+  };
 }): GenUiDocumentContract {
   return genUiDocumentSchema.parse({
     version: "1",
     nodes: [
+      ...(args.permissionPreview
+        ? [
+            {
+              type: NODE_PERMISSION_PREVIEW,
+              props: args.permissionPreview,
+            },
+          ]
+        : []),
       {
         type: NODE_SUMMARY_CARD,
         props: {

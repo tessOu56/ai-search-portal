@@ -22,6 +22,7 @@ import {
   MetadataAssetAccessRestrictedView,
   MetadataAssetDetailView,
 } from "~/features/metadata";
+import { resolveAssetPermissionPreviewLines } from "~/features/metadata/asset-permission-preview";
 import {
   evaluateMetadataAccess,
   submitMetadataAccessRequestAsync,
@@ -29,6 +30,7 @@ import {
 import { getLatestAccessApplicationForAsset } from "~/services/access-request-store.server";
 import { authenticateRequest } from "~/services/auth.server";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
+import { isDemoLoginEnabled } from "~/services/demo-login.server";
 import {
   getMetadataAsset,
   resolveMetadataLineage,
@@ -190,6 +192,18 @@ export function loader({ params, request }: LoaderFunctionArgs) {
     packId,
   });
 
+  const auth = authenticateRequest(request);
+  const signedIn = auth.ok;
+  const authRole = auth.ok ? auth.user.authRole : null;
+  const permissionLines = resolveAssetPermissionPreviewLines({
+    asset,
+    policyDecision,
+    signedIn,
+    authRole,
+    simulatedRole: role,
+  });
+  const loginNext = `${url.pathname}${url.search}`;
+
   const genUiDocument = buildDetailGenUiDocument({
     name: asset.name,
     fqn: asset.fqn,
@@ -202,6 +216,13 @@ export function loader({ params, request }: LoaderFunctionArgs) {
     lineageEdges: lineage?.edges ?? [],
     lineageDependencyOrder: lineage?.dependencyOrder ?? [],
     lineageCycleError: lineage?.cycleError ?? null,
+    permissionPreview: {
+      documentationKey: permissionLines.documentation,
+      dataAccessKey: permissionLines.dataAccess,
+      currentKey: permissionLines.current,
+      showDemoSignInCta: !signedIn && isDemoLoginEnabled(),
+      loginNext,
+    },
   });
   const aiAccessRequest = buildAiAccessRequestPayload({
     mode: aiFillMode,

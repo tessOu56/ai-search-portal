@@ -39,6 +39,14 @@ export {
   userRoleSchema,
 } from "./access-request.contract.js";
 export type {
+  AggregateCatalogProfileContract,
+  AggregateSyntheticSampleRow,
+} from "./aggregate-catalog-profile.contract.js";
+export {
+  aggregateCatalogProfileSchema,
+  aggregateSyntheticSampleRowSchema,
+} from "./aggregate-catalog-profile.contract.js";
+export type {
   AnalyticsEventContract,
   AnalyticsEventName,
   WebVitalName,
@@ -173,6 +181,7 @@ export {
   genUiNodeTypeSchema,
   lineageGraphPropsSchema,
   metadataColumnsTablePropsSchema,
+  metadataPermissionPreviewPropsSchema,
   metadataSummaryCardPropsSchema,
 } from "./genui.contract.js";
 export type {

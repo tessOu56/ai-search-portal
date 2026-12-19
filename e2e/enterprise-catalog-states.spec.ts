@@ -10,9 +10,9 @@ test.describe("enterprise catalog states", () => {
     await page.goto(`/catalog-search?q=lunar_invoice_shadow_742&${PACK}`, {
       waitUntil: WAIT,
     });
-    await expect(
-      page.getByTestId("catalog-enterprise-state-asset-not-found")
-    ).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("catalog-verdict-empty")).toBeVisible({
+      timeout: 60_000,
+    });
     await page.screenshot({
       path: "/opt/cursor/artifacts/e2e-catalog-state-asset-not-found.png",
       fullPage: true,
@@ -24,7 +24,7 @@ test.describe("enterprise catalog states", () => {
       waitUntil: WAIT,
     });
     await expect(
-      page.getByTestId("catalog-enterprise-state-related-documentation")
+      page.getByTestId("catalog-verdict-related-docs-only")
     ).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId("catalog-related-suggestions")).toBeVisible();
     await page.screenshot({
@@ -38,7 +38,7 @@ test.describe("enterprise catalog states", () => {
       waitUntil: WAIT,
     });
     await expect(
-      page.getByTestId("catalog-enterprise-state-access-restricted")
+      page.getByTestId("catalog-verdict-restricted-found")
     ).toBeVisible({ timeout: 60_000 });
     await page.screenshot({
       path: "/opt/cursor/artifacts/e2e-catalog-state-access-restricted.png",
