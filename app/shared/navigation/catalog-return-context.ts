@@ -8,11 +8,13 @@ export const CATALOG_RETURN_QUERY_KEYS = {
   scope: "catScope",
   pack: "catPack",
   page: "catPage",
+  task: "catTask",
+  audience: "catAudience",
 } as const;
 
 export type CatalogReturnContext = Pick<
   CatalogSearchUrlParams,
-  "q" | "type" | "pack" | "scope"
+  "q" | "type" | "pack" | "scope" | "task" | "audience"
 > & { page?: number };
 
 export function catalogReturnContextToSearchParams(
@@ -28,7 +30,16 @@ export function catalogReturnContextToSearchParams(
   if (ctx.page !== undefined && ctx.page > 1) {
     sp.set(CATALOG_RETURN_QUERY_KEYS.page, String(ctx.page));
   }
+  if (ctx.task) sp.set(CATALOG_RETURN_QUERY_KEYS.task, ctx.task);
+  if (ctx.audience && ctx.audience !== "internal-ops") {
+    sp.set(CATALOG_RETURN_QUERY_KEYS.audience, ctx.audience);
+  }
   return sp;
+}
+
+function parseReturnPage(pageRaw: string | null): number | undefined {
+  const page = pageRaw ? Number.parseInt(pageRaw, 10) : undefined;
+  return page && page > 1 ? page : undefined;
 }
 
 export function readCatalogReturnContext(
@@ -39,14 +50,23 @@ export function readCatalogReturnContext(
   const scopeRaw = searchParams.get(CATALOG_RETURN_QUERY_KEYS.scope);
   const pack = searchParams.get(CATALOG_RETURN_QUERY_KEYS.pack);
   const pageRaw = searchParams.get(CATALOG_RETURN_QUERY_KEYS.page);
-  if (!q && !type && !scopeRaw && !pack && !pageRaw) return null;
-  const page = pageRaw ? Number.parseInt(pageRaw, 10) : undefined;
+  const task = searchParams.get(CATALOG_RETURN_QUERY_KEYS.task);
+  const audienceRaw = searchParams.get(CATALOG_RETURN_QUERY_KEYS.audience);
+  if (!q && !type && !scopeRaw && !pack && !pageRaw && !task && !audienceRaw) {
+    return null;
+  }
+  const audience =
+    audienceRaw === "external-partners"
+      ? ("external-partners" as const)
+      : undefined;
   return {
     q: q ?? undefined,
     type: type ?? undefined,
     pack: pack ?? undefined,
     scope: scopeRaw === "public" ? "public" : undefined,
-    page: page && page > 1 ? page : undefined,
+    page: parseReturnPage(pageRaw),
+    task: task ?? undefined,
+    audience,
   };
 }
 
@@ -62,6 +82,8 @@ export function buildReturnToCatalogHref(
       pack: ctx.pack ?? fallbackPack,
       scope: ctx.scope,
       page: ctx.page,
+      task: ctx.task,
+      audience: ctx.audience,
     });
   }
   if (fallbackPack) {
@@ -82,6 +104,8 @@ export function appendCatalogReturnToMetadataHref(
     pack: catalog.pack,
     scope: catalog.scope,
     page: catalog.page,
+    task: catalog.task,
+    audience: catalog.audience,
   });
   for (const [key, value] of returnSp.entries()) {
     sp.set(key, value);
@@ -104,6 +128,8 @@ export function buildMetadataDetailHrefFromCatalog(
     pack: catalog.pack,
     scope: catalog.scope,
     page: catalog.page,
+    task: catalog.task,
+    audience: catalog.audience,
   });
   for (const [key, value] of returnSp.entries()) {
     sp.set(key, value);

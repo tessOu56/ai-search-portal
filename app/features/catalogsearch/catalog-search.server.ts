@@ -318,6 +318,8 @@ function buildEnterpriseHybridCatalogViewModel(
     pack: packId,
     scope: params.scopePublic ? "public" : undefined,
     page,
+    task: params.journeyTask,
+    audience: params.portalAudience,
   };
   const metadataRows = mapMetadataAssetsToCatalogRows(
     metadataResult.data,
@@ -385,7 +387,8 @@ function buildEnterpriseHybridCatalogViewModel(
         ? resolvePortalAudienceHighlights(
             packId,
             params.portalAudience,
-            trimmedQuery
+            trimmedQuery,
+            params.journeyTask
           )
         : null,
   };
@@ -408,6 +411,15 @@ export function getCatalogSearchViewModel(
       query: trimmedQuery,
       packId,
       page,
+    });
+  }
+
+  if (params.productId?.trim()) {
+    return getPlinthPublicCatalogSearchViewModel(trimmedQuery, {
+      ...params,
+      scopePublic: true,
+      page,
+      packId,
     });
   }
 

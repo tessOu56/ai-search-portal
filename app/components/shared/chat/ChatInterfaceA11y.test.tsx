@@ -6,6 +6,7 @@ import { ChatInterface } from "./ChatInterface";
 
 vi.mock("react-router", () => ({
   useRouteLoaderData: () => ({ sessionAuthRole: "requester" as const }),
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...props}>
       {children}

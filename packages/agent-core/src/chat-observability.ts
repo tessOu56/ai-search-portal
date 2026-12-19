@@ -6,7 +6,8 @@ export type ChatStageTimingsMs = {
   postProcessing: number;
 };
 
-export type ChatStreamOutcome = "answered" | "no_result" | "timeout";
+export type ChatStreamOutcome =
+  "answered" | "no_result" | "timeout" | "related_docs_only";
 
 export function createChatRequestId(): string {
   return randomUUID();

@@ -9,6 +9,10 @@ import {
 } from "@ai-search-portal/contracts";
 
 import type { CatalogSearchIntent } from "./catalog-search.types";
+import {
+  type CatalogSearchExecutionState,
+  parseCatalogSearchExecutionParam,
+} from "./catalog-search-execution";
 
 export type CatalogSearchRequestParams = {
   query: string;
@@ -25,6 +29,7 @@ export type CatalogSearchRequestParams = {
   nxOfficialUrl?: string;
   portalAudience: PortalAudience;
   journeyTask?: string;
+  catalogExecution?: CatalogSearchExecutionState | null;
 };
 
 function optionalSearchParam(
@@ -68,5 +73,8 @@ export function parseCatalogSearchRequest(
       searchParams.get("audience") ?? undefined
     ),
     journeyTask: optionalSearchParam(searchParams, "task"),
+    catalogExecution: parseCatalogSearchExecutionParam(
+      searchParams.get("catalogExec")
+    ),
   };
 }

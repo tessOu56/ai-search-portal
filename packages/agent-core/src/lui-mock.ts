@@ -40,7 +40,7 @@ export type LuiResponse = {
   sources: LuiSource[];
   nextSteps: string[];
   nextActions?: LuiNextAction[];
-  outcome?: "answered" | "no_result";
+  outcome?: "answered" | "no_result" | "related_docs_only";
 };
 
 const MY_REQUESTS_HREF = "/my-apis?sessionRole=requester";

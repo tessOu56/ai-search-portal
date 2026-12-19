@@ -48,4 +48,15 @@ describe("Plinth productId deep link", () => {
       /\/works\/non-existent-id/
     );
   });
+
+  it("routes productId deep links without scope=public to Plinth public view", () => {
+    const model = getCatalogSearchViewModel("", {
+      packId: PACK,
+      productId: "prod-exp-2",
+      plinthSource: "plinth",
+    });
+    expect(model.scopePublic).toBe(true);
+    expect(model.plinthProductDeepLink?.status).toBe("unsynced");
+    expect(model.plinthProductDeepLink?.productId).toBe("prod-exp-2");
+  });
 });

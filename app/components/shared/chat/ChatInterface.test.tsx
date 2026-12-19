@@ -11,6 +11,7 @@ vi.mock("react-router", () => ({
     </a>
   ),
   useLocation: () => ({ pathname: "/", search: "" }),
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
   useRouteLoaderData: () => ({ demoLoginEnabled: true }),
 }));
 

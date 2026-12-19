@@ -7,9 +7,12 @@ import { trackCitationClicked } from "~/lib/analytics/track";
 import { useI18n } from "~/shared/i18n/context";
 import {
   buildCatalogSearchUrl,
+  buildCrossPageContractAttrs,
   buildMetadataSearchUrl,
 } from "~/shared/navigation";
 import { classifySafeHref } from "~/shared/utils/safe-url";
+
+import { AiCatalogVerdictPanel } from "./AiCatalogVerdictPanel";
 
 const AiFallbackPanel = lazy(async () => {
   const mod = await import("~/components/shared/chat/AiFallbackPanel");
@@ -45,7 +48,13 @@ export type AssistantTurnProps = {
   nextActions?: AssistantNextAction[];
   query?: string;
   requestId?: string;
-  outcome?: "answered" | "no_result" | "timeout";
+  outcome?: "answered" | "no_result" | "timeout" | "related_docs_only";
+  catalogContext?: {
+    pack?: string;
+    task?: string;
+    query?: string;
+    catalogPrimaryVerdict?: string | null;
+  };
   showContinue?: boolean;
   error?: string | null;
   fallbackReason?: import("./AiFallbackPanel").AiFallbackReason;
@@ -151,12 +160,14 @@ function TurnError({
   reason = "error",
   requestId,
   onRetry,
+  catalogContext,
 }: {
   query: string;
   error: string;
   reason?: import("./AiFallbackPanel").AiFallbackReason;
   requestId?: string;
   onRetry?: () => void;
+  catalogContext?: AssistantTurnProps["catalogContext"];
 }) {
   const { t } = useI18n();
   const fallbackReason =
@@ -171,6 +182,8 @@ function TurnError({
           query={query}
           reason="unauthenticated"
           requestId={requestId}
+          packId={catalogContext?.pack}
+          journeyTask={catalogContext?.task}
         />
       </div>
     );
@@ -189,6 +202,8 @@ function TurnError({
         reason={fallbackReason ?? "error"}
         requestId={requestId}
         onRetry={onRetry}
+        packId={catalogContext?.pack}
+        journeyTask={catalogContext?.task}
       />
     </>
   );
@@ -433,6 +448,7 @@ export function AssistantTurn({
   query = "",
   requestId,
   outcome,
+  catalogContext,
   showContinue = false,
   error = null,
   fallbackReason,
@@ -450,11 +466,27 @@ export function AssistantTurn({
   const resolvedFallback = !isStreaming
     ? inferFallbackReason(error, confidence, fallbackReason)
     : null;
+  const verdictKind =
+    catalogContext?.catalogPrimaryVerdict ??
+    (outcome === "related_docs_only" ? "related_docs_only" : null);
+  const contractAttrs = buildCrossPageContractAttrs({
+    packId: catalogContext?.pack,
+    purpose: "ai-qa",
+    resultState:
+      outcome === "timeout"
+        ? "timeout"
+        : verdictKind === "related_docs_only"
+          ? "related_docs_only"
+          : outcome === "no_result"
+            ? "empty"
+            : "accessible",
+  });
 
   return (
     <article
       data-testid="assistant-turn"
       data-chat-outcome={outcome}
+      {...contractAttrs}
       className="w-full max-w-3xl space-y-space-16"
     >
       {requestId && outcome === "answered" ? (
@@ -473,6 +505,7 @@ export function AssistantTurn({
           }
           requestId={requestId}
           onRetry={onRetry}
+          catalogContext={catalogContext}
         />
       ) : null}
       {!error && resolvedFallback ? (
@@ -481,6 +514,16 @@ export function AssistantTurn({
           reason={resolvedFallback}
           requestId={requestId}
           onRetry={onRetry}
+          packId={catalogContext?.pack}
+          journeyTask={catalogContext?.task}
+        />
+      ) : null}
+      {!isStreaming && !error && verdictKind === "related_docs_only" ? (
+        <AiCatalogVerdictPanel
+          verdict="related_docs_only"
+          query={catalogContext?.query ?? query}
+          packId={catalogContext?.pack}
+          task={catalogContext?.task}
         />
       ) : null}
       {!isStreaming ? (

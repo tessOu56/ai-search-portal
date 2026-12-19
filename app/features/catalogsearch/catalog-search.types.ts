@@ -6,6 +6,7 @@ import type {
 } from "@ai-search-portal/contracts";
 
 import type { PortalAudienceHighlights } from "./catalog-portal-audience.server";
+import type { CatalogSearchExecutionState } from "./catalog-search-execution";
 import type { EnterpriseCatalogState } from "./enterprise-catalog-state";
 
 /** Placeholder types — align with the internal reference catalog when porting. */
@@ -103,6 +104,8 @@ export type CatalogSearchViewModel = {
   plinthMirrorProvenance?: PlinthProductsProvenance;
   /** Guided journey marker from `?task=` (e.g. daily-orders). */
   journeyTask?: string;
+  /** Loader-only execution state (`?catalogExec=`) separate from primary verdict. */
+  catalogExecution?: CatalogSearchExecutionState | null;
   /** Canonical `?productId=` deep link from Plinth (resolved or unsynced). */
   plinthProductDeepLink?: {
     productId: string;

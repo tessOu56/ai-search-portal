@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouteLoaderData } from "react-router";
+import { useRouteLoaderData, useSearchParams } from "react-router";
 
 import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
 import { AssistantTurn } from "~/components/shared/chat/AssistantTurn";
@@ -33,7 +33,13 @@ type Message = {
   content: string;
   query?: string;
   requestId?: string;
-  outcome?: "answered" | "no_result" | "timeout";
+  outcome?: "answered" | "no_result" | "timeout" | "related_docs_only";
+  catalogContext?: {
+    pack?: string;
+    task?: string;
+    query?: string;
+    catalogPrimaryVerdict?: string | null;
+  };
   fallbackReason?: import("./AiFallbackPanel").AiFallbackReason;
 } & AssistantEvidence;
 
@@ -48,6 +54,7 @@ function parseStableMeta(data: string) {
     agentMode: parsed.data.agentMode,
     requestId: parsed.data.requestId,
     outcome: parsed.data.outcome,
+    catalogContext: parsed.data.catalogContext,
   };
 }
 
@@ -117,6 +124,9 @@ export function ChatInterface({
   onAgentModeChange,
 }: ChatInterfaceProps) {
   const { t } = useI18n();
+  const [searchParams] = useSearchParams();
+  const chatPack = searchParams.get("pack")?.trim() || undefined;
+  const chatTask = searchParams.get("task")?.trim() || undefined;
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const lastAssistantId = useRef<string | null>(null);
@@ -200,7 +210,11 @@ export function ChatInterface({
       }
 
       const stream = new EventSource(
-        apiChatQuery(query, { requestId: chatRequestId })
+        apiChatQuery(query, {
+          requestId: chatRequestId,
+          pack: chatPack,
+          task: chatTask,
+        })
       );
       streamRef.current = stream;
 
@@ -218,6 +232,11 @@ export function ChatInterface({
             fallbackReason: "timeout",
             requestId: chatRequestId,
             outcome: "timeout",
+            catalogContext: {
+              pack: chatPack,
+              task: chatTask,
+              query,
+            },
           });
           setIsStreaming(false);
           streamRef.current.close();
@@ -237,6 +256,11 @@ export function ChatInterface({
             confidence: data.confidence,
             requestId: data.requestId,
             outcome: data.outcome,
+            catalogContext: data.catalogContext ?? {
+              pack: chatPack,
+              task: chatTask,
+              query,
+            },
           });
           if (
             data.agentMode === "live_llm" ||
@@ -395,6 +419,7 @@ export function ChatInterface({
                 query={message.query}
                 requestId={message.requestId}
                 outcome={message.outcome}
+                catalogContext={message.catalogContext}
                 showContinue={
                   !isStreaming && message.id === lastAssistantIdValue
                 }

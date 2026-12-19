@@ -17,7 +17,10 @@ import { trackSearchSubmitted } from "~/lib/analytics/track";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import type { CatalogTransparencyContext } from "~/shared/governance/catalog-transparency";
 import { useI18n } from "~/shared/i18n/context";
-import { buildMetadataSearchUrl } from "~/shared/navigation";
+import {
+  buildCrossPageContractAttrs,
+  buildMetadataSearchUrl,
+} from "~/shared/navigation";
 import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
 import { buildStorefrontShopUrl } from "../../../config/deployment-urls.mjs";
@@ -27,13 +30,14 @@ import {
   shouldSuppressCatalogEmptyTable,
 } from "./catalog-primary-verdict";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
+import { executionToResultState } from "./catalog-search-execution";
 import {
   buildCatalogSearchUrl,
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
 import { CatalogPortalAudienceEntry } from "./CatalogPortalAudienceEntry";
-import { CatalogPrimaryVerdictPanel } from "./CatalogPrimaryVerdictPanel";
 import { CatalogScopeTransparency } from "./CatalogScopeTransparency";
+import { CatalogSearchVerdictStack } from "./CatalogSearchVerdictStack";
 import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
 import { NxPlaygroundEventSourceShortcut } from "./NxPlaygroundEventSourceShortcut";
@@ -333,6 +337,68 @@ function CatalogKnowledgeHits({ model }: { model: CatalogSearchViewModel }) {
   );
 }
 
+function catalogFacetHiddenFields(
+  model: CatalogSearchViewModel
+): { name: string; value: string }[] {
+  const entries: { name: string; value: string }[] = [];
+  if (model.activeMaterial) {
+    entries.push({ name: "material", value: model.activeMaterial });
+  }
+  if (model.activeStandard) {
+    entries.push({ name: "standard", value: model.activeStandard });
+  }
+  if (model.activeProductType) {
+    entries.push({ name: "productType", value: model.activeProductType });
+  }
+  if (model.activeAuctionEligible) {
+    entries.push({ name: "auctionEligible", value: "true" });
+  }
+  return entries;
+}
+
+function catalogSearchHiddenFieldEntries(
+  model: CatalogSearchViewModel
+): { name: string; value: string }[] {
+  const entries: { name: string; value: string }[] = [];
+  if (model.intent) entries.push({ name: "intent", value: model.intent });
+  if (model.activeType) entries.push({ name: "type", value: model.activeType });
+  entries.push(...catalogFacetHiddenFields(model));
+  if (model.packId) entries.push({ name: "pack", value: model.packId });
+  if (model.journeyTask)
+    entries.push({ name: "task", value: model.journeyTask });
+  if (model.portalAudience && model.portalAudience !== "internal-ops") {
+    entries.push({ name: "audience", value: model.portalAudience });
+  }
+  if (model.scopePublic) entries.push({ name: "scope", value: "public" });
+  const deepLink = model.plinthProductDeepLink;
+  if (deepLink?.productId) {
+    entries.push({ name: "productId", value: deepLink.productId });
+  }
+  if (deepLink?.source) {
+    entries.push({ name: "source", value: deepLink.source });
+  }
+  return entries;
+}
+
+function CatalogSearchHiddenFields({
+  model,
+}: {
+  model: CatalogSearchViewModel;
+}) {
+  return (
+    <>
+      {catalogSearchHiddenFieldEntries(model).map((field) => (
+        <input
+          key={field.name}
+          type="hidden"
+          name={field.name}
+          value={field.value}
+        />
+      ))}
+    </>
+  );
+}
+
 function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
   const { t } = useI18n();
   return (
@@ -346,48 +412,7 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
           trackSearchSubmitted({ surface: "catalog_search", queryLength });
         }}
       >
-        {model.intent ? (
-          <input type="hidden" name="intent" value={model.intent} />
-        ) : null}
-        {model.activeType ? (
-          <input type="hidden" name="type" value={model.activeType} />
-        ) : null}
-        {model.activeMaterial ? (
-          <input type="hidden" name="material" value={model.activeMaterial} />
-        ) : null}
-        {model.activeStandard ? (
-          <input type="hidden" name="standard" value={model.activeStandard} />
-        ) : null}
-        {model.activeProductType ? (
-          <input
-            type="hidden"
-            name="productType"
-            value={model.activeProductType}
-          />
-        ) : null}
-        {model.activeAuctionEligible ? (
-          <input type="hidden" name="auctionEligible" value="true" />
-        ) : null}
-        {model.packId ? (
-          <input type="hidden" name="pack" value={model.packId} />
-        ) : null}
-        {model.scopePublic ? (
-          <input type="hidden" name="scope" value="public" />
-        ) : null}
-        {model.plinthProductDeepLink?.productId ? (
-          <input
-            type="hidden"
-            name="productId"
-            value={model.plinthProductDeepLink.productId}
-          />
-        ) : null}
-        {model.plinthProductDeepLink?.source ? (
-          <input
-            type="hidden"
-            name="source"
-            value={model.plinthProductDeepLink.source}
-          />
-        ) : null}
+        <CatalogSearchHiddenFields model={model} />
         <Input
           name="q"
           defaultValue={model.query}
@@ -882,6 +907,17 @@ function PlinthPublicCatalogSearchPanel({
   );
 }
 
+function catalogSearchResultState(
+  model: CatalogSearchViewModel,
+  primaryVerdict: ReturnType<typeof resolveCatalogPrimaryVerdict>
+) {
+  const execution = model.catalogExecution;
+  if (execution && execution.kind !== "ready") {
+    return executionToResultState(execution);
+  }
+  return primaryVerdict?.kind ?? "ready";
+}
+
 function EnterpriseCatalogSearchPanel({
   model,
   transparency,
@@ -911,9 +947,18 @@ function EnterpriseCatalogSearchPanel({
     model.enterpriseCatalogState
   );
   const suppressEmptyTable = shouldSuppressCatalogEmptyTable(primaryVerdict);
+  const contractAttrs = buildCrossPageContractAttrs({
+    packId: model.packId,
+    assetId:
+      primaryVerdict?.kind === "restricted_found"
+        ? primaryVerdict.assetId
+        : (model.assetMatch?.exactAssetId ?? undefined),
+    purpose: "catalog-search",
+    resultState: catalogSearchResultState(model, primaryVerdict),
+  });
 
   return (
-    <Stack gap="md">
+    <Stack gap="md" data-testid="catalog-search-surface" {...contractAttrs}>
       <ProductPageHeader
         title={t("catalog-search.page.title")}
         extra={
@@ -950,14 +995,11 @@ function EnterpriseCatalogSearchPanel({
           {model.facetWarning}
         </Callout>
       ) : null}
-
-      {primaryVerdict && primaryVerdict.kind !== "accessible" ? (
-        <CatalogPrimaryVerdictPanel
-          verdict={primaryVerdict}
-          model={model}
-          t={t}
-        />
-      ) : null}
+      <CatalogSearchVerdictStack
+        model={model}
+        primaryVerdict={primaryVerdict}
+        t={t}
+      />
 
       <CatalogAssetMatchSection model={model} t={t} />
 

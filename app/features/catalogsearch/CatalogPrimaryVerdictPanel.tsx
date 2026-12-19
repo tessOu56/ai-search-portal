@@ -2,16 +2,29 @@ import { Link } from "react-router";
 
 import { Callout } from "~/components/ui/Callout";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
+import {
+  buildCrossPageContractAttrs,
+  buildMetadataDetailHrefFromCatalog,
+} from "~/shared/navigation";
 
 import type { CatalogPrimaryVerdict } from "./catalog-primary-verdict";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 
 type Translate = (key: string, vars?: Record<string, string>) => string;
 
-function metadataAssetHref(assetId: string, packId?: string): string {
-  const base = `/metadata/${assetId}`;
-  if (!packId) return base;
-  return `${base}?pack=${encodeURIComponent(packId)}`;
+function metadataAssetHref(
+  assetId: string,
+  model: CatalogSearchViewModel
+): string {
+  return buildMetadataDetailHrefFromCatalog(assetId, {
+    q: model.query,
+    type: model.activeType,
+    pack: model.packId,
+    scope: model.scopePublic ? "public" : undefined,
+    page: model.pagination.page,
+    task: model.journeyTask,
+    audience: model.portalAudience,
+  });
 }
 
 export function CatalogPrimaryVerdictPanel({
@@ -23,11 +36,19 @@ export function CatalogPrimaryVerdictPanel({
   model: CatalogSearchViewModel;
   t: Translate;
 }) {
+  const contract = buildCrossPageContractAttrs({
+    packId: model.packId,
+    assetId: verdict.kind === "restricted_found" ? verdict.assetId : undefined,
+    purpose: "catalog-search",
+    resultState: verdict.kind,
+  });
+
   if (verdict.kind === "accessible") {
     return (
       <p
         className="text-type-14 text-muted-foreground"
         data-testid="catalog-verdict-accessible"
+        {...contract}
         role="status"
       >
         {t("catalog.verdict.accessible", {
@@ -43,6 +64,7 @@ export function CatalogPrimaryVerdictPanel({
         tone="warning"
         role="status"
         data-testid="catalog-verdict-restricted-found"
+        {...contract}
       >
         <p className="font-medium text-foreground">
           {t("catalog.verdict.restrictedFound.title", {
@@ -56,7 +78,7 @@ export function CatalogPrimaryVerdictPanel({
         </p>
         <p className="mt-space-8 text-type-14">
           <Link
-            to={metadataAssetHref(verdict.assetId, model.packId)}
+            to={metadataAssetHref(verdict.assetId, model)}
             className={PRODUCT_TABLE_LINK_CLASS}
           >
             {t("catalog.verdict.restrictedFound.next")}
@@ -72,6 +94,7 @@ export function CatalogPrimaryVerdictPanel({
         tone="info"
         role="status"
         data-testid="catalog-verdict-related-docs-only"
+        {...contract}
       >
         <p className="font-medium text-foreground">
           {t("catalog.verdict.relatedDocsOnly.title")}
@@ -87,7 +110,12 @@ export function CatalogPrimaryVerdictPanel({
   }
 
   return (
-    <Callout tone="warning" role="status" data-testid="catalog-verdict-empty">
+    <Callout
+      tone="warning"
+      role="status"
+      data-testid="catalog-verdict-empty"
+      {...contract}
+    >
       <p className="font-medium text-foreground">
         {t("catalog.verdict.empty.title")}
       </p>

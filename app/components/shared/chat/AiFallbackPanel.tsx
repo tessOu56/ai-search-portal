@@ -27,6 +27,8 @@ export type AiFallbackPanelProps = {
   requestId?: string;
   /** Re-run the same query on the AI path (timeout / transient errors). */
   onRetry?: () => void;
+  packId?: string;
+  journeyTask?: string;
 };
 
 const REASON_TITLE: Record<AiFallbackReason, string> = {
@@ -67,6 +69,8 @@ export function AiFallbackPanel({
   reason = "error",
   requestId,
   onRetry,
+  packId,
+  journeyTask,
 }: AiFallbackPanelProps) {
   const { t } = useI18n();
   const location = useLocation();
@@ -80,6 +84,8 @@ export function AiFallbackPanel({
     standard: inferred.standard,
     productType: inferred.productType,
     auctionEligible: inferred.auctionEligible,
+    pack: packId,
+    task: journeyTask,
   };
   const loginHref = root?.demoLoginEnabled
     ? loginPath(`${location.pathname}${location.search}`)

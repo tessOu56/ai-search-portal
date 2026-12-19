@@ -4,6 +4,12 @@ import {
   mapInternalSseToStable,
 } from "@ai-search-portal/contracts";
 
+import type { Locale } from "~/shared/i18n";
+
+import {
+  type ChatCatalogContext,
+  enrichLuiResponseWithCatalogVerdict,
+} from "./chat-catalog-enrichment.server";
 import { bundledRagRetrieveOptions } from "./rag-corpus.server";
 import { readSseMessages } from "./sse-parse.server";
 
@@ -83,18 +89,49 @@ export async function pipeLocalAgentCoreToStableSse(args: {
   traceId?: string;
   requestId?: string;
   packId?: string;
+  journeyTask?: string;
+  locale?: Locale;
+  scopeClassifications?: ChatCatalogContext["scopeClassifications"];
   send: ChatGatewaySend;
 }): Promise<void> {
   void args.sessionId;
   const retrieveOptions = bundledRagRetrieveOptions(args.packId);
+  const packId = args.packId ?? "metalcraft-studio";
+  const catalogCtx: ChatCatalogContext = {
+    packId,
+    task: args.journeyTask,
+    locale: args.locale ?? "zh-TW",
+    scopeClassifications: args.scopeClassifications ?? [
+      "public",
+      "internal",
+      "PII",
+      "confidential",
+    ],
+  };
   for await (const part of streamChatInternalEvents({
     query: args.query,
     traceId: args.traceId,
     requestId: args.requestId,
-    packId: args.packId,
+    packId,
     emitMockToolStatus: true,
     includeRagSteps: true,
     ...(retrieveOptions ? { retrieveOptions } : {}),
+    enrichFixture: (fixture) => {
+      const { response, enrichment } = enrichLuiResponseWithCatalogVerdict(
+        fixture,
+        args.query,
+        catalogCtx
+      );
+      return {
+        response,
+        catalogContext: {
+          pack: enrichment.packId,
+          task: enrichment.task,
+          query: enrichment.query,
+          catalogPrimaryVerdict: enrichment.catalogPrimaryVerdict,
+        },
+      };
+    },
   })) {
     mapAndSend(args.send, part.event, part.data);
   }
