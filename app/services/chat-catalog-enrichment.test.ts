@@ -6,6 +6,36 @@ import {
 } from "./chat-catalog-enrichment.server";
 
 describe("AI catalog verdict enrichment", () => {
+  it("keeps LUI answered when enterprise orders query has accessible catalog match", () => {
+    const fixture = {
+      summary: "Orders APIs",
+      answer: "See metadata assets",
+      confidence: 0.88,
+      outcome: "answered" as const,
+      sources: [{ title: "GET /api/orders", url: "/metadata/api-orders" }],
+      nextSteps: [],
+      nextActions: [{ label: "Open api-orders", href: "/metadata/api-orders" }],
+    };
+    const { verdict } = resolveChatCatalogPrimaryVerdict(
+      "Find APIs and datasets related to orders",
+      {
+        packId: "enterprise-mau",
+        scopeClassifications: ["public", "internal", "PII", "confidential"],
+      }
+    );
+    const { response } = enrichLuiResponseWithCatalogVerdict(
+      fixture,
+      "Find APIs and datasets related to orders",
+      {
+        packId: "enterprise-mau",
+        locale: "en",
+        scopeClassifications: ["public", "internal", "PII", "confidential"],
+      }
+    );
+    expect(verdict?.kind).toBe("accessible");
+    expect(response.outcome).toBe("answered");
+  });
+
   it("maps fulfillment to related_docs_only without fabricated numbers", () => {
     const { verdict } = resolveChatCatalogPrimaryVerdict(
       "payment fulfillment",
