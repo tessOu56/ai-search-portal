@@ -113,6 +113,7 @@ export async function pipeLocalAgentCoreToStableSse(args: {
     traceId: args.traceId,
     requestId: args.requestId,
     packId,
+    locale: args.locale ?? "zh-TW",
     emitMockToolStatus: true,
     includeRagSteps: true,
     ...(retrieveOptions ? { retrieveOptions } : {}),

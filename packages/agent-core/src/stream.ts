@@ -130,6 +130,8 @@ export async function* streamChatInternalEvents(args: {
   injectRetrievalDelayMs?: number;
   /** Active context pack for pack-aware local RAG */
   packId?: string;
+  /** UI locale for offline golden fixtures. */
+  locale?: "en" | "zh-TW";
   /** Phase 3：是否發出 rag.search tool_status */
   emitMockToolStatus?: boolean;
   /** Phase 3：是否跑 RAG internal 步驟事件 */
@@ -184,6 +186,7 @@ export async function* streamChatInternalEvents(args: {
   const fixture = buildLuiResponse(query, {
     ragHits: rag.hits,
     packId: rag.packId ?? packId,
+    locale: args.locale,
   });
   const retrievalMs = Math.round(performance.now() - retrievalStarted);
 

@@ -137,6 +137,24 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     ).toBe(true);
   });
 
+  it("answers the daily-orders question in Traditional Chinese when locale is zh-TW", () => {
+    const response = buildLuiResponse("昨天有幾筆訂單？", {
+      packId: PACK_ID,
+      locale: "zh-TW",
+    });
+    expect(response.answer).toMatch(/資料倉|指標/);
+    expect(response.answer).toMatch(/訂單/);
+    expect(response.answer).not.toMatch(/does not query live warehouse/i);
+    expect(response.nextActions?.[0]?.label).toMatch(/每日訂單/);
+  });
+
+  it("keeps the English daily-orders fixture when locale is omitted", () => {
+    const response = buildLuiResponse("how many orders yesterday", {
+      packId: PACK_ID,
+    });
+    expect(response.answer).toMatch(/does not query|orders yesterday/i);
+  });
+
   it("answers PII sample with assets and required access in English", () => {
     const response = buildLuiResponse(
       "Which datasets contain PII and what access do I need?",

@@ -5,7 +5,7 @@ import { buildKnowledgeChunkHref } from "./knowledge-deeplink";
 const PACK_ID = "metalcraft-studio";
 
 describe("buildKnowledgeChunkHref", () => {
-  it("glossary terms open metadata search for the term, not related assets", () => {
+  it("glossary terms open metadata search for the term, where related assets are listed", () => {
     const href = buildKnowledgeChunkHref(
       {
         id: "term-mau",

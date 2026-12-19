@@ -31,7 +31,7 @@ Optional: `/` Ask empty state shows pending count + suggested assets. Golden cha
 2. Confirm HITL apply → pending.
 3. Owner review → approve → My requests granted.
 
-Also: `/` golden chat (offline fixture by default), `/catalog-search/dictionary` (virtualized list).
+Also: `/` golden chat (offline fixture by default; zh-TW answers on the Chinese UI), `/catalog-search/dictionary` (virtualized list). Glossary check: `/catalog-search?q=孤品`, open the glossary card, then open a related asset from the metadata result.
 
 ## Checklist
 

@@ -7,13 +7,13 @@ import { Link, useLoaderData } from "react-router";
 
 import { Button } from "~/components/ui/Button";
 import { MetadataSearchPanel } from "~/features/metadata";
+import { loadMetadataKnowledgeHits } from "~/features/metadata/metadata-knowledge.server";
 import type { MetadataSearchIntent } from "~/features/metadata/MetadataSearchPanel";
 import {
   listContextPacks,
   parsePackIdFromRequest,
   resolveContentRoot,
 } from "~/services/context-pack.server";
-import { searchKnowledge } from "~/services/knowledge-search.server";
 import { listMetadataAssets } from "~/services/metadata.server";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
@@ -56,21 +56,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
     packId,
   });
   const trimmedQuery = query.trim();
-  const knowledgeHits =
-    Boolean(material) ||
-    Boolean(standard) ||
-    Boolean(productType) ||
-    Boolean(auctionEligible)
-      ? searchKnowledge({
-          q: trimmedQuery ? trimmedQuery : undefined,
-          packId,
-          material: material as KnowledgeMaterial | undefined,
-          standard,
-          productType: productType as KnowledgeProductType | undefined,
-          auctionEligible,
-          limit: 4,
-        }).data
-      : [];
+  const knowledgeHits = loadMetadataKnowledgeHits({
+    query: trimmedQuery,
+    packId,
+    material: material as KnowledgeMaterial | undefined,
+    standard,
+    productType: productType as KnowledgeProductType | undefined,
+    auctionEligible,
+  });
   const structuredData = [
     buildJsonLdWebPage(canonical, title, description, { inLanguage: locale }),
     buildJsonLdBreadcrumbList(origin, [

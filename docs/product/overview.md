@@ -8,42 +8,50 @@
 
 ## 專案定位
 
-- **階段**：現階段為 **v1** — 聚焦**規劃架構與 mock 模擬真實後端互動**；尚未接真實後端，所有對外資料流以契約 + MSW mock 為主。領域 API（dishes / ingredients / recipes / vendors）於 v1 為 mock／待補。
+- **階段**：現階段為 **v1** — 聚焦規劃架構與 mock 模擬。尚未接真實後端或真實登入；對外資料流以契約、程序內 fixture 與 MSW mock 為主。
 - **產品名稱**：AI Search Portal（AI 搜尋入口）
-- **角色**：匯聚與整理多個資訊系統的**骨架/入口**；新功能以模組化入口設計，不在此專案內實作完整後端，以 mock / 輕量整合為主。
-- **使用者價值**：透過 LUI（Language User Interface）釐清意圖 → 給出結論與依據 → 提供可執行下一步；UI/UX 作為服務地圖，LUI 作為信任指引。
+- **角色**：匯聚與整理多個資訊系統的骨架／入口。新功能以模組化入口設計，不在此專案內實作完整後端。
+- **使用者價值**：用 LUI 釐清意圖，給出結論與依據，並提供可執行的下一步。目錄、資料資產與存取申請是同一條查找路徑。
 
 ---
 
 ## 技術棧與架構要點
 
-- **框架**：React Router 7 Framework Mode (Vite 8) + React 19 + TypeScript 6
-- **UI**：Tailwind CSS、Radix（Shadcn 風格元件）、Lucide
-- **資料層**：目前以 **in-memory mock** 與 **檔案型資料**（如 `content/release-notes.json`）為主，無需連線外部 API 即可運行
-- **跨模組**：`app/shared/services/domain.server.ts` 為唯一跨 feature 查詢層（Dish / Ingredient / Recipe / Vendor）
+- **框架**：React Router 7 Framework Mode + React 19 + TypeScript
+- **UI**：Tailwind CSS、Radix（Shadcn 風格元件）、Lucide；視覺值走 design token
+- **資料層**：context pack 檔案（`content/context-packs/`）、程序內 mock、以及 `content/release-notes.json`。預設離線可運行
+- **跨模組**：目錄與知識檢索在 `app/services/*` 與 `app/shared/*`；路由只協調 UI 與資料流
+- **語系**：介面為 zh-TW / en。首頁離線 golden 回答跟隨目前 UI 語系
 
 ---
 
 ## 功能一覽（現況）
 
-| 功能                 | 說明                                                 | 入口 / API                                                                             |
-| -------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **首頁**             | 標語、LUI Chat、信任說明、版號與語系切換             | `app/routes/_index.tsx`                                                                |
-| **LUI Chat**         | SSE 串流回答；結論、依據、來源、下一步               | `app/routes/api.chat.ts`，`app/services/lui.server.ts`                                 |
-| **Items**            | 唯讀 seed 列表／詳情                                 | `/items`、`/items/:itemId`（無 `/items/new`）                                          |
-| **Items API**        | GET list/detail；寫入 405                            | `api/items`（GET）、`api/items/:itemId`（GET）                                         |
-| **領域頁面（v1）**   | Dish / Recipe 列表與詳情頁（以 in-memory mock 呈現） | `/dishes`、`/dishes/:dishId`、`/recipes`、`/recipes/:recipeId`                         |
-| **領域：食物與食譜** | Ingredient → Dish → Recipe / Vendor；營養與功效計算  | `app/features/{ingredient,dish,recipe,vendor}`，`app/shared/services/domain.server.ts` |
-| **Release Notes**    | 版號與更新說明，來自 `content/release-notes.json`    | `/release-notes`，`api/release-notes`                                                  |
-| **i18n**             | 語系切換（zh-TW / en），cookie + Form POST           | `app/shared/i18n`，`api/locale`                                                        |
-| **SEO / Sitemap**    | meta、JSON-LD、sitemap.xml、robots.txt               | `app/shared/seo.ts`，`routes/sitemap[.]xml.ts`、`robots[.]txt.ts`                      |
+| 功能 | 說明 | 入口 |
+| --- | --- | --- |
+| **首頁提問** | 訪客送出問題會先到示範登入，登入後回到原本問題。離線 fixture 依 UI 語系回答。 | `/`、`/en`、`GET /api/chat` |
+| **目錄搜尋** | 關鍵字、類型與產業分面。結果名稱是詳情連結。知識區與資產分列。亂碼查詢顯示空狀態，不改推每日訂單。 | `/catalog-search` |
+| **目錄字典** | 虛擬化列表，用來示範大量列的捲動效能。 | `/catalog-search/dictionary` |
+| **資料資產** | 搜尋資料表與 API，開啟一列可看政策、血緣與存取申請。文字查詢會列出符合的詞彙定義，以及詞彙 `relatedAssetIds` 對應的資料資產。產業分面仍會帶出知識橋。 | `/metadata`、`/metadata/:assetId` |
+| **存取申請** | 申請人送出、審核者核准或拒絕、申請人在我的申請查看狀態。 | `/metadata/:assetId`、`/access-requests/review`、`/my-apis` |
+| **稽核紀錄** | 管理角色查看申請相關稽核事件。 | `/access-requests/audit` |
+| **示範登入** | 申請人、審核者、管理者。這是示範角色切換，不是真實帳號系統。 | `/login` |
+| **合作夥伴 API** | 對外目錄以 `audience=external-partners` 查看合作夥伴規格與合成範例。 | `/catalog-search?audience=external-partners` |
+| **Items / 菜餚 / 食譜** | 唯讀示範領域列表與詳情。 | `/items`、`/dishes`、`/recipes` |
+| **洞察、Vitals、版本說明** | 示範觀測與版號說明。 | `/insights`、`/vitals`、`/release-notes` |
+| **i18n** | 語系切換走 cookie；英文行銷路徑為 `/en`。 | `POST /api/locale` |
+| **SEO / Sitemap** | meta、JSON-LD、sitemap.xml、robots.txt | `app/shared/seo.ts` |
+
+預覽站若沒有 D1，存取審核與稽核會寫進已簽署的 cookie，重新整理後仍看得到同一筆示範申請。
 
 ---
 
 ## 相關 product 文件
 
-- 領域模型與關聯：[domain-food-recipe](domain-food-recipe.md)
+- 現場展示路徑：[../RESUME-DEMO.md](../RESUME-DEMO.md)
 - LUI 流程與 API：[lui-search](lui-search.md)
+- Metalcraft 知識層：[metalcraft-knowledge](metalcraft-knowledge.md)
+- 領域模型與關聯：[domain-food-recipe](domain-food-recipe.md)
 - 通用 CRUD 與 Mock Item：[items-api](items-api.md)
 - 版號與 release notes：[release-notes](release-notes.md)
 - Mock 策略與最小維護：[mock-data](mock-data.md)

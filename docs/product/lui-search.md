@@ -23,7 +23,8 @@
 - **總覽**：`/?view=dashboard` 為業務查詢地圖（個資與權限、資料從哪來、訂單相關），「問這題」連 `/?q=` 進入對話；可逛路徑連目錄／菜餚。頂欄與 Ask／對話共用，sticky 釘選。
 - **對話態**：同一條頂欄加「新對話」；`WorkspaceChatView` 為 transcript（`role="log"`）與置底 `Composer`。`ChatInterface` 消費 SSE；`AssistantTurn` 呈現結構化回覆。
 - **`/?q=`**：總覽或外部連入時，Index 以該字串作為 `pendingQuery` 直接開對話。
-- **i18n**：首頁文案由 `app/shared/i18n` 與 root 的 `translations` 提供；語系切換經 `POST /api/locale` + cookie。
+- **i18n**：首頁文案由 `app/shared/i18n` 與 root 的 `translations` 提供；語系切換經 `POST /api/locale` + cookie。英文首頁是 `/en`。
+- **回答語系**：`GET /api/chat` 讀取目前 UI 語系。離線 golden fixture（訂單、個資、血緣、資料筆數與政策拒絕）在 zh-TW 用繁體中文，在 en 用英文。未傳語系的單元測試維持原本英文 fixture。
 
 ---
 
@@ -45,7 +46,8 @@
 
 - **LuiResponse**：`summary`, `answer`, `confidence`, `sources`, `nextSteps`
 - **LuiSource**：`title`, `url`
-- 目前為 **mock**：固定範例文案與來源，無真實檢索或 LLM；`splitToTokens` 僅依空白分詞模擬串流。
+- 目前預設為 **mock**：固定範例文案與來源，無真實檢索或 LLM；`splitToTokens` 僅依空白分詞模擬串流。
+- 訪客未登入時，`/api/chat` 回傳未授權，首頁把問題導向 `/login`。
 
 ---
 

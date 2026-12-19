@@ -17,7 +17,6 @@ import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { API_CONTEXT_PACK_SELECT } from "~/shared/api/paths";
 import type {
   ContextPackManifestContract,
-  KnowledgeChunkContract,
   MetadataAssetSummaryContract,
 } from "~/shared/contracts";
 import { useI18n } from "~/shared/i18n/context";
@@ -25,6 +24,7 @@ import { buildCatalogSearchUrl } from "~/shared/navigation";
 import { packShowsIndustryFacetUi } from "~/shared/utils/industry-facet-ui";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
+import type { MetadataKnowledgeHit } from "./metadata-knowledge";
 import { buildMetadataSearchUrl } from "./metadata-search-url";
 
 export type MetadataSearchIntent = "ai-fallback" | "manual";
@@ -42,8 +42,8 @@ export type MetadataSearchViewModel = {
   facetWarning?: string;
   packs: ContextPackManifestContract[];
   results: MetadataAssetSummaryContract[];
-  /** Knowledge bridge when industry facets are active. */
-  knowledgeHits?: KnowledgeChunkContract[];
+  /** Glossary and knowledge hits for a text query or industry facet. */
+  knowledgeHits?: MetadataKnowledgeHit[];
   pagination: {
     page: number;
     pageSize: number;
@@ -375,38 +375,68 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
           </p>
           <div className="space-y-space-8">
             {knowledgeHits.map((hit) => (
-              <Link
+              <article
                 key={hit.id}
-                to={buildKnowledgeChunkHref(
-                  {
-                    id: hit.id,
-                    title: hit.title,
-                    kind: hit.kind,
-                    refs: hit.refs,
-                    facets: hit.facets,
-                  },
-                  model.activePackId,
-                  model.intent
-                )}
-                className="hover:bg-muted/40 flex flex-wrap items-start justify-between gap-space-8 rounded-md border border-border px-stack-dense py-space-8"
+                className="space-y-space-8 rounded-md border border-border px-stack-dense py-space-8"
+                data-testid={`metadata-knowledge-card-${hit.id}`}
               >
-                <div className="min-w-0 space-y-space-4">
-                  <p className="text-sm font-medium text-primary hover:underline">
-                    {hit.title}
-                  </p>
-                  <p className="line-clamp-2 text-xs text-muted-foreground">
-                    {hit.text}
-                  </p>
-                  {hit.facets.standards.length > 0 ? (
-                    <p className="text-type-12 text-muted-foreground">
-                      {hit.facets.standards.join(" · ")}
+                <Link
+                  to={buildKnowledgeChunkHref(
+                    {
+                      id: hit.id,
+                      title: hit.title,
+                      kind: hit.kind,
+                      refs: hit.refs,
+                      facets: hit.facets,
+                    },
+                    model.activePackId,
+                    model.intent
+                  )}
+                  className="hover:bg-muted/40 flex flex-wrap items-start justify-between gap-space-8"
+                >
+                  <div className="min-w-0 space-y-space-4">
+                    <p className="text-sm font-medium text-primary hover:underline">
+                      {hit.title}
                     </p>
-                  ) : null}
-                </div>
-                <Badge variant="outline" className="text-type-12 capitalize">
-                  {hit.kind}
-                </Badge>
-              </Link>
+                    <p
+                      className={
+                        hit.kind === "glossary"
+                          ? "text-type-14 text-muted-foreground"
+                          : "line-clamp-2 text-xs text-muted-foreground"
+                      }
+                    >
+                      {hit.text}
+                    </p>
+                    {hit.facets.standards.length > 0 ? (
+                      <p className="text-type-12 text-muted-foreground">
+                        {hit.facets.standards.join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
+                  <Badge variant="outline" className="text-type-12 capitalize">
+                    {hit.kind}
+                  </Badge>
+                </Link>
+                {hit.relatedAssets.length > 0 ? (
+                  <div data-testid={`metadata-glossary-assets-${hit.id}`}>
+                    <p className="text-type-12 font-medium text-foreground">
+                      {t("metadata.knowledge.related")}
+                    </p>
+                    <ul className="mt-space-4 flex flex-wrap gap-x-4 gap-y-2">
+                      {hit.relatedAssets.map((asset) => (
+                        <li key={asset.id}>
+                          <Link
+                            to={asset.href}
+                            className={PRODUCT_TABLE_LINK_CLASS}
+                          >
+                            {asset.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </article>
             ))}
           </div>
         </section>
@@ -419,7 +449,11 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
         isEmpty={model.results.length === 0}
         loadingLabel={t("results.loading")}
         skeletonRows={3}
-        emptyMessage={t("metadata.empty")}
+        emptyMessage={
+          knowledgeHits.length > 0
+            ? t("metadata.knowledge.assetsEmpty")
+            : t("metadata.empty")
+        }
         emptyAction={
           <div className="flex flex-col items-center gap-space-8 sm:flex-row">
             {Boolean(model.activeMaterial) || Boolean(model.activeStandard) ? (

@@ -61,16 +61,17 @@ Response 含 `data` + `facets`（含 `standards` / `productTypes` / `auctionElig
 | Surface                       | 行為                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------- |
 | Portal `/catalog-search`      | Domain knowledge 區與 Assets 分列；industry + commerce chips + 深鏈                     |
-| Portal `/metadata`            | industry chips + knowledge bridge（可點進 entity／catalog）；commerce params 保留於 URL |
+| Portal `/metadata`            | 有文字查詢或產業分面時列出知識命中。詞彙卡顯示完整定義，並列出 `relatedAssetIds` 對應的資料資產連結。commerce params 保留於 URL |
 | Portal chat LUI               | RAG 依印記／材質／commerce 加權；sources 深鏈 + Continue CTA（含 productType／auction） |
 | Portal chat `AiFallbackPanel` | 從 query 推斷分面；925 / 18K / 950 + Experience / Physical / Auction 快捷 CTA           |
 | Plinth `/discover`            | 關鍵字搜尋 + material/standard/productType/auction chips；空結果推薦                    |
 
 ## Deep-link rules
 
-1. `refs` 含 `dim-`／`tbl-`／`metric-` → `/metadata/:id?pack=`
-2. 否則有 `standards`／`materials` → `/catalog-search?standard=&material=`
-3. Plinth：`prod-*` → `/works/:id`；`studio-*` → `/studios/:slug`
+1. 詞彙卡先開 `/metadata?q=<詞彙標題>&pack=`。該頁列出詞彙定義，以及 `relatedAssetIds` 裡找得到的資料資產。
+2. 非詞彙 chunk 的 `refs` 含 `dim-`／`tbl-`／`metric-` → `/metadata/:id?pack=`
+3. 否則有 `standards`／`materials` → `/catalog-search?standard=&material=`
+4. Plinth：`prod-*` → `/works/:id`；`studio-*` → `/studios/:slug`
 
 ## Non-success paths
 

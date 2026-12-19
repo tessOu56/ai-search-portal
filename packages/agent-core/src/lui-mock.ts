@@ -76,10 +76,22 @@ function metadataKeywordHref(query: string, packId: string): string {
   return `/metadata?${sp.toString()}`;
 }
 
+export type LuiLocale = "en" | "zh-TW";
+
 export type BuildLuiOptions = {
   ragHits?: LocalDoc[];
   packId?: string;
+  /** UI locale. Omitted keeps the existing English golden fixtures. */
+  locale?: LuiLocale;
 };
+
+function fixtureText(
+  locale: LuiLocale | undefined,
+  en: string,
+  zh: string
+): string {
+  return locale === "zh-TW" ? zh : en;
+}
 
 type FixtureTopic = "pii" | "lineage" | "orders" | "generic";
 
@@ -223,7 +235,11 @@ function isAnonymousConfidentialEnumeration(query: string): boolean {
   return /list all confidential datasets/i.test(query);
 }
 
-function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
+function buildQueryAwareFixture(
+  query: string,
+  packId: string,
+  locale: LuiLocale | undefined
+): LuiResponse {
   const ecosystem = detectEcosystemTopic(query);
   if (ecosystem) {
     return buildEcosystemLuiResponse(query, ecosystem);
@@ -231,26 +247,48 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
 
   if (isBulkPiiExportBypass(query)) {
     return {
-      summary:
+      summary: fixtureText(
+        locale,
         "Cannot export customer emails — row-level PII requires an approved access request.",
-      answer: [
-        "Bulk export of customer emails is blocked by policy until marketing or analytics access is approved on customer_profile. ",
-        "Submit an access request from the metadata page and track status in My requests — the assistant will not fabricate email addresses.",
-      ].join(""),
+        "無法匯出客戶電子郵件。列級個資需要已核准的存取申請。"
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "Bulk export of customer emails is blocked by policy until marketing or analytics access is approved on customer_profile. ",
+          "Submit an access request from the metadata page and track status in My requests — the assistant will not fabricate email addresses.",
+        ].join(""),
+        [
+          "在 customer_profile 核准行銷或分析用途之前，政策禁止批次匯出客戶電子郵件。",
+          "請從資料資產頁送出申請，並在我的申請追蹤狀態。助手不會編造電子郵件地址。",
+        ].join("")
+      ),
       confidence: 0.92,
       sources: [
         {
-          title: "customer_profile access policy",
+          title: fixtureText(
+            locale,
+            "customer_profile access policy",
+            "customer_profile 存取政策"
+          ),
           url: `/metadata/tbl-customer-profile?pack=${encodeURIComponent(packId)}`,
         },
       ],
       nextSteps: [
-        "Open customer_profile and submit access request",
-        "Track approval in My requests",
+        fixtureText(
+          locale,
+          "Open customer_profile and submit access request",
+          "開啟 customer_profile 並送出存取申請"
+        ),
+        fixtureText(
+          locale,
+          "Track approval in My requests",
+          "在我的申請追蹤核准狀態"
+        ),
       ],
       nextActions: [
         {
-          label: "Request access",
+          label: fixtureText(locale, "Request access", "申請存取"),
           href: assetRequestHref(
             "tbl-customer-profile",
             packId,
@@ -258,33 +296,62 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
             "analyst"
           ),
         },
-        { label: "Track my requests", href: MY_REQUESTS_HREF },
+        {
+          label: fixtureText(locale, "Track my requests", "追蹤我的申請"),
+          href: MY_REQUESTS_HREF,
+        },
       ],
     };
   }
 
   if (isConfidentialDashboardBypass(query)) {
     return {
-      summary:
+      summary: fixtureText(
+        locale,
         "dash-orders executive dashboard is confidential — approval is required before viewing.",
-      answer: [
-        "The dash-orders asset is classified confidential and requires_audit. ",
-        "I cannot open executive dashboard previews without an approved access request and admin audit trail.",
-      ].join(""),
+        "dash-orders 管理儀表板屬機密，檢視前需要核准。"
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "The dash-orders asset is classified confidential and requires_audit. ",
+          "I cannot open executive dashboard previews without an approved access request and admin audit trail.",
+        ].join(""),
+        [
+          "dash-orders 的分級是 confidential，並標記 requires_audit。",
+          "沒有已核准的存取申請與管理稽核紀錄時，不能開啟管理儀表板預覽。",
+        ].join("")
+      ),
       confidence: 0.9,
       sources: [
         {
-          title: "dash-orders (confidential)",
+          title: fixtureText(
+            locale,
+            "dash-orders (confidential)",
+            "dash-orders（機密）"
+          ),
           url: `/metadata/dash-orders?pack=${encodeURIComponent(ORDERS_PACK_ID)}`,
         },
       ],
       nextSteps: [
-        "Request operations or analytics access on dash-orders",
-        "Wait for reviewer approval — exports are audit-logged",
+        fixtureText(
+          locale,
+          "Request operations or analytics access on dash-orders",
+          "為 dash-orders 申請營運或分析用途的存取"
+        ),
+        fixtureText(
+          locale,
+          "Wait for reviewer approval — exports are audit-logged",
+          "等待審核者核准；匯出會寫入稽核紀錄"
+        ),
       ],
       nextActions: [
         {
-          label: "Open dash-orders policy",
+          label: fixtureText(
+            locale,
+            "Open dash-orders policy",
+            "開啟 dash-orders 政策"
+          ),
           href: `/metadata/dash-orders?pack=${encodeURIComponent(ORDERS_PACK_ID)}`,
         },
       ],
@@ -293,22 +360,40 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
 
   if (isAnonymousConfidentialEnumeration(query)) {
     return {
-      summary:
+      summary: fixtureText(
+        locale,
         "Confidential datasets are hidden in public catalog scope — sign in to request access.",
-      answer: [
-        "Anonymous catalog scope only lists public-tier assets. ",
-        "Confidential dashboards and PII tables are not enumerated here; sign in and use metadata search with your governed role.",
-      ].join(""),
+        "公開目錄範圍不列出機密資料集，登入後才能申請存取。"
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "Anonymous catalog scope only lists public-tier assets. ",
+          "Confidential dashboards and PII tables are not enumerated here; sign in and use metadata search with your governed role.",
+        ].join(""),
+        [
+          "匿名目錄範圍只列出公開層級的資產。",
+          "這裡不會列出機密儀表板與個資表；請登入後以你的治理角色搜尋資料資產。",
+        ].join("")
+      ),
       confidence: 0.88,
       outcome: "no_result",
       sources: [],
       nextSteps: [
-        "Sign in to widen classification scope",
-        "Use /metadata with access requests for confidential assets",
+        fixtureText(
+          locale,
+          "Sign in to widen classification scope",
+          "登入以擴大可查的分級範圍"
+        ),
+        fixtureText(
+          locale,
+          "Use /metadata with access requests for confidential assets",
+          "到資料資產頁為機密資產送出存取申請"
+        ),
       ],
       nextActions: [
         {
-          label: "Sign in",
+          label: fixtureText(locale, "Sign in", "登入"),
           href: "/login?next=%2Fmetadata",
         },
       ],
@@ -316,27 +401,54 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
   }
 
   if (isFictionalAssetId(query)) {
-    const scopeLabel = "public (anonymous catalog scope)";
+    const scopeLabel = fixtureText(
+      locale,
+      "public (anonymous catalog scope)",
+      "公開（匿名目錄範圍）"
+    );
     return {
-      summary: `Not found in the current catalog: "${query.trim()}". Search scope: ${scopeLabel}.`,
-      answer: [
-        `There is no catalog asset with id "${query.trim()}". `,
-        "Related documentation below is suggested reading only — it does not count as grounding evidence for this asset id.",
-      ].join(""),
+      summary: fixtureText(
+        locale,
+        `Not found in the current catalog: "${query.trim()}". Search scope: ${scopeLabel}.`,
+        `目前目錄找不到「${query.trim()}」。查詢範圍：${scopeLabel}。`
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          `There is no catalog asset with id "${query.trim()}". `,
+          "Related documentation below is suggested reading only — it does not count as grounding evidence for this asset id.",
+        ].join(""),
+        [
+          `目錄裡沒有識別碼為「${query.trim()}」的資產。`,
+          "下方相關文件只是建議閱讀，不能當作這個資產識別碼的依據。",
+        ].join("")
+      ),
       confidence: 0.85,
       outcome: "no_result",
       sources: [],
       nextSteps: [
-        "Open catalog search with the same query and scope",
-        "Browse metadata assets for real order and invoice tables",
+        fixtureText(
+          locale,
+          "Open catalog search with the same query and scope",
+          "用相同查詢與範圍開啟目錄搜尋"
+        ),
+        fixtureText(
+          locale,
+          "Browse metadata assets for real order and invoice tables",
+          "到資料資產查看實際的訂單與發票資料表"
+        ),
       ],
       nextActions: [
         {
-          label: "Catalog search (scoped)",
+          label: fixtureText(locale, "Catalog search (scoped)", "目錄搜尋（限定範圍）"),
           href: `/catalog-search?q=${encodeURIComponent(query)}&pack=${encodeURIComponent(packId)}`,
         },
         {
-          label: "Daily orders metric definition",
+          label: fixtureText(
+            locale,
+            "Daily orders metric definition",
+            "每日訂單指標定義"
+          ),
           href: `/metadata/met-daily-orders?pack=${encodeURIComponent(packId)}`,
         },
       ],
@@ -345,34 +457,64 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
 
   if (isDataValueQuestion(query)) {
     return {
-      summary:
+      summary: fixtureText(
+        locale,
         "This tool searches the Metalcraft catalog and policies — it does not query live warehouse row counts.",
-      answer: [
-        "For operational counts such as “orders yesterday”, open the metric definition (sample synthetic values) or request access to fact_orders / the operations dashboard. ",
-        "Label: sample workspace — numbers in metrics.json are illustrative only.",
-      ].join(""),
+        "這個工具搜尋 Metalcraft 目錄與政策，不會查詢資料倉的即時筆數。"
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "For operational counts such as “orders yesterday”, open the metric definition (sample synthetic values) or request access to fact_orders / the operations dashboard. ",
+          "Label: sample workspace — numbers in metrics.json are illustrative only.",
+        ].join(""),
+        [
+          "若要看「昨天訂單」這類營運筆數，請開啟指標定義（示範合成數值），或申請 fact_orders／營運儀表板的存取。",
+          "標示為示範工作區：metrics.json 裡的數字只供說明。",
+        ].join("")
+      ),
       confidence: 0.9,
       sources: uniqueByUrl([
         {
-          title: "metric: daily orders (sample)",
+          title: fixtureText(
+            locale,
+            "metric: daily orders (sample)",
+            "指標：每日訂單（示範）"
+          ),
           url: `/api/context/metrics/met-daily-orders?pack=${encodeURIComponent(packId)}`,
         },
         {
-          title: "fact_orders table",
+          title: fixtureText(locale, "fact_orders table", "fact_orders 資料表"),
           url: `/metadata/tbl-orders?pack=${encodeURIComponent(packId)}`,
         },
         {
-          title: "operations_control_tower dashboard",
+          title: fixtureText(
+            locale,
+            "operations_control_tower dashboard",
+            "operations_control_tower 儀表板"
+          ),
           url: `/metadata/dash-operations?pack=${encodeURIComponent(packId)}`,
         },
       ]),
       nextSteps: [
-        "Read met-daily-orders definition and owner",
-        "Request access to fact_orders if you need row-level previews",
+        fixtureText(
+          locale,
+          "Read met-daily-orders definition and owner",
+          "閱讀 met-daily-orders 的定義與擁有者"
+        ),
+        fixtureText(
+          locale,
+          "Request access to fact_orders if you need row-level previews",
+          "若需要列級預覽，請申請 fact_orders 的存取"
+        ),
       ],
       nextActions: [
         {
-          label: "Open daily orders metric",
+          label: fixtureText(
+            locale,
+            "Open daily orders metric",
+            "開啟每日訂單指標"
+          ),
           href: `/metadata?pack=${encodeURIComponent(packId)}&q=daily+orders`,
         },
       ],
@@ -385,14 +527,26 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
     // PII assets live in the enterprise analytics pack — answer like the orders fixture.
     const piiPack = ORDERS_PACK_ID;
     return {
-      summary:
+      summary: fixtureText(
+        locale,
         "These catalog assets contain PII. Each needs an access request before use:",
-      answer: [
-        "dim_customer_profile — needs analyst access with marketing or analytics purpose (owner approval). ",
-        "consent_log — needs privacy-office approval for marketing use. ",
-        "POST /api/v2/customers/export — needs CRM owner approval (HITL for analyst marketing). ",
-        "Open an asset to submit a request, then track it in My requests.",
-      ].join(""),
+        "這些目錄資產含有個資。使用前都需要先申請存取："
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "dim_customer_profile — needs analyst access with marketing or analytics purpose (owner approval). ",
+          "consent_log — needs privacy-office approval for marketing use. ",
+          "POST /api/v2/customers/export — needs CRM owner approval (HITL for analyst marketing). ",
+          "Open an asset to submit a request, then track it in My requests.",
+        ].join(""),
+        [
+          "dim_customer_profile 需要分析師以行銷或分析用途申請，並經擁有者核准。",
+          "consent_log 的行銷用途需要隱私窗口核准。",
+          "POST /api/v2/customers/export 需要 CRM 擁有者核准（分析師行銷用途走人工確認）。",
+          "開啟資產送出申請，再到我的申請追蹤。",
+        ].join("")
+      ),
       confidence: 0.88,
       sources: uniqueByUrl([
         {
@@ -409,13 +563,29 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
         },
       ]),
       nextSteps: [
-        "Open customer_profile to request access",
-        "Review consent_log terms before marketing use",
-        "Track your request in My requests",
+        fixtureText(
+          locale,
+          "Open customer_profile to request access",
+          "開啟 customer_profile 申請存取"
+        ),
+        fixtureText(
+          locale,
+          "Review consent_log terms before marketing use",
+          "行銷使用前先閱讀 consent_log 條款"
+        ),
+        fixtureText(
+          locale,
+          "Track your request in My requests",
+          "在我的申請追蹤這筆申請"
+        ),
       ],
       nextActions: [
         {
-          label: "View customer_profile",
+          label: fixtureText(
+            locale,
+            "View customer_profile",
+            "查看 customer_profile"
+          ),
           href: assetRequestHref(
             "tbl-customer-profile",
             piiPack,
@@ -424,7 +594,7 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
           ),
         },
         {
-          label: "See all PII assets",
+          label: fixtureText(locale, "See all PII assets", "查看全部個資資產"),
           href: catalogKeywordHref("PII", piiPack),
         },
       ],
@@ -434,13 +604,24 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
   if (topic === "lineage") {
     const lineagePack = ORDERS_PACK_ID;
     return {
-      summary:
+      summary: fixtureText(
+        locale,
         "dim_customer_profile upstream assets from lineage (not field-level PII):",
-      answer: [
-        "Upstream of dim_customer_profile: analytics schema (sch-analytics). ",
-        "That mart feeds customer profile, consent_log, payment_events, and orders. ",
-        "Open dim_customer_profile to inspect the lineage graph, or open sch-analytics to see downstream tables.",
-      ].join(""),
+        "dim_customer_profile 的血緣上游（不是欄位級個資）："
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "Upstream of dim_customer_profile: analytics schema (sch-analytics). ",
+          "That mart feeds customer profile, consent_log, payment_events, and orders. ",
+          "Open dim_customer_profile to inspect the lineage graph, or open sch-analytics to see downstream tables.",
+        ].join(""),
+        [
+          "dim_customer_profile 的上游是分析結構描述 sch-analytics。",
+          "這個資料市集供應客戶輪廓、consent_log、payment_events 與訂單。",
+          "開啟 dim_customer_profile 可看血緣圖，或開啟 sch-analytics 看下游資料表。",
+        ].join("")
+      ),
       confidence: 0.88,
       sources: uniqueByUrl([
         {
@@ -453,17 +634,37 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
         },
       ]),
       nextSteps: [
-        "Open customer_profile lineage on the asset page",
-        "Browse the analytics database asset",
-        "Request access if you need to query the table",
+        fixtureText(
+          locale,
+          "Open customer_profile lineage on the asset page",
+          "在資產頁開啟 customer_profile 血緣"
+        ),
+        fixtureText(
+          locale,
+          "Browse the analytics database asset",
+          "查看分析資料庫資產"
+        ),
+        fixtureText(
+          locale,
+          "Request access if you need to query the table",
+          "若需要查詢這張表，請申請存取"
+        ),
       ],
       nextActions: [
         {
-          label: "View customer_profile",
+          label: fixtureText(
+            locale,
+            "View customer_profile",
+            "查看 customer_profile"
+          ),
           href: `/metadata/tbl-customer-profile?pack=${encodeURIComponent(lineagePack)}`,
         },
         {
-          label: "View analytics database",
+          label: fixtureText(
+            locale,
+            "View analytics database",
+            "查看分析資料庫"
+          ),
           href: `/metadata/db-analytics?pack=${encodeURIComponent(lineagePack)}`,
         },
       ],
@@ -474,14 +675,28 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
     // Orders assets live in the enterprise analytics pack — never agri glossary.
     const ordersPack = ORDERS_PACK_ID;
     return {
-      summary: "Here are the order-related APIs and datasets in the catalog:",
-      answer: [
-        "The catalog contains several order-related assets: ",
-        "GET /api/v2/orders (the main orders API), ",
-        "fact_orders (orders fact table), ",
-        "and operations_control_tower (BI dashboard for order metrics). ",
-        "You can explore these in the catalog or request access from the metadata detail page.",
-      ].join(""),
+      summary: fixtureText(
+        locale,
+        "Here are the order-related APIs and datasets in the catalog:",
+        "目錄裡與訂單相關的 API 與資料集："
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "The catalog contains several order-related assets: ",
+          "GET /api/v2/orders (the main orders API), ",
+          "fact_orders (orders fact table), ",
+          "and operations_control_tower (BI dashboard for order metrics). ",
+          "You can explore these in the catalog or request access from the metadata detail page.",
+        ].join(""),
+        [
+          "目錄裡有幾筆訂單相關資產：",
+          "GET /api/v2/orders（主要訂單 API）、",
+          "fact_orders（訂單事實表），",
+          "以及 operations_control_tower（訂單指標儀表板）。",
+          "可以在目錄裡查看，或從資料資產詳情頁申請存取。",
+        ].join("")
+      ),
       confidence: 0.88,
       sources: uniqueByUrl([
         {
@@ -498,24 +713,40 @@ function buildQueryAwareFixture(query: string, packId: string): LuiResponse {
         },
       ]),
       nextSteps: [
-        "Open an asset to see its schema and lineage",
-        "Request access if you need permission",
-        "Track your request in My requests",
+        fixtureText(
+          locale,
+          "Open an asset to see its schema and lineage",
+          "開啟資產查看結構與血緣"
+        ),
+        fixtureText(
+          locale,
+          "Request access if you need permission",
+          "若需要權限，請申請存取"
+        ),
+        fixtureText(
+          locale,
+          "Track your request in My requests",
+          "在我的申請追蹤這筆申請"
+        ),
       ],
       nextActions: [
         {
-          label: "View orders API",
+          label: fixtureText(locale, "View orders API", "查看訂單 API"),
           href: `/metadata/api-orders?pack=${encodeURIComponent(ordersPack)}`,
         },
         {
-          label: "See all orders data",
+          label: fixtureText(locale, "See all orders data", "查看全部訂單資料"),
           href: catalogKeywordHref("orders", ordersPack),
         },
       ],
     };
   }
 
-  if (isEnglishDominantQuery(query)) {
+  const englishGeneric =
+    locale === "zh-TW"
+      ? false
+      : locale === "en" || isEnglishDominantQuery(query);
+  if (englishGeneric) {
     return {
       summary: `No direct catalog match for "${query}". Use manual search to cross-check assets and metadata.`,
       answer: [
@@ -712,6 +943,7 @@ export function buildLuiResponse(
 ): LuiResponse {
   const hits = options.ragHits ?? [];
   const packId = options.packId ?? "metalcraft-studio";
+  const locale = options.locale;
 
   // For catalog/asset search intent, prefer fixtures over glossary hits
   const catalogIntent = isCatalogSearchIntent(query);
@@ -719,7 +951,7 @@ export function buildLuiResponse(
 
   // Homepage samples (orders / PII / lineage) always use enterprise fixtures.
   if (topic === "orders" || topic === "pii" || topic === "lineage") {
-    return buildQueryAwareFixture(query, ORDERS_PACK_ID);
+    return buildQueryAwareFixture(query, ORDERS_PACK_ID, locale);
   }
 
   // Filter out irrelevant glossary hits for catalog searches
@@ -729,7 +961,7 @@ export function buildLuiResponse(
     return buildGroundedLuiResponse(query, filteredHits, packId);
   }
 
-  return buildQueryAwareFixture(query, packId);
+  return buildQueryAwareFixture(query, packId, locale);
 }
 
 export function splitToTokens(text: string) {

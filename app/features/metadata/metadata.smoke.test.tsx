@@ -73,6 +73,56 @@ describe("metadata catalog", () => {
     expect(screen.queryByText(/\?material=/)).toBeNull();
   });
 
+  it("MetadataSearchPanel shows a glossary definition and related assets", () => {
+    render(
+      <MetadataSearchPanel
+        model={{
+          query: "孤品",
+          activePackId: "metalcraft-studio",
+          packs: [
+            {
+              id: "metalcraft-studio",
+              name: "Enterprise analytics",
+              description: "MAU demo pack",
+              defaultLocale: "en",
+            },
+          ],
+          results: [],
+          knowledgeHits: [
+            {
+              id: "term-one-off",
+              kind: "glossary",
+              title: "孤品 (One-off piece)",
+              text: "A unique, non-reproducible piece.",
+              tags: ["glossary"],
+              refs: ["tbl-product"],
+              facets: {
+                materials: [],
+                techniques: [],
+                regions: [],
+                classification: "auction",
+                locale: "zh-TW",
+                standards: [],
+                productTypes: [],
+                auctionEligible: false,
+              },
+              relatedAssets: [
+                {
+                  id: "tbl-product",
+                  name: "dim_product",
+                  href: "/metadata/tbl-product?pack=metalcraft-studio",
+                },
+              ],
+            },
+          ],
+          pagination: { page: 1, pageSize: 5, total: 0, totalPages: 0 },
+        }}
+      />
+    );
+    expect(screen.getByText("A unique, non-reproducible piece.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "dim_product" })).toBeTruthy();
+  });
+
   it("GenUiRenderer renders lineage graph node", () => {
     const doc = buildDetailGenUiDocument({
       name: "test",
