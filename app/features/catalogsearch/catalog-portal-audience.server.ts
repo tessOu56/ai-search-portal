@@ -6,6 +6,8 @@ import type {
 
 import { getMetadataAsset } from "~/services/metadata.server";
 
+import { CATALOG_JOURNEY_TASK } from "./catalog-journey";
+
 export type PortalAudienceHighlights = {
   audience: PortalAudience;
   packId: string;
@@ -27,7 +29,12 @@ const PUBLIC_API_ID = "api-orders-status-public";
 function metadataHref(
   assetId: string,
   packId: string,
-  options?: { catQ?: string; catTask?: string; catAudience?: string }
+  options?: {
+    catQ?: string;
+    catType?: string;
+    catTask?: string;
+    catAudience?: string;
+  }
 ): string {
   const sp = new URLSearchParams();
   sp.set("pack", packId);
@@ -36,6 +43,7 @@ function metadataHref(
     sp.set("catQ", catQ);
     sp.set("catPack", packId);
   }
+  if (options?.catType) sp.set("catType", options.catType);
   if (options?.catTask) sp.set("catTask", options.catTask);
   if (options?.catAudience) sp.set("catAudience", options.catAudience);
   const qs = sp.toString();
@@ -46,14 +54,20 @@ export function resolvePortalAudienceHighlights(
   packId: string,
   audience: PortalAudience,
   catalogQuery?: string,
-  journeyTask?: string
+  journeyTask?: string,
+  catalogType?: string
 ): PortalAudienceHighlights | null {
   if (packId !== METALCRAFT_PACK) return null;
   const aggregate = getMetadataAsset(AGGREGATE_ID, packId);
   const publicApi = getMetadataAsset(PUBLIC_API_ID, packId);
-  const catQ = catalogQuery?.trim() || "每日訂單";
+  const catQ =
+    catalogQuery?.trim() ||
+    (journeyTask === CATALOG_JOURNEY_TASK.ordersIntegrate
+      ? "orders"
+      : "每日訂單");
   const catMeta = {
     catQ,
+    catType: catalogType,
     catTask: journeyTask ?? "daily-orders",
     catAudience: audience === "external-partners" ? audience : undefined,
   };

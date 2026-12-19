@@ -3,6 +3,8 @@ import type {
   PolicyDecisionContract,
 } from "~/shared/contracts";
 
+import { resolveMetadataAccessEligibility } from "./metadata-access-eligibility";
+
 export type AssetPermissionPreviewInput = {
   asset: Pick<
     MetadataAssetDetailContract,
@@ -55,6 +57,10 @@ function currentLineKey(
   policyAllows: boolean
 ): string {
   const { asset, signedIn, simulatedRole, policyDecision } = input;
+  const { blocked } = resolveMetadataAccessEligibility(policyDecision);
+  if (blocked) {
+    return "metadata.asset.permission.current.comboDenied";
+  }
   if (!signedIn) {
     if (simulatedRole === "data_admin") {
       return "metadata.asset.permission.current.simulatorGuestWarning";

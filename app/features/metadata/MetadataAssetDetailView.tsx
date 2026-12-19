@@ -3,6 +3,9 @@ import { lazy, Suspense, useRef } from "react";
 import { Link, useFetcher, useSearchParams, useSubmit } from "react-router";
 
 import { AggregateCatalogProfileCard } from "./AggregateCatalogProfileCard";
+import { resolveMetadataAccessEligibility } from "./metadata-access-eligibility";
+import { MetadataAccessBlockedCallout } from "./MetadataAccessBlockedCallout";
+import { PublicPartnerApiProfilePanel } from "./PublicPartnerApiProfilePanel";
 
 const AiFallbackPanel = lazy(async () => {
   const mod = await import("~/components/shared/chat/AiFallbackPanel");
@@ -63,6 +66,7 @@ export type MetadataAssetDetailProps = {
   aiAccessRequest: AiAccessRequestState;
   /** Most recent application by this requester on this asset (lifecycle stepper). */
   existingApplication?: AccessApplicationContract | null;
+  externalPartnerView?: boolean;
   /** No-JS fallback submit result (real actionData); fetcher.data wins when present. */
   submitResult?: MetadataAssetSubmitResult;
 };
@@ -404,6 +408,64 @@ function AccessPolicyVsRequestBlock({
   );
 }
 
+function AccessRequestConfirmForm({
+  policyDecision,
+  purpose,
+  role,
+  fetcher,
+  busy,
+  t,
+}: {
+  policyDecision: PolicyDecisionContract;
+  purpose: string;
+  role: string;
+  fetcher: ReturnType<typeof useFetcher<MetadataAssetSubmitResult>>;
+  busy: boolean;
+  t: (key: string) => string;
+}) {
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-4">
+      <p className="text-sm font-medium">
+        {policyDecision.need_approval
+          ? t("metadata.access.confirmHitl")
+          : t("metadata.access.confirmGeneric")}
+      </p>
+      {policyDecision.need_approval ? (
+        <ul className="list-inside list-disc text-sm text-muted-foreground">
+          {policyDecision.reasons.map((r) => (
+            <li key={`confirm-${r}`}>{r}</li>
+          ))}
+        </ul>
+      ) : null}
+      <fetcher.Form method="post" className="flex flex-wrap gap-space-8">
+        <input type="hidden" name="intent" value="access-request" />
+        <input type="hidden" name="purpose" value={purpose} />
+        <input type="hidden" name="role" value={role} />
+        <input type="hidden" name="approved" value="true" />
+        <Button type="submit" disabled={busy}>
+          {busy
+            ? t("metadata.access.submitting")
+            : t("metadata.access.confirm")}
+        </Button>
+        <Button
+          type="submit"
+          name="asDraft"
+          value="true"
+          variant="outline"
+          disabled={busy}
+        >
+          {t("metadata.access.saveDraft")}
+        </Button>
+        <Button asChild variant="ghost">
+          <Link to={buildConfirmHref(purpose, role, false)}>
+            {t("metadata.access.cancel")}
+          </Link>
+        </Button>
+      </fetcher.Form>
+    </div>
+  );
+}
+
 function AccessRequestPanel({
   policyDecision,
   role,
@@ -423,7 +485,8 @@ function AccessRequestPanel({
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const showConfirm = searchParams.get("confirm") === "1";
-  const canRequest = policyDecision.allow || policyDecision.need_approval;
+  const { canRequest, blocked } =
+    resolveMetadataAccessEligibility(policyDecision);
   const fetcher = useFetcher<MetadataAssetSubmitResult>();
   const effectiveResult = fetcher.data ?? submitResult;
   const busy = fetcher.state !== "idle";
@@ -441,18 +504,26 @@ function AccessRequestPanel({
           {t("metadata.access.request.title")}
         </h2>
       </div>
-      <AccessPolicyVsRequestBlock
-        policyDecision={policyDecision}
-        purpose={purpose}
-        role={role}
-        matchingPending={matchingPending}
-        existingApplication={existingApplication}
-        t={t}
-      />
+      {blocked ? (
+        <MetadataAccessBlockedCallout
+          purpose={purpose}
+          role={role}
+          primaryReason={policyDecision.reasons[0]}
+        />
+      ) : (
+        <AccessPolicyVsRequestBlock
+          policyDecision={policyDecision}
+          purpose={purpose}
+          role={role}
+          matchingPending={matchingPending}
+          existingApplication={existingApplication}
+          t={t}
+        />
+      )}
       <div className="space-y-4">
         <SubmitResultBanner result={effectiveResult} />
 
-        {phase === "cta" ? (
+        {phase === "cta" && !blocked ? (
           <AccessRequestCta
             matchingPending={matchingPending}
             canRequest={canRequest}
@@ -465,45 +536,14 @@ function AccessRequestPanel({
         ) : null}
 
         {phase === "confirm" ? (
-          <div className="space-y-3 rounded-lg border border-border p-4">
-            <p className="text-sm font-medium">
-              {policyDecision.need_approval
-                ? t("metadata.access.confirmHitl")
-                : t("metadata.access.confirmGeneric")}
-            </p>
-            {policyDecision.need_approval ? (
-              <ul className="list-inside list-disc text-sm text-muted-foreground">
-                {policyDecision.reasons.map((r) => (
-                  <li key={`confirm-${r}`}>{r}</li>
-                ))}
-              </ul>
-            ) : null}
-            <fetcher.Form method="post" className="flex flex-wrap gap-space-8">
-              <input type="hidden" name="intent" value="access-request" />
-              <input type="hidden" name="purpose" value={purpose} />
-              <input type="hidden" name="role" value={role} />
-              <input type="hidden" name="approved" value="true" />
-              <Button type="submit" disabled={busy}>
-                {busy
-                  ? t("metadata.access.submitting")
-                  : t("metadata.access.confirm")}
-              </Button>
-              <Button
-                type="submit"
-                name="asDraft"
-                value="true"
-                variant="outline"
-                disabled={busy}
-              >
-                {t("metadata.access.saveDraft")}
-              </Button>
-              <Button asChild variant="ghost">
-                <Link to={buildConfirmHref(purpose, role, false)}>
-                  {t("metadata.access.cancel")}
-                </Link>
-              </Button>
-            </fetcher.Form>
-          </div>
+          <AccessRequestConfirmForm
+            policyDecision={policyDecision}
+            purpose={purpose}
+            role={role}
+            fetcher={fetcher}
+            busy={busy}
+            t={t}
+          />
         ) : null}
       </div>
     </Panel>
@@ -1022,10 +1062,13 @@ export function MetadataAssetDetailView({
   purpose,
   aiAccessRequest,
   existingApplication,
+  externalPartnerView = false,
   submitResult,
 }: MetadataAssetDetailProps) {
   const [searchParams] = useSearchParams();
   const packId = searchParams.get("pack") ?? undefined;
+  const partnerProfile = asset.publicPartnerApiProfile;
+  const showExternalPartner = externalPartnerView && Boolean(partnerProfile);
   const contract = buildCrossPageContractAttrs({
     packId,
     assetId: asset.id,
@@ -1039,43 +1082,64 @@ export function MetadataAssetDetailView({
       {...contract}
     >
       <MetadataBackToCatalog />
-      <GenUiRenderer document={genUiDocument} />
-
-      {asset.aggregateCatalogProfile ? (
-        <AggregateCatalogProfileCard profile={asset.aggregateCatalogProfile} />
-      ) : null}
-
-      <DatasetCatalogProfileCard asset={asset} />
-
-      <DataContractCard asset={asset} />
-
-      <AccessContextForm purpose={purpose} role={role} />
-
-      {existingApplication ? (
-        <ExistingApplicationCard application={existingApplication} />
-      ) : null}
-
-      <AccessPolicyCard policyDecision={policyDecision} />
-
-      {aiAccessRequest.status === "idle" ? (
-        <AccessRequestPanel
-          policyDecision={policyDecision}
-          role={role}
-          purpose={purpose}
-          assetName={asset.name}
-          existingApplication={existingApplication}
-          submitResult={submitResult}
-        />
+      {showExternalPartner && partnerProfile ? (
+        <>
+          <GenUiRenderer
+            document={{
+              version: "1",
+              nodes: genUiDocument.nodes.filter(
+                (node) => node.type === "metadata-summary-card"
+              ),
+            }}
+          />
+          <PublicPartnerApiProfilePanel
+            profile={partnerProfile}
+            assetName={asset.name}
+          />
+        </>
       ) : (
-        <AiAccessRequestPanel
-          aiAccessRequest={aiAccessRequest}
-          policyDecision={policyDecision}
-          submitResult={submitResult}
-        />
-      )}
+        <>
+          <GenUiRenderer document={genUiDocument} />
 
-      <AssetLineageLists asset={asset} />
-      <AssetFaqCard asset={asset} />
+          {asset.aggregateCatalogProfile ? (
+            <AggregateCatalogProfileCard
+              profile={asset.aggregateCatalogProfile}
+            />
+          ) : null}
+
+          <DatasetCatalogProfileCard asset={asset} />
+
+          <DataContractCard asset={asset} />
+
+          <AccessContextForm purpose={purpose} role={role} />
+
+          {existingApplication ? (
+            <ExistingApplicationCard application={existingApplication} />
+          ) : null}
+
+          <AccessPolicyCard policyDecision={policyDecision} />
+
+          {aiAccessRequest.status === "idle" ? (
+            <AccessRequestPanel
+              policyDecision={policyDecision}
+              role={role}
+              purpose={purpose}
+              assetName={asset.name}
+              existingApplication={existingApplication}
+              submitResult={submitResult}
+            />
+          ) : (
+            <AiAccessRequestPanel
+              aiAccessRequest={aiAccessRequest}
+              policyDecision={policyDecision}
+              submitResult={submitResult}
+            />
+          )}
+
+          <AssetLineageLists asset={asset} />
+          <AssetFaqCard asset={asset} />
+        </>
+      )}
     </div>
   );
 }

@@ -23,6 +23,7 @@ import {
   MetadataAssetDetailView,
 } from "~/features/metadata";
 import { resolveAssetPermissionPreviewLines } from "~/features/metadata/asset-permission-preview";
+import { resolveMetadataAccessEligibility } from "~/features/metadata/metadata-access-eligibility";
 import {
   evaluateMetadataAccess,
   submitMetadataAccessRequestAsync,
@@ -195,6 +196,11 @@ export function loader({ params, request }: LoaderFunctionArgs) {
   const auth = authenticateRequest(request);
   const signedIn = auth.ok;
   const authRole = auth.ok ? auth.user.authRole : null;
+  const catAudience = url.searchParams.get("catAudience");
+  const externalPartnerView =
+    catAudience === "external-partners" &&
+    Boolean(asset.publicPartnerApiProfile);
+  const accessEligibility = resolveMetadataAccessEligibility(policyDecision);
   const permissionLines = resolveAssetPermissionPreviewLines({
     asset,
     policyDecision,
@@ -210,19 +216,32 @@ export function loader({ params, request }: LoaderFunctionArgs) {
     owner: asset.owner,
     classification: asset.classification,
     tags: asset.tags,
-    columns: asset.columns ?? [],
+    columns: externalPartnerView ? [] : (asset.columns ?? []),
     maskFields: policyDecision.mask_fields,
-    lineageNodes: lineage?.nodes ?? [],
-    lineageEdges: lineage?.edges ?? [],
-    lineageDependencyOrder: lineage?.dependencyOrder ?? [],
-    lineageCycleError: lineage?.cycleError ?? null,
-    permissionPreview: {
-      documentationKey: permissionLines.documentation,
-      dataAccessKey: permissionLines.dataAccess,
-      currentKey: permissionLines.current,
-      showDemoSignInCta: !signedIn && isDemoLoginEnabled(),
-      loginNext,
-    },
+    lineageNodes: externalPartnerView ? [] : (lineage?.nodes ?? []),
+    lineageEdges: externalPartnerView ? [] : (lineage?.edges ?? []),
+    lineageDependencyOrder: externalPartnerView
+      ? []
+      : (lineage?.dependencyOrder ?? []),
+    lineageCycleError: externalPartnerView
+      ? null
+      : (lineage?.cycleError ?? null),
+    permissionPreview: externalPartnerView
+      ? undefined
+      : {
+          documentationKey: permissionLines.documentation,
+          dataAccessKey: permissionLines.dataAccess,
+          currentKey: permissionLines.current,
+          showDemoSignInCta: !signedIn && isDemoLoginEnabled(),
+          loginNext,
+          ...(accessEligibility.blocked
+            ? {
+                blockedPurpose: effectivePurpose,
+                blockedRole: role,
+                blockedReason: policyDecision.reasons[0],
+              }
+            : {}),
+        },
   });
   const aiAccessRequest = buildAiAccessRequestPayload({
     mode: aiFillMode,
@@ -285,6 +304,7 @@ export function loader({ params, request }: LoaderFunctionArgs) {
     packId,
     aiAccessRequest,
     existingApplication,
+    externalPartnerView,
     title,
     description,
     canonical,
@@ -438,6 +458,7 @@ export default function MetadataAssetPage() {
     purpose,
     aiAccessRequest,
     existingApplication,
+    externalPartnerView,
   } = loaderData;
   // Only show the skeleton when navigating to a *different* asset — same-page
   // context (purpose/role, confirm=1) changes stay fully interactive.
@@ -459,6 +480,7 @@ export default function MetadataAssetPage() {
       purpose={purpose}
       aiAccessRequest={aiAccessRequest}
       existingApplication={existingApplication}
+      externalPartnerView={externalPartnerView}
       submitResult={
         actionData
           ? {

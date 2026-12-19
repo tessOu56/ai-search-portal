@@ -388,7 +388,8 @@ function buildEnterpriseHybridCatalogViewModel(
             packId,
             params.portalAudience,
             trimmedQuery,
-            params.journeyTask
+            params.journeyTask,
+            typeFilter
           )
         : null,
   };

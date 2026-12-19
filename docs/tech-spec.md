@@ -285,6 +285,22 @@ flowchart LR
 - **驗收**：Vitest `nx-playground-event-source.contract.test.ts`、`nx-playground-provenance-shortcuts.test.tsx`、`catalog-portal-audience.test.ts`、`nx-playground-event-sources.test.ts`、`catalog-search-request.test.ts`；Playwright `e2e/p1-audience-provenance.spec.ts`（含八館 display name、`nact-tokyo` 官方展頁與 `event_ext_nact_shojo_manga` 回鏈）。
 - **除錯**：確認 `source` / `productId` / `eventSource` / `eventId` / `officialUrl` 未被 `scope=public` 的 Plinth 瀏覽模式蓋過；跨站 origin 僅出自 `deployment-urls.mjs`；惡意外鏈應被 allowlist 拒絕並回退館方官網。
 
+## 4.9 Desktop UX：metalcraft 導覽（live testing 四項修正）
+
+- **`task=orders-integrate`（我要串接訂單）**：
+  - 未帶 `audience` 時 loader `redirect` 至 `audience=external-partners`（`ordersIntegrateAudienceRedirectPath`）。
+  - 目錄版面：搜尋結果表（API 列）在 `CatalogPortalAudienceEntry` **之前**；受眾分頁仍在結果後可切換（`CatalogEnterpriseAudienceSlot`）。
+  - 首頁 deep link 與 `HomeDailyOrdersTasks` 預設 `audience=external-partners` + `type=API`。
+- **外部合作方 API 詳情**（`catAudience=external-partners` + `publicPartnerApiProfile`）：
+  - Loader 略過 `metadata-permission-preview` GenUI；`MetadataAssetDetailView` 僅呈現 `PublicPartnerApiProfilePanel`（合成 JSON、onboarding），隱藏政策模擬器與內部申請面板。
+  - `resolvePortalAudienceHighlights` 的 metadata 連結帶 `catType` / `catAudience`，`buildReturnToCatalogHref` 還原 `type` 與 `audience` 篩選。
+- **我要申請明細（`operations` + `analyst` 被拒）**：
+  - 單一 eligibility：`resolveMetadataAccessEligibility` + `metadata.asset.permission.current.comboDenied`；頂部 preview 與 `MetadataAccessBlockedCallout` 同步顯示拒絕原因與下一步（不出現「開始申請」CTA）。
+- **精簡目錄首屏**：
+  - `CatalogCompactStatusBar` 合併原 `QueryScopeBar` + `CatalogScopeTransparency`；`/catalog-search` 隱藏全域 `QueryScopeBar`。
+  - `metalcraft-studio` 降為次要 pack 標籤；`CatalogMetalcraftTaskStrip` 保持任務鈕在首屏（`catalog-metalcraft-task-strip`）。
+- **驗收**：Vitest `catalog-journey.test.ts`、`metadata-access-eligibility.test.ts`、`catalog-search-request.test.ts`、`asset-permission-preview.test.ts`；Playwright `e2e/desktop-metalcraft-ux.spec.ts`（含 external-partner 詳情、返回目錄篩選、blocked 明細一致、無橫向溢出 smoke）。
+
 ---
 
 ## 5. Quality Gates & Verification Commands

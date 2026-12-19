@@ -47,6 +47,9 @@ export const metadataPermissionPreviewPropsSchema = z.object({
   currentKey: z.string(),
   showDemoSignInCta: z.boolean().optional(),
   loginNext: z.string().optional(),
+  blockedPurpose: z.string().optional(),
+  blockedRole: z.string().optional(),
+  blockedReason: z.string().optional(),
 });
 
 export const genUiNodeSchema = z.object({

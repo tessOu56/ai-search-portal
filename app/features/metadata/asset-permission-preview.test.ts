@@ -22,10 +22,10 @@ describe("resolveAssetPermissionPreviewLines", () => {
       },
       policyDecision: {
         allow: false,
-        need_approval: false,
+        need_approval: true,
         require_audit: false,
         mask_fields: [],
-        reasons: [],
+        reasons: ["policy: analyst requires approval"],
         decision_id: "d1",
       },
       signedIn: false,
@@ -35,5 +35,25 @@ describe("resolveAssetPermissionPreviewLines", () => {
     expect(lines.current).toBe(
       "metadata.asset.permission.current.guestAggregate"
     );
+  });
+
+  it("blocked purpose+role uses comboDenied before guest browse copy", () => {
+    const lines = resolveAssetPermissionPreviewLines({
+      asset: {
+        classification: "internal",
+      },
+      policyDecision: {
+        allow: false,
+        need_approval: false,
+        require_audit: false,
+        mask_fields: [],
+        reasons: ["policy: default deny"],
+        decision_id: "d2",
+      },
+      signedIn: false,
+      authRole: null,
+      simulatedRole: "analyst",
+    });
+    expect(lines.current).toBe("metadata.asset.permission.current.comboDenied");
   });
 });
