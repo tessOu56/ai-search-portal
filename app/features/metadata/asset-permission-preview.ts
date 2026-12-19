@@ -59,11 +59,7 @@ function currentLineKey(
 ): string {
   const { asset, signedIn, simulatedRole, policyDecision } = input;
   const { blocked } = resolveMetadataAccessEligibility(policyDecision);
-  const blockedOrderDetailCombo =
-    blocked &&
-    input.purpose === "operations" &&
-    input.simulatedRole === "analyst";
-  if (blockedOrderDetailCombo) {
+  if (blocked) {
     return "metadata.asset.permission.current.comboDenied";
   }
   if (!signedIn) {

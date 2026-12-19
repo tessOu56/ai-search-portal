@@ -24,6 +24,10 @@ import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 
 import { resolveCatalogAssetMatch } from "./catalog-asset-match";
 import { resolvePortalAudienceHighlights } from "./catalog-portal-audience.server";
+import {
+  filterMetadataAssetsForPortalAudience,
+  suppressNonPartnerCatalogRows,
+} from "./catalog-portal-audience-filter";
 import type {
   CatalogApiRow,
   CatalogSearchIntent,
@@ -180,6 +184,22 @@ function hasActiveFacet(
   );
 }
 
+function resolvePlaceholderCatalogRows(
+  portalAudience: PortalAudience | undefined,
+  trimmedQuery: string,
+  typeFilter: string | undefined,
+  material?: string,
+  standard?: string,
+  productType?: string,
+  auctionEligible?: boolean
+): CatalogApiRow[] {
+  if (suppressNonPartnerCatalogRows(portalAudience)) return [];
+  if (hasActiveFacet(material, standard, productType, auctionEligible)) {
+    return [];
+  }
+  return filterPlaceholderRows(trimmedQuery, typeFilter);
+}
+
 function paginateRows<T>(
   rows: T[],
   page: number
@@ -285,14 +305,26 @@ function buildEnterpriseHybridCatalogViewModel(
     packId,
     scopeClassifications: params.scopeClassifications,
   });
-  const assetMatch = resolveCatalogAssetMatch(trimmedQuery, metadataAll.data);
+  const partnerOnly = suppressNonPartnerCatalogRows(params.portalAudience);
+  const metadataResult = {
+    ...metadataAll,
+    data: filterMetadataAssetsForPortalAudience(
+      metadataAll.data,
+      params.portalAudience,
+      packId
+    ),
+  };
+  const assetMatch = resolveCatalogAssetMatch(
+    trimmedQuery,
+    metadataResult.data
+  );
 
-  const metadataResult = metadataAll;
-
-  const plinthMatches = searchPackPlinthProducts(packId, trimmedQuery, {
-    limit: 20,
-    browseAllWhenEmpty: params.plinthPublicBrowse === true,
-  });
+  const plinthMatches = partnerOnly
+    ? []
+    : searchPackPlinthProducts(packId, trimmedQuery, {
+        limit: 20,
+        browseAllWhenEmpty: params.plinthPublicBrowse === true,
+      });
   const plinthRows: CatalogApiRow[] = plinthMatches.map((product) => ({
     id: `plinth-${product.id}`,
     name: product.titleZh,
@@ -327,14 +359,15 @@ function buildEnterpriseHybridCatalogViewModel(
   );
 
   // When industry/commerce facets are active, prefer knowledge + matching metadata only.
-  const catalogRows = hasActiveFacet(
+  const catalogRows = resolvePlaceholderCatalogRows(
+    params.portalAudience,
+    trimmedQuery,
+    typeFilter,
     material,
     standard,
     productType,
     auctionEligible
-  )
-    ? []
-    : filterPlaceholderRows(trimmedQuery, typeFilter);
+  );
   const combined = [...plinthRows, ...metadataRows, ...catalogRows];
   const relatedSuggestions =
     assetMatch.status === "none" &&

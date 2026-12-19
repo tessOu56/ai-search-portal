@@ -235,9 +235,7 @@ export function loader({ params, request }: LoaderFunctionArgs) {
           currentKey: permissionLines.current,
           showDemoSignInCta: !signedIn && isDemoLoginEnabled(),
           loginNext,
-          ...(accessEligibility.blocked &&
-          effectivePurpose === "operations" &&
-          role === "analyst"
+          ...(accessEligibility.blocked
             ? {
                 blockedPurpose: effectivePurpose,
                 blockedRole: role,

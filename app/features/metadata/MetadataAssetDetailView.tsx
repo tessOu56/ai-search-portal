@@ -36,17 +36,21 @@ import { cn } from "~/shared/utils/cn";
 
 const AI_BADGE_KEY = "metadata.access.ai.badge";
 
-const PURPOSE_OPTIONS = [
-  { value: "analytics", label: "analytics" },
-  { value: "marketing", label: "marketing" },
-  { value: "operations", label: "operations" },
-];
+function purposeOptions(t: (key: string) => string) {
+  return [
+    { value: "analytics", label: t("metadata.access.purpose.analytics") },
+    { value: "marketing", label: t("metadata.access.purpose.marketing") },
+    { value: "operations", label: t("metadata.access.purpose.operations") },
+  ];
+}
 
-const ROLE_OPTIONS = [
-  { value: "analyst", label: "analyst" },
-  { value: "engineer", label: "engineer" },
-  { value: "data_admin", label: "data_admin" },
-];
+function roleOptions(t: (key: string) => string) {
+  return [
+    { value: "analyst", label: t("metadata.access.role.analyst") },
+    { value: "engineer", label: t("metadata.access.role.engineer") },
+    { value: "data_admin", label: t("metadata.access.role.dataAdmin") },
+  ];
+}
 
 export type MetadataAssetSubmitResult = {
   ok: boolean;
@@ -254,7 +258,7 @@ function AccessContextForm({
               name="purpose"
               defaultValue={purpose}
               className="w-full"
-              options={PURPOSE_OPTIONS}
+              options={purposeOptions(t)}
               onValueChange={submitContext}
             />
           </FormField>
@@ -269,7 +273,7 @@ function AccessContextForm({
               name="role"
               defaultValue={role}
               className="w-full"
-              options={ROLE_OPTIONS}
+              options={roleOptions(t)}
               onValueChange={submitContext}
             />
           </FormField>
@@ -485,10 +489,8 @@ function AccessRequestPanel({
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const showConfirm = searchParams.get("confirm") === "1";
-  const { canRequest, blocked: policyBlocked } =
+  const { canRequest, blocked } =
     resolveMetadataAccessEligibility(policyDecision);
-  const blocked =
-    policyBlocked && purpose === "operations" && role === "analyst";
   const fetcher = useFetcher<MetadataAssetSubmitResult>();
   const effectiveResult = fetcher.data ?? submitResult;
   const busy = fetcher.state !== "idle";
@@ -583,7 +585,7 @@ function AiAccessRequestPanel({
   }
 
   const requestRole = aiAccessRequest.request.role ?? "analyst";
-  const canRequest = policyDecision.allow || policyDecision.need_approval;
+  const { canRequest } = resolveMetadataAccessEligibility(policyDecision);
 
   return (
     <Panel>
@@ -607,9 +609,12 @@ function AiAccessRequestPanel({
 
         <div className="flex flex-wrap gap-space-8">
           <Badge variant="secondary">
-            purpose: {aiAccessRequest.request.purpose}
+            {t("metadata.access.badge.purpose")}:{" "}
+            {aiAccessRequest.request.purpose}
           </Badge>
-          <Badge variant="outline">role: {requestRole}</Badge>
+          <Badge variant="outline">
+            {t("metadata.access.badge.role")}: {requestRole}
+          </Badge>
         </div>
 
         {submitted ? null : !showConfirm ? (
@@ -659,7 +664,7 @@ function AiAccessRequestPanel({
                     name="purpose"
                     defaultValue={aiAccessRequest.request.purpose}
                     className="w-full"
-                    options={PURPOSE_OPTIONS}
+                    options={purposeOptions(t)}
                   />
                 </FormField>
                 <FormField
@@ -674,7 +679,7 @@ function AiAccessRequestPanel({
                     name="role"
                     defaultValue={requestRole}
                     className="w-full"
-                    options={ROLE_OPTIONS}
+                    options={roleOptions(t)}
                   />
                 </FormField>
               </div>
@@ -707,8 +712,10 @@ function AiAccessRequestPanel({
 
 function DatasetCatalogProfileCard({
   asset,
+  accessBlocked,
 }: {
   asset: MetadataAssetDetailContract;
+  accessBlocked: boolean;
 }) {
   const { t } = useI18n();
   const profile = asset.datasetCatalogProfile;
@@ -783,14 +790,16 @@ function DatasetCatalogProfileCard({
                 roles: profile.accessPolicy.requestRequiredRoles.join(", "),
               })}
             </p>
-            <p className="mt-space-4">
-              <Link
-                to={profile.accessPolicy.requestPath}
-                className={PRODUCT_TABLE_LINK_CLASS}
-              >
-                {t("metadata.datasetProfile.requestPath")}
-              </Link>
-            </p>
+            {accessBlocked ? null : (
+              <p className="mt-space-4">
+                <Link
+                  to={profile.accessPolicy.requestPath}
+                  className={PRODUCT_TABLE_LINK_CLASS}
+                >
+                  {t("metadata.datasetProfile.requestPath")}
+                </Link>
+              </p>
+            )}
             <p className="mt-space-4 text-muted-foreground">
               {profile.accessPolicy.approvalQueueLabel}
             </p>
@@ -815,21 +824,29 @@ function DataContractCard({ asset }: { asset: MetadataAssetDetailContract }) {
       </div>
       <div className="space-y-3 text-sm">
         <p>
-          <span className="text-muted-foreground">Owner:</span>{" "}
+          <span className="text-muted-foreground">
+            {t("metadata.contract.owner")}:
+          </span>{" "}
           {asset.owner ? (
             asset.owner
           ) : (
-            <Badge variant="outline">Unassigned — needs owner</Badge>
+            <Badge variant="outline">
+              {t("metadata.contract.unassignedOwner")}
+            </Badge>
           )}
         </p>
         {asset.department && (
           <p>
-            <span className="text-muted-foreground">Department:</span>{" "}
+            <span className="text-muted-foreground">
+              {t("metadata.contract.department")}:
+            </span>{" "}
             {asset.department}
           </p>
         )}
         <p>
-          <span className="text-muted-foreground">Classification:</span>{" "}
+          <span className="text-muted-foreground">
+            {t("metadata.contract.classification")}:
+          </span>{" "}
           <Badge
             variant={asset.classification === "PII" ? "secondary" : "outline"}
           >
@@ -837,20 +854,22 @@ function DataContractCard({ asset }: { asset: MetadataAssetDetailContract }) {
           </Badge>
           {asset.dataContractId ? (
             <span className="ml-2 text-muted-foreground">
-              contract: {asset.dataContractId}
+              {t("metadata.contract.contractId")}: {asset.dataContractId}
             </span>
           ) : null}
         </p>
         {asset.columns && asset.columns.length > 0 ? (
           <div>
-            <p className="mb-1 font-medium">Fields</p>
+            <p className="mb-1 font-medium">{t("metadata.contract.fields")}</p>
             <ul className="space-y-1 text-muted-foreground">
               {asset.columns.map((col) => (
                 <li key={col.name} className="flex flex-wrap gap-space-8">
                   <span className="text-foreground">{col.name}</span>
                   <span>{col.dataType}</span>
                   {col.sensitive ? (
-                    <Badge variant="secondary">PII / sensitive</Badge>
+                    <Badge variant="secondary">
+                      {t("metadata.contract.sensitiveBadge")}
+                    </Badge>
                   ) : null}
                 </li>
               ))}
@@ -859,7 +878,7 @@ function DataContractCard({ asset }: { asset: MetadataAssetDetailContract }) {
         ) : null}
         {asset.termsOfUse && asset.termsOfUse.length > 0 ? (
           <div>
-            <p className="mb-1 font-medium">Terms of use</p>
+            <p className="mb-1 font-medium">{t("metadata.contract.terms")}</p>
             <ul className="list-inside list-disc text-muted-foreground">
               {asset.termsOfUse.map((term) => (
                 <li key={term}>{term}</li>
@@ -867,7 +886,9 @@ function DataContractCard({ asset }: { asset: MetadataAssetDetailContract }) {
             </ul>
           </div>
         ) : (
-          <p className="text-muted-foreground">No terms attached.</p>
+          <p className="text-muted-foreground">
+            {t("metadata.contract.noTerms")}
+          </p>
         )}
       </div>
     </Panel>
@@ -894,15 +915,16 @@ function AccessPolicyCard({
         <p>{humanPolicySummary(policyDecision, t)}</p>
         <div className="flex flex-wrap gap-space-8">
           <Badge variant={policyDecision.allow ? "default" : "outline"}>
-            allow: {String(policyDecision.allow)}
+            {t("metadata.policy.allowBadge")}: {String(policyDecision.allow)}
           </Badge>
           <Badge
             variant={policyDecision.need_approval ? "secondary" : "outline"}
           >
-            need_approval: {String(policyDecision.need_approval)}
+            {t("metadata.policy.needApprovalBadge")}:{" "}
+            {String(policyDecision.need_approval)}
           </Badge>
           {policyDecision.require_audit ? (
-            <Badge variant="outline">audit required</Badge>
+            <Badge variant="outline">{t("metadata.policy.auditBadge")}</Badge>
           ) : null}
         </div>
         {policyDecision.require_audit ? (
@@ -943,10 +965,11 @@ function AccessPolicyCard({
 }
 
 function AssetLineageLists({ asset }: { asset: MetadataAssetDetailContract }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-wrap gap-space-16 text-sm">
       <div>
-        <h3 className="mb-2 font-medium">Upstream</h3>
+        <h3 className="mb-2 font-medium">{t("metadata.lineage.upstream")}</h3>
         <ul className="space-y-1 text-muted-foreground">
           {asset.upstreamIds.map((id) => (
             <li key={id}>
@@ -955,11 +978,13 @@ function AssetLineageLists({ asset }: { asset: MetadataAssetDetailContract }) {
               </Link>
             </li>
           ))}
-          {asset.upstreamIds.length === 0 ? <li>—</li> : null}
+          {asset.upstreamIds.length === 0 ? (
+            <li>{t("metadata.lineage.empty")}</li>
+          ) : null}
         </ul>
       </div>
       <div>
-        <h3 className="mb-2 font-medium">Downstream</h3>
+        <h3 className="mb-2 font-medium">{t("metadata.lineage.downstream")}</h3>
         <ul className="space-y-1 text-muted-foreground">
           {asset.downstreamIds.map((id) => (
             <li key={id}>
@@ -968,7 +993,9 @@ function AssetLineageLists({ asset }: { asset: MetadataAssetDetailContract }) {
               </Link>
             </li>
           ))}
-          {asset.downstreamIds.length === 0 ? <li>—</li> : null}
+          {asset.downstreamIds.length === 0 ? (
+            <li>{t("metadata.lineage.empty")}</li>
+          ) : null}
         </ul>
       </div>
     </div>
@@ -1009,29 +1036,37 @@ function ExistingApplicationCard({
 }
 
 function AssetFaqCard({ asset }: { asset: MetadataAssetDetailContract }) {
+  const { t } = useI18n();
   return (
     <Panel data-testid="asset-faq">
       <h2 className="mb-space-16 text-type-16 font-semibold text-foreground">
-        About this asset
+        {t("metadata.faq.title")}
       </h2>
       <dl className="space-y-space-16 text-type-14">
         <div>
-          <dt className="text-muted-foreground">Who owns it?</dt>
-          <dd className="text-foreground">{asset.owner || "Unassigned"}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Can I query it now?</dt>
+          <dt className="text-muted-foreground">{t("metadata.faq.owner")}</dt>
           <dd className="text-foreground">
-            {asset.classification === "public"
-              ? "Public classification — still request access in this showcase."
-              : `${asset.classification} data needs an access request before use.`}
+            {asset.owner || t("metadata.faq.ownerUnassigned")}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">How do I request access?</dt>
+          <dt className="text-muted-foreground">
+            {t("metadata.faq.queryNow")}
+          </dt>
           <dd className="text-foreground">
-            Choose purpose and role on this page, submit, then track the request
-            in My requests.
+            {asset.classification === "public"
+              ? t("metadata.faq.queryPublic")
+              : t("metadata.faq.queryRestricted", {
+                  classification: asset.classification,
+                })}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">
+            {t("metadata.faq.howRequest")}
+          </dt>
+          <dd className="text-foreground">
+            {t("metadata.faq.howRequestBody")}
           </dd>
         </div>
       </dl>
@@ -1071,6 +1106,8 @@ export function MetadataAssetDetailView({
   const packId = searchParams.get("pack") ?? undefined;
   const partnerProfile = asset.publicPartnerApiProfile;
   const showExternalPartner = externalPartnerView && Boolean(partnerProfile);
+  const accessBlocked =
+    resolveMetadataAccessEligibility(policyDecision).blocked;
   const contract = buildCrossPageContractAttrs({
     packId,
     assetId: asset.id,
@@ -1109,7 +1146,10 @@ export function MetadataAssetDetailView({
             />
           ) : null}
 
-          <DatasetCatalogProfileCard asset={asset} />
+          <DatasetCatalogProfileCard
+            asset={asset}
+            accessBlocked={accessBlocked}
+          />
 
           <DataContractCard asset={asset} />
 

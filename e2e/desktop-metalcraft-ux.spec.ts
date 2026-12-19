@@ -5,6 +5,13 @@ import { E2E_REQUESTER_TOKEN, signIn } from "./auth";
 const WAIT = "domcontentloaded";
 const PACK = "pack=metalcraft-studio";
 
+async function preferZhTwLocale(page: import("@playwright/test").Page) {
+  const res = await page.request.post("/api/locale", {
+    form: { locale: "zh-TW", next: "/" },
+  });
+  expect(res.ok()).toBeTruthy();
+}
+
 test.describe("desktop metalcraft UX fixes", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -84,6 +91,66 @@ test.describe("desktop metalcraft UX fixes", () => {
     expect(topText).toMatch(/operations|營運/i);
     expect(bottomText).toMatch(/operations|營運/i);
     expect(topText).not.toMatch(/開始申請|Submit an access request/i);
+  });
+
+  test("signed-in requester on external tab sees partner APIs only", async ({
+    page,
+  }) => {
+    await signIn(page, E2E_REQUESTER_TOKEN);
+    await page.goto(`/catalog-search?q=orders&${PACK}&task=daily-orders`, {
+      waitUntil: WAIT,
+    });
+    await page.getByTestId("catalog-audience-external-partners").click();
+    await expect(page).toHaveURL(/audience=external-partners/);
+    await expect(
+      page.getByRole("link", { name: /GET \/api\/v2\/orders\/status/i })
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("link", { name: /fact_orders/i })).toHaveCount(
+      0
+    );
+    await expect(
+      page.getByRole("link", { name: /每日訂單摘要|Daily Orders Summary/i })
+    ).toHaveCount(0);
+  });
+
+  test("guest AI fallback preserves pack and finds public order assets", async ({
+    page,
+  }) => {
+    const orderQuestion = "昨天的訂單有幾筆？";
+    await page.goto(
+      `/?pack=metalcraft-studio&task=daily-orders&q=${encodeURIComponent(orderQuestion)}`,
+      { waitUntil: WAIT }
+    );
+    await expect(page.getByTestId("conversation-shell")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByTestId("ai-fallback-panel")).toBeVisible({
+      timeout: 60_000,
+    });
+    await page.getByTestId("ai-fallback-takeover").click();
+    await expect(page).toHaveURL(/catalog-search/);
+    await expect(page).toHaveURL(/pack=metalcraft-studio/);
+    await expect(page).toHaveURL(/task=daily-orders/);
+    await expect(page).toHaveURL(/q=orders/);
+    await expect(
+      page.getByRole("link", { name: /GET \/api\/v2\/orders\/status/i })
+    ).toBeVisible({ timeout: 60_000 });
+  });
+
+  test("zh-TW metadata detail avoids English chrome labels", async ({
+    page,
+  }) => {
+    await preferZhTwLocale(page);
+    await page.goto(
+      `/metadata/agg-daily-orders-summary?pack=metalcraft-studio&task=daily-orders`,
+      { waitUntil: WAIT }
+    );
+    await expect(page.getByTestId("metadata-back-to-catalog")).toHaveText(
+      /返回目錄/
+    );
+    await expect(page.getByText("Back to catalog")).toHaveCount(0);
+    await expect(page.getByText("About this asset")).toHaveCount(0);
+    await expect(page.getByText("Upstream")).toHaveCount(0);
   });
 
   test("compact catalog status bar replaces duplicate scope bars", async ({

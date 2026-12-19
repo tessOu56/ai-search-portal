@@ -294,12 +294,19 @@ flowchart LR
 - **外部合作方 API 詳情**（`catAudience=external-partners` + `publicPartnerApiProfile`）：
   - Loader 略過 `metadata-permission-preview` GenUI；`MetadataAssetDetailView` 僅呈現 `PublicPartnerApiProfilePanel`（合成 JSON、onboarding），隱藏政策模擬器與內部申請面板。
   - `resolvePortalAudienceHighlights` 的 metadata 連結帶 `catType` / `catAudience`，`buildReturnToCatalogHref` 還原 `type` 與 `audience` 篩選。
-- **我要申請明細（`operations` + `analyst` 被拒）**：
-  - 單一 eligibility：`resolveMetadataAccessEligibility` + `metadata.asset.permission.current.comboDenied`；頂部 preview 與 `MetadataAccessBlockedCallout` 同步顯示拒絕原因與下一步（不出現「開始申請」CTA）。
+- **我要申請明細（policy `blocked`）**：
+  - 單一 eligibility：`resolveMetadataAccessEligibility`；`asset-permission-preview` 在 `blocked` 時用 `metadata.asset.permission.current.comboDenied`。
+  - 頂部 `metadata-permission-preview` 與底部 `MetadataAccessBlockedCallout` 共用拒絕原因與下一步；隱藏 `access-request-cta` 與 `DatasetCatalogProfile` 的「開始申請」連結。
+- **外部合作方目錄表（已登入亦然）**：
+  - `filterMetadataAssetsForPortalAudience`：`audience=external-partners` 時 metadata 列僅保留 `publicPartnerApiProfile` 資產；Plinth／placeholder 列不混入。
+- **訪客 AI fallback → 目錄**：
+  - `resolveCatalogFallbackFromQuery`（`app/shared/navigation/catalog-search-keywords.ts`）從 NL 抽出 `q`（如 `orders`），並保留／推斷 `pack` + `task`；`ChatInterface` 未登入分支帶 `catalogContext`；`AiFallbackPanel` 使用同一 helper。
+- **zh-TW 產品面**：
+  - metadata 詳情／摘要卡／契約與 FAQ 段落改走 `metadata.contract.*`、`metadata.faq.*`、`metadata.summary.*` 等鍵；用途／角色下拉為繁中標籤。
 - **精簡目錄首屏**：
   - `CatalogCompactStatusBar` 合併原 `QueryScopeBar` + `CatalogScopeTransparency`；`/catalog-search` 隱藏全域 `QueryScopeBar`。
   - `metalcraft-studio` 降為次要 pack 標籤；`CatalogMetalcraftTaskStrip` 保持任務鈕在首屏（`catalog-metalcraft-task-strip`）。
-- **驗收**：Vitest `catalog-journey.test.ts`、`metadata-access-eligibility.test.ts`、`catalog-search-request.test.ts`、`asset-permission-preview.test.ts`；Playwright `e2e/desktop-metalcraft-ux.spec.ts`（含 external-partner 詳情、返回目錄篩選、blocked 明細一致、無橫向溢出 smoke）。
+- **驗收**：Vitest `catalog-journey.test.ts`、`metadata-access-eligibility.test.ts`、`catalog-search-request.test.ts`、`asset-permission-preview.test.ts`、`catalog-search-keywords.test.ts`、`catalog-portal-audience-filter.test.ts`、`AiFallbackPanel.test.tsx`；Playwright `e2e/desktop-metalcraft-ux.spec.ts`（含 signed-in external tab 無內部 API、訪客 fallback `pack=metalcraft-studio` + `q=orders`、blocked 明細一致、zh-TW 標題、無橫向溢出 smoke）。
 
 ---
 

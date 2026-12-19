@@ -11,6 +11,7 @@ import {
   buildCatalogSearchUrl,
   buildMetadataSearchUrl,
   type CatalogSearchUrlParams,
+  resolveCatalogFallbackFromQuery,
 } from "~/shared/navigation";
 
 export type AiFallbackReason =
@@ -77,16 +78,23 @@ export function AiFallbackPanel({
   const root = useRouteLoaderData("root") as
     { demoLoginEnabled?: boolean } | undefined;
   const trimmed = query.trim();
+  const catalogFallback = resolveCatalogFallbackFromQuery({
+    query: trimmed,
+    packId,
+    journeyTask,
+  });
   const inferred = inferIndustryFacetsFromText(trimmed);
   const fallbackIntent: CatalogSearchUrlParams = {
     intent: AI_FALLBACK_INTENT,
+    q: catalogFallback.q,
     material: inferred.material,
     standard: inferred.standard,
     productType: inferred.productType,
     auctionEligible: inferred.auctionEligible,
-    pack: packId,
-    task: journeyTask,
+    pack: catalogFallback.pack,
+    task: catalogFallback.task,
   };
+  const catalogQ = catalogFallback.q;
   const loginHref = root?.demoLoginEnabled
     ? loginPath(`${location.pathname}${location.search}`)
     : null;
@@ -134,7 +142,7 @@ export function AiFallbackPanel({
           <div className="flex max-w-full flex-wrap items-stretch gap-space-8">
             <Button asChild size="sm" className={ACTION_BUTTON_CLASS}>
               <Link
-                to={buildCatalogSearchUrl({ q: trimmed, ...fallbackIntent })}
+                to={buildCatalogSearchUrl(fallbackIntent)}
                 data-testid="ai-fallback-takeover"
               >
                 {t("chat.fallback.action")}
@@ -147,7 +155,7 @@ export function AiFallbackPanel({
               className={ACTION_BUTTON_CLASS}
             >
               <Link
-                to={buildMetadataSearchUrl({ q: trimmed, ...fallbackIntent })}
+                to={buildMetadataSearchUrl({ q: catalogQ, ...fallbackIntent })}
                 data-testid="ai-fallback-metadata"
               >
                 {t("chat.fallback.metadata")}
@@ -165,9 +173,8 @@ export function AiFallbackPanel({
                 <Button asChild key={type} variant="outline" size="sm">
                   <Link
                     to={buildCatalogSearchUrl({
-                      q: trimmed,
-                      type,
                       ...fallbackIntent,
+                      type,
                     })}
                     data-testid={`ai-fallback-type-${type}`}
                   >

@@ -204,6 +204,11 @@ export function ChatInterface({
         patchAssistant(assistantId, {
           error: t("chat.error.unauthenticated"),
           fallbackReason: "unauthenticated",
+          catalogContext: {
+            pack: chatPack,
+            task: chatTask,
+            query,
+          },
         });
         setIsStreaming(false);
         return;
