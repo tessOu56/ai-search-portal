@@ -461,6 +461,7 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
               ...base,
               page: pagination.page + 1,
             })}
+            nofollow
           />
         }
       >

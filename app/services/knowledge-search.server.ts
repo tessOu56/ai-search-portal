@@ -46,16 +46,24 @@ export type KnowledgeSearchParams = {
   limit?: number;
 };
 
+const packKnowledgeCorpusCache = new Map<string, KnowledgeChunkContract[]>();
+
 export function buildPackKnowledgeCorpus(
   packId: string,
   contentRoot = resolveContentRoot()
 ): KnowledgeChunkContract[] {
-  return mergeKnowledgeChunks([
+  const cacheKey = `${packId}\0${contentRoot}`;
+  const cached = packKnowledgeCorpusCache.get(cacheKey);
+  if (cached) return cached;
+
+  const corpus = mergeKnowledgeChunks([
     chunksFromGlossary(loadPackKnowledgeGlossary(packId, contentRoot)),
     chunksFromNarrative(loadPackNarrative(packId, contentRoot)),
     chunksFromPlinthProducts(loadPackPlinthProducts(packId, contentRoot)),
     chunksFromOps(loadPackOps(packId, contentRoot)),
   ]);
+  packKnowledgeCorpusCache.set(cacheKey, corpus);
+  return corpus;
 }
 
 export function searchKnowledge(params: KnowledgeSearchParams) {

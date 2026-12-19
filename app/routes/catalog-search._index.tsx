@@ -128,7 +128,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
+export const meta: MetaFunction<typeof loader> = ({ data, location }) => {
   const seo = getSeoFromLoader(data);
   const metaTags = buildSeoMeta({
     title: seo.title,
@@ -138,10 +138,14 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
     locale: seo.locale,
     type: "website",
   });
+  const filteredRobots =
+    location.search.length > 0
+      ? [{ name: "robots", content: "noindex, follow" as const }]
+      : [];
   const jsonLdTags = seo.structuredData.map((obj) => ({
     "script:ld+json": obj,
   }));
-  return [...metaTags, ...jsonLdTags];
+  return [...metaTags, ...filteredRobots, ...jsonLdTags];
 };
 
 export default function CatalogSearchPage() {

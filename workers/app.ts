@@ -1,5 +1,7 @@
 import { createRequestHandler } from "react-router";
 
+import { evaluateEdgeGuard, serveWithAnonymousCache } from "./edge-guard";
+
 declare module "react-router" {
   export interface AppLoadContext {
     cloudflare: {
@@ -17,9 +19,17 @@ const requestHandler = createRequestHandler(
 );
 
 export default {
-  fetch(request, env, ctx) {
-    return requestHandler(request, {
-      cloudflare: { env, ctx },
-    });
+  async fetch(request, env, ctx) {
+    const guard = evaluateEdgeGuard(request);
+    if (guard.action === "block") {
+      return guard.response;
+    }
+
+    const runHandler = () =>
+      requestHandler(request, {
+        cloudflare: { env, ctx },
+      });
+
+    return serveWithAnonymousCache(request, ctx, runHandler);
   },
 } satisfies ExportedHandler<Env>;

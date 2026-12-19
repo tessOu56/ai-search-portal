@@ -46,6 +46,7 @@ export default defineConfig((config) => {
       include: [
         "app/**/*.{test,spec}.{ts,tsx}",
         "scripts/**/*.test.ts",
+        "workers/**/*.test.ts",
       ],
       exclude: process.env.VITEST_INCLUDE_REPRO
         ? []

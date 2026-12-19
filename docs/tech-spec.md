@@ -42,6 +42,26 @@ flowchart LR
   BFF --> Gov
 ```
 
+#### 1.2.1 Cloudflare Worker edge guard & CPU budget（production `ai`）
+
+Production Worker 進入點為 `workers/app.ts`（`wrangler.jsonc#main`），在呼叫 React Router / OpenNext SSR **之前**執行 `workers/edge-guard.ts`：
+
+| 層級                                                                   | 行為                                                                                                            | 目的                                                                        |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Bulk AI crawler**（`GPTBot`、`CCBot`、`Bytespider`、`ClaudeBot` 等） | 除 `/robots.txt`、`/sitemap.xml`、`/llms.txt`、`/api/site-meta` 外一律 **429** + `Retry-After` / `X-Robots-Tag` | 避免 GPTBot 類爬蟲以百萬級請求觸發 Free tier `exceededCpu`（~10ms CPU/req） |
+| **一般 bot** + **crawl-trap URL**                                      | `/catalog-search?*`、`/metadata?*`、`/login` → **403** + `noindex`                                              | 阻斷組合式 faceted URL 無限爬取                                             |
+| **合法搜尋引擎**                                                       | 允許 **無 query** 的 `/`、`/catalog-search`、`/metadata`                                                        | 保留 canonical SEO                                                          |
+| **Anonymous GET cache**                                                | 無 `Cookie`、無 query 的 `/`、`/metadata`、`/catalog-search` → `caches.default` **60s**                         | 降低重複 SSR CPU                                                            |
+
+HTML / SEO 互補（仍走 SSR，供真人與允許的 bot）：
+
+- `app/routes/robots[.]txt.ts`：`Disallow` faceted 與 `/api/`（保留 `/api/site-meta`）；AI user-agent 全站 `Disallow`（允許 `llms.txt`）。
+- Facet / 分頁連結：`rel="nofollow"`（`FacetChip`、`ResultsPagination` on catalog/metadata）。
+- 帶 `searchParams` 的 catalog/metadata index：`meta robots noindex, follow`。
+- Knowledge corpus：`buildPackKnowledgeCorpus` module-level cache（`app/services/knowledge-search.server.ts`）。
+
+單元測試：`workers/edge-guard.test.ts`（Vitest `node` environment）。
+
 ### 1.3 Monorepo 與五層目錄
 
 對齊 `docs/architecture/repo-layers.md`：
