@@ -39,6 +39,16 @@ describe("parseCatalogSearchRequest", () => {
     );
   });
 
+  it("defaults orders-integrate journey to external-partners audience", () => {
+    const params = parseCatalogSearchRequest(
+      new URLSearchParams(
+        "q=orders&type=API&pack=metalcraft-studio&task=orders-integrate"
+      )
+    );
+    expect(params.journeyTask).toBe("orders-integrate");
+    expect(params.portalAudience).toBe("external-partners");
+  });
+
   it("drops invalid nx-playground eventId", () => {
     const params = parseCatalogSearchRequest(
       new URLSearchParams(

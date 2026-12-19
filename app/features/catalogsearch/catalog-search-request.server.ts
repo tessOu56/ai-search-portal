@@ -1,13 +1,11 @@
-import {
-  parsePortalAudience,
-  type PortalAudience,
-} from "@ai-search-portal/contracts";
+import type { PortalAudience } from "@ai-search-portal/contracts";
 import {
   type NxPlaygroundEventLocale,
   parseNxPlaygroundEventLocale,
   sanitizeNxPlaygroundEventId,
 } from "@ai-search-portal/contracts";
 
+import { resolveJourneyPortalAudience } from "./catalog-journey";
 import type { CatalogSearchIntent } from "./catalog-search.types";
 import {
   type CatalogSearchExecutionState,
@@ -69,8 +67,9 @@ export function parseCatalogSearchRequest(
       optionalSearchParam(searchParams, "eventLocale")
     ),
     nxOfficialUrl: optionalSearchParam(searchParams, "officialUrl"),
-    portalAudience: parsePortalAudience(
-      searchParams.get("audience") ?? undefined
+    portalAudience: resolveJourneyPortalAudience(
+      optionalSearchParam(searchParams, "task"),
+      searchParams.get("audience")
     ),
     journeyTask: optionalSearchParam(searchParams, "task"),
     catalogExecution: parseCatalogSearchExecutionParam(

@@ -10,6 +10,10 @@ export type MetadataPermissionPreviewCardProps = {
   currentKey: string;
   showDemoSignInCta?: boolean;
   loginNext?: string;
+  /** When set, replaces the optimistic “start request” copy with blocked next steps. */
+  blockedPurpose?: string;
+  blockedRole?: string;
+  blockedReason?: string;
 };
 
 /**
@@ -21,8 +25,15 @@ export function MetadataPermissionPreviewCard({
   currentKey,
   showDemoSignInCta = false,
   loginNext,
+  blockedPurpose,
+  blockedRole,
+  blockedReason,
 }: MetadataPermissionPreviewCardProps) {
   const { t } = useI18n();
+  const showBlocked =
+    Boolean(blockedPurpose) &&
+    Boolean(blockedRole) &&
+    currentKey === "metadata.asset.permission.current.comboDenied";
   return (
     <Panel data-testid="metadata-permission-preview">
       <h2 className="text-type-16 font-semibold text-foreground">
@@ -48,13 +59,33 @@ export function MetadataPermissionPreviewCard({
           <dd className="text-muted-foreground">{t(currentKey)}</dd>
         </div>
       </dl>
-      <p
-        className="mt-space-12 text-type-12 text-muted-foreground"
-        data-testid="metadata-policy-simulator-disclaimer"
-      >
-        {t("metadata.asset.permission.simulatorDisclaimer")}
-      </p>
-      {showDemoSignInCta && loginNext ? (
+      {showBlocked ? (
+        <div
+          className="mt-space-12 space-y-space-8 text-type-14"
+          data-testid="metadata-permission-blocked-inline"
+        >
+          <p className="font-medium text-foreground">
+            {t("metadata.access.blocked.title", {
+              purpose: blockedPurpose ?? "",
+              role: blockedRole ?? "",
+            })}
+          </p>
+          <p className="text-muted-foreground">
+            {blockedReason ?? t("metadata.access.policy.deny")}
+          </p>
+          <p className="text-muted-foreground">
+            {t("metadata.access.policy.deny.next")}
+          </p>
+        </div>
+      ) : (
+        <p
+          className="mt-space-12 text-type-12 text-muted-foreground"
+          data-testid="metadata-policy-simulator-disclaimer"
+        >
+          {t("metadata.asset.permission.simulatorDisclaimer")}
+        </p>
+      )}
+      {showDemoSignInCta && loginNext && !showBlocked ? (
         <p className="mt-space-8 text-type-14">
           <Link
             to={loginPath(loginNext)}

@@ -97,7 +97,7 @@ function resolveSubmitValue(
 function TypewriterOverlay({ typed }: { typed: string }) {
   return (
     <span
-      className="pointer-events-none absolute inset-y-0 left-0 flex items-center whitespace-nowrap px-6 text-base text-muted-foreground"
+      className="text-foreground/70 pointer-events-none absolute inset-y-0 left-0 flex items-center whitespace-nowrap px-6 text-base"
       aria-hidden
       data-testid="composer-hint"
     >

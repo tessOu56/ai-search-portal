@@ -26,6 +26,7 @@ const TASK_LINKS = [
       type: "API",
       pack: PACK,
       task: "orders-integrate",
+      audience: "external-partners",
     }),
   },
   {

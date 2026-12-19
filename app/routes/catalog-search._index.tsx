@@ -1,8 +1,9 @@
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { Link, useLoaderData } from "react-router";
+import { Link, redirect, useLoaderData } from "react-router";
 
 import { Button } from "~/components/ui/Button";
 import { CatalogSearchPanel } from "~/features/catalogsearch";
+import { ordersIntegrateAudienceRedirectPath } from "~/features/catalogsearch/catalog-journey";
 import {
   getCatalogSearchViewModel,
   withEnterpriseCatalogState,
@@ -44,6 +45,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     journeyTask,
     catalogExecution,
   } = parseCatalogSearchRequest(url.searchParams);
+  const audienceRedirect = ordersIntegrateAudienceRedirectPath(
+    request.url,
+    journeyTask
+  );
+  if (audienceRedirect) throw redirect(audienceRedirect);
   const isNxPlaygroundShortcut =
     plinthSource === "nx-playground" && Boolean(eventSource?.trim());
   const { material, standard, productType, auctionEligible, facetWarning } =

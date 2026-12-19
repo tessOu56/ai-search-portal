@@ -139,6 +139,9 @@ export function buildDetailGenUiDocument(args: {
     currentKey: string;
     showDemoSignInCta?: boolean;
     loginNext?: string;
+    blockedPurpose?: string;
+    blockedRole?: string;
+    blockedReason?: string;
   };
 }): GenUiDocumentContract {
   return genUiDocumentSchema.parse({

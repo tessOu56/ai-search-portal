@@ -24,6 +24,10 @@ import {
 import { hasIndustryFacetOptions } from "~/shared/utils/industry-facet-ui";
 
 import { buildStorefrontShopUrl } from "../../../config/deployment-urls.mjs";
+import {
+  CATALOG_JOURNEY_TASK,
+  showMetalcraftTaskStrip,
+} from "./catalog-journey";
 import { resolveCatalogMatchBanner } from "./catalog-match-banner";
 import {
   resolveCatalogPrimaryVerdict,
@@ -35,8 +39,11 @@ import {
   buildCatalogSearchUrl,
   type CatalogSearchUrlParams,
 } from "./catalog-search-url";
+import { CatalogCompactStatusBar } from "./CatalogCompactStatusBar";
+import { CatalogEnterpriseAudienceSlot } from "./CatalogEnterpriseAudienceSlot";
+import { CatalogEnterpriseSurfaceHeader } from "./CatalogEnterpriseSurfaceHeader";
+import { CatalogMetalcraftTaskStrip } from "./CatalogMetalcraftTaskStrip";
 import { CatalogPortalAudienceEntry } from "./CatalogPortalAudienceEntry";
-import { CatalogScopeTransparency } from "./CatalogScopeTransparency";
 import { CatalogSearchVerdictStack } from "./CatalogSearchVerdictStack";
 import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
@@ -777,7 +784,7 @@ function NxPlaygroundCatalogSearchPanel({
         title={t("catalog.nxPlayground.page.title")}
         description={t("catalog.nxPlayground.page.lead")}
       />
-      <CatalogScopeTransparency model={model} transparency={transparency} />
+      <CatalogCompactStatusBar model={model} transparency={transparency} />
       <NxPlaygroundEventSourceShortcut model={model} />
     </Stack>
   );
@@ -807,7 +814,7 @@ function PlinthPublicCatalogSearchPanel({
         title={t("catalog.plinth.results.title")}
         description={t("catalog.plinth.page.lead")}
       />
-      <CatalogScopeTransparency model={model} transparency={transparency} />
+      <CatalogCompactStatusBar model={model} transparency={transparency} />
       <PlinthProductDataSourceShortcut model={model} />
       <PlinthMirrorFreshnessNote model={model} t={t} />
       {model.enterpriseCatalogState ? (
@@ -957,39 +964,22 @@ function EnterpriseCatalogSearchPanel({
     resultState: catalogSearchResultState(model, primaryVerdict),
   });
 
-  return (
-    <Stack gap="md" data-testid="catalog-search-surface" {...contractAttrs}>
-      <ProductPageHeader
-        title={t("catalog-search.page.title")}
-        extra={
-          model.intent === "ai-fallback" ? (
-            <StatusChip status="warning">
-              {t("catalog.badge.fallback")}
-            </StatusChip>
-          ) : null
-        }
-        description={
-          <>
-            {model.phase === "hybrid"
-              ? t("catalog.page.leadHybrid")
-              : t("catalog.page.lead")}{" "}
-            <Link
-              to="/catalog-search/dictionary"
-              className="text-primary underline underline-offset-4"
-            >
-              {t("catalog.page.dictionaryLink")}
-            </Link>
-          </>
-        }
-      />
-      <CatalogScopeTransparency model={model} transparency={transparency} />
-      {model.portalAudienceHighlights ? (
-        <CatalogPortalAudienceEntry
-          model={model}
-          highlights={model.portalAudienceHighlights}
-        />
-      ) : null}
-      <DailyOrdersJourneyBoundary task={model.journeyTask} />
+  const integrationFirst =
+    model.journeyTask === CATALOG_JOURNEY_TASK.ordersIntegrate;
+  const taskStripVisible = showMetalcraftTaskStrip(
+    model.packId,
+    model.journeyTask
+  );
+
+  const audienceEntry = model.portalAudienceHighlights ? (
+    <CatalogPortalAudienceEntry
+      model={model}
+      highlights={model.portalAudienceHighlights}
+    />
+  ) : null;
+
+  const verdictAndFilters = (
+    <>
       {model.facetWarning ? (
         <Callout tone="warning" role="status">
           {model.facetWarning}
@@ -1000,9 +990,7 @@ function EnterpriseCatalogSearchPanel({
         primaryVerdict={primaryVerdict}
         t={t}
       />
-
       <CatalogAssetMatchSection model={model} t={t} />
-
       <div
         className="flex flex-col gap-space-8"
         data-testid="catalog-search-filters"
@@ -1014,8 +1002,23 @@ function EnterpriseCatalogSearchPanel({
           standardLabels={standardLabels}
         />
       </div>
+    </>
+  );
 
-      {/* Assets first so the table is in the first viewport (audit: knowledge-first pushed rows below the fold). */}
+  return (
+    <Stack gap="md" data-testid="catalog-search-surface" {...contractAttrs}>
+      <CatalogEnterpriseSurfaceHeader model={model} t={t} />
+      <CatalogCompactStatusBar model={model} transparency={transparency} />
+      {taskStripVisible ? <CatalogMetalcraftTaskStrip model={model} /> : null}
+      <CatalogEnterpriseAudienceSlot
+        integrationFirst={integrationFirst}
+        position="before-results"
+      >
+        {audienceEntry}
+      </CatalogEnterpriseAudienceSlot>
+      <DailyOrdersJourneyBoundary task={model.journeyTask} />
+      {verdictAndFilters}
+      {/* Integration journey: API rows before audience tabs; default: audience already above. */}
       <ProductResultsShell
         title={
           (model.sourceCounts?.knowledge ?? 0) > 0
@@ -1178,6 +1181,12 @@ function EnterpriseCatalogSearchPanel({
         />
       </ProductResultsShell>
 
+      <CatalogEnterpriseAudienceSlot
+        integrationFirst={integrationFirst}
+        position="after-results"
+      >
+        {audienceEntry}
+      </CatalogEnterpriseAudienceSlot>
       <CatalogKnowledgeHits model={model} />
     </Stack>
   );
