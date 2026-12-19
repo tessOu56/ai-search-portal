@@ -31,6 +31,7 @@ describe("resolveAssetPermissionPreviewLines", () => {
       signedIn: false,
       authRole: null,
       simulatedRole: "analyst",
+      purpose: "analytics",
     });
     expect(lines.current).toBe(
       "metadata.asset.permission.current.guestAggregate"
@@ -53,6 +54,7 @@ describe("resolveAssetPermissionPreviewLines", () => {
       signedIn: false,
       authRole: null,
       simulatedRole: "analyst",
+      purpose: "operations",
     });
     expect(lines.current).toBe("metadata.asset.permission.current.comboDenied");
   });

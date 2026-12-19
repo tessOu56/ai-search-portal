@@ -14,6 +14,7 @@ export type AssetPermissionPreviewInput = {
   signedIn: boolean;
   authRole: "requester" | "reviewer" | "admin" | null;
   simulatedRole: string;
+  purpose: string;
 };
 
 export type AssetPermissionPreviewLineKeys = {
@@ -58,7 +59,11 @@ function currentLineKey(
 ): string {
   const { asset, signedIn, simulatedRole, policyDecision } = input;
   const { blocked } = resolveMetadataAccessEligibility(policyDecision);
-  if (blocked) {
+  const blockedOrderDetailCombo =
+    blocked &&
+    input.purpose === "operations" &&
+    input.simulatedRole === "analyst";
+  if (blockedOrderDetailCombo) {
     return "metadata.asset.permission.current.comboDenied";
   }
   if (!signedIn) {

@@ -26,7 +26,7 @@ test.describe("permission scope isolation (public catalog)", () => {
     await page.goto(`/search?q=customer_profile&scope=public&${PACK}`, {
       waitUntil: WAIT,
     });
-    await expect(page.getByTestId("catalog-scope-transparency")).toBeVisible();
+    await expect(page.getByTestId("catalog-compact-status-bar")).toBeVisible();
     await assertNoRestrictedMetadata(page);
   });
 
@@ -36,7 +36,7 @@ test.describe("permission scope isolation (public catalog)", () => {
     await page.goto(`/embed/search?scope=public&${PACK}&q=orders`, {
       waitUntil: WAIT,
     });
-    await expect(page.getByTestId("catalog-scope-transparency")).toBeVisible();
+    await expect(page.getByTestId("catalog-compact-status-bar")).toBeVisible();
     await expect(
       page.getByRole("link", { name: /\/api\/v2\/orders/i })
     ).toHaveCount(0);
@@ -52,7 +52,7 @@ test.describe("signed-in scope and governance export", () => {
     await page.goto(`/catalog-search?q=orders&type=API&${PACK}`, {
       waitUntil: WAIT,
     });
-    await expect(page.getByTestId("catalog-scope-transparency")).toBeVisible();
+    await expect(page.getByTestId("catalog-compact-status-bar")).toBeVisible();
     await expect(
       page
         .getByRole("link", {

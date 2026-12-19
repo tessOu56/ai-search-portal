@@ -485,8 +485,10 @@ function AccessRequestPanel({
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const showConfirm = searchParams.get("confirm") === "1";
-  const { canRequest, blocked } =
+  const { canRequest, blocked: policyBlocked } =
     resolveMetadataAccessEligibility(policyDecision);
+  const blocked =
+    policyBlocked && purpose === "operations" && role === "analyst";
   const fetcher = useFetcher<MetadataAssetSubmitResult>();
   const effectiveResult = fetcher.data ?? submitResult;
   const busy = fetcher.state !== "idle";

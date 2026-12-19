@@ -207,6 +207,7 @@ export function loader({ params, request }: LoaderFunctionArgs) {
     signedIn,
     authRole,
     simulatedRole: role,
+    purpose: effectivePurpose,
   });
   const loginNext = `${url.pathname}${url.search}`;
 
@@ -234,7 +235,9 @@ export function loader({ params, request }: LoaderFunctionArgs) {
           currentKey: permissionLines.current,
           showDemoSignInCta: !signedIn && isDemoLoginEnabled(),
           loginNext,
-          ...(accessEligibility.blocked
+          ...(accessEligibility.blocked &&
+          effectivePurpose === "operations" &&
+          role === "analyst"
             ? {
                 blockedPurpose: effectivePurpose,
                 blockedRole: role,
