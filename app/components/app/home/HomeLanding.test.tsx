@@ -117,9 +117,13 @@ describe("HomeLanding", () => {
     expect(screen.getByTestId("home-cta-tour")).toBeInTheDocument();
     expect(screen.getByTestId("home-cta-catalog")).toBeInTheDocument();
     expect(screen.getByTestId("home-workbench")).toBeInTheDocument();
+    const featured = screen.getByTestId("home-featured-daily-orders");
+    expect(featured).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 1 });
     expect(
-      screen.getByTestId("home-featured-daily-orders")
-    ).toBeInTheDocument();
+      featured.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(
       screen.getByTestId("home-task-daily-order-counts")
     ).toBeInTheDocument();

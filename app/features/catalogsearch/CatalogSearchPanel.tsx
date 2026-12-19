@@ -955,6 +955,7 @@ function PlinthPublicCatalogSearchPanel({
             {
               key: "name",
               header: t("catalog.col.name"),
+              className: "min-w-40 whitespace-nowrap",
               accessor: (row) =>
                 row.shopHref ? (
                   <a
@@ -967,7 +968,7 @@ function PlinthPublicCatalogSearchPanel({
                     {row.name}
                   </a>
                 ) : (
-                  <span className="font-medium text-foreground">
+                  <span className="whitespace-nowrap font-medium text-foreground">
                     {row.name}
                   </span>
                 ),
@@ -1198,6 +1199,7 @@ function EnterpriseCatalogSearchPanel({
             {
               key: "name",
               header: t("catalog.col.name"),
+              className: "min-w-40 whitespace-nowrap",
               accessor: (row) => (
                 <div className="space-y-space-4">
                   {row.shopHref ? (

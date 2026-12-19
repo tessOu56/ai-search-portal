@@ -20,6 +20,8 @@ test.describe("metalcraft daily orders P0 journey", () => {
       name: /每日訂單摘要|Daily Orders Summary/i,
     });
     await expect(aggregateLink).toBeVisible({ timeout: 60_000 });
+    const nameBox = await aggregateLink.boundingBox();
+    expect(nameBox?.width ?? 0).toBeGreaterThan(80);
     await aggregateLink.click();
     await expect(page).toHaveURL(/agg-daily-orders-summary/);
     await expect(page.getByTestId("metadata-permission-preview")).toBeVisible();

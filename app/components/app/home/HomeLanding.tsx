@@ -22,7 +22,9 @@ type HomeLandingProps = {
 };
 
 /**
- * First-viewport shell: ask on the left, a clickable daily-orders plate on the right.
+ * First-viewport shell: on a narrow screen the daily-orders plate comes first
+ * so source and access are visible before the ask field. Wide screens keep
+ * the ask column on the left. DOM order matches the narrow reading order.
  * Atmosphere glow is lifted to the page wrapper (spans into second screen).
  * Surface: marketing.
  */
@@ -57,7 +59,10 @@ export function HomeLanding({
           />
         </div>
         <div className="gap-space-24 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,22rem)] lg:items-start">
-          <div className="order-2 lg:order-1 lg:col-start-1 lg:row-start-1">
+          <div className="lg:col-start-2 lg:row-start-1">
+            <HomeFeaturedDailyOrdersCard />
+          </div>
+          <div className="lg:col-start-1 lg:row-start-1">
             <h1 className="mb-space-12 max-w-3xl font-display text-type-32 font-medium text-foreground md:text-type-72">
               {t("home.title")}
             </h1>
@@ -77,9 +82,6 @@ export function HomeLanding({
             >
               <HomeAskPanel onSubmit={onAsk} />
             </motion.div>
-          </div>
-          <div className="order-1 lg:order-2 lg:col-start-2 lg:row-start-1">
-            <HomeFeaturedDailyOrdersCard />
           </div>
         </div>
         <div className="mt-space-24 max-w-xl space-y-space-16">

@@ -470,10 +470,11 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
             {
               key: "name",
               header: t("catalog.col.name"),
+              className: "min-w-40 whitespace-nowrap",
               accessor: (row) => (
                 <Link
                   to={`/metadata/${row.id}?pack=${encodeURIComponent(model.activePackId)}`}
-                  className={PRODUCT_TABLE_LINK_CLASS}
+                  className={`${PRODUCT_TABLE_LINK_CLASS} inline-block whitespace-nowrap`}
                 >
                   {row.name}
                 </Link>

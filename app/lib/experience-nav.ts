@@ -65,7 +65,7 @@ export const PRODUCT_TABLE_LINK_CLASS =
 
 /** Catalog result names stay visibly linked; other row cells do not open detail. */
 export const CATALOG_RESULT_NAME_LINK_CLASS =
-  "font-medium text-foreground underline underline-offset-4";
+  "inline-block whitespace-nowrap font-medium text-foreground underline underline-offset-4";
 
 function navPathname(href: string): string {
   return new URL(href, "http://portal.local").pathname;
