@@ -24,6 +24,15 @@ export function isDemoLoginEnabled(): boolean {
   return Boolean(raw && TRUTHY.has(raw));
 }
 
+/** True only when a visitor can actually mint a demo session. */
+export function isDemoLoginAvailable(): boolean {
+  return (
+    isDemoLoginEnabled() &&
+    adminTokenConfigured() &&
+    configuredDemoRoles().length > 0
+  );
+}
+
 export function isDemoLoginRole(value: string): value is DemoLoginRole {
   return (DEMO_LOGIN_ROLES as readonly string[]).includes(value);
 }

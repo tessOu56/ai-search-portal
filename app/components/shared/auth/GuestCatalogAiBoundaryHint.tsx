@@ -34,7 +34,9 @@ export function GuestCatalogAiBoundaryHint({
       className={className ?? "text-type-12 leading-snug text-muted-foreground"}
       data-testid="guest-catalog-ai-boundary-hint"
     >
-      {t("guest.boundary.catalogAi")}{" "}
+      {demoLoginEnabled
+        ? t("guest.boundary.catalogAi")
+        : t("guest.boundary.catalogOnly")}{" "}
       {loginHref ? (
         <Link
           to={loginHref}

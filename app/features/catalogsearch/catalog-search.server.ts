@@ -9,7 +9,10 @@ import {
 } from "@ai-search-portal/contracts";
 
 import { searchKnowledge } from "~/services/knowledge-search.server";
-import { listMetadataAssets } from "~/services/metadata.server";
+import {
+  getMetadataAsset,
+  listMetadataAssets,
+} from "~/services/metadata.server";
 import {
   buildMetadataDetailHrefFromCatalog,
   type CatalogSearchUrlParams,
@@ -148,9 +151,41 @@ function mapKnowledgeChunksToCatalogRows(
   }));
 }
 
+const DAILY_ORDERS_AGGREGATE_ID = "agg-daily-orders-summary";
+
+function pinDailyOrdersAggregateFirst(
+  rows: CatalogApiRow[],
+  journeyTask: string | undefined,
+  portalAudience: PortalAudience | undefined
+): CatalogApiRow[] {
+  if (journeyTask !== "daily-orders") return rows;
+  if (portalAudience === "external-partners") return rows;
+  const index = rows.findIndex((row) => row.id === DAILY_ORDERS_AGGREGATE_ID);
+  if (index <= 0) return rows;
+  const next = [...rows];
+  const [aggregate] = next.splice(index, 1);
+  if (!aggregate) return rows;
+  next.unshift(aggregate);
+  return next;
+}
+
+function samplePreviewForAsset(
+  assetId: string,
+  packId: string | undefined
+): CatalogApiRow["samplePreview"] {
+  const detail = getMetadataAsset(assetId, packId ?? undefined);
+  const samples = detail?.aggregateCatalogProfile?.syntheticSamples;
+  if (!samples?.length) return undefined;
+  return samples.slice(0, 3).map((row) => ({
+    label: row.label,
+    paidOrderCount: row.paidOrderCount,
+  }));
+}
+
 function mapMetadataAssetsToCatalogRows(
   assets: ReturnType<typeof listMetadataAssets>["data"],
-  catalogLink: CatalogSearchUrlParams
+  catalogLink: CatalogSearchUrlParams,
+  packId: string | undefined
 ): CatalogApiRow[] {
   return assets.map((asset) => ({
     id: asset.id,
@@ -162,6 +197,7 @@ function mapMetadataAssetsToCatalogRows(
     owner: asset.owner,
     classification: asset.classification,
     updatedAt: asset.updatedAt,
+    samplePreview: samplePreviewForAsset(asset.id, packId),
   }));
 }
 
@@ -359,7 +395,8 @@ function buildEnterpriseHybridCatalogViewModel(
   };
   const metadataRows = mapMetadataAssetsToCatalogRows(
     metadataResult.data,
-    catalogLinkBase
+    catalogLinkBase,
+    packId
   );
 
   // When industry/commerce facets are active, prefer knowledge + matching metadata only.
@@ -372,7 +409,11 @@ function buildEnterpriseHybridCatalogViewModel(
     productType,
     auctionEligible
   );
-  const combined = [...plinthRows, ...metadataRows, ...catalogRows];
+  const combined = pinDailyOrdersAggregateFirst(
+    [...plinthRows, ...metadataRows, ...catalogRows],
+    params.journeyTask,
+    params.portalAudience
+  );
   const relatedSuggestions =
     assetMatch.status === "none" &&
     plinthRows.length === 0 &&

@@ -17,7 +17,7 @@ import { AppChrome } from "~/components/app/workspace/AppChrome";
 import { DeferredChrome } from "~/components/shared/chrome/DeferredChrome";
 import { authenticateRequest } from "~/services/auth.server";
 import { resolveAgentRuntimeUrl } from "~/services/chat-gateway.server";
-import { isDemoLoginEnabled } from "~/services/demo-login.server";
+import { isDemoLoginAvailable } from "~/services/demo-login.server";
 import { getLocale, getTranslations, type Locale } from "~/shared/i18n";
 import { I18nProvider } from "~/shared/i18n/context";
 import { WEB_MANIFEST_PATH } from "~/shared/site-brand";
@@ -41,7 +41,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const translations = getTranslations(locale);
   const version =
     typeof appPackage.version === "string" ? appPackage.version : "0.0.0";
-  const demoLoginEnabled = isDemoLoginEnabled();
+  const demoLoginEnabled = isDemoLoginAvailable();
   const auth = authenticateRequest(request);
   let sessionAuthRole: "requester" | "reviewer" | "admin" | null = null;
   if (auth.ok) sessionAuthRole = auth.user.authRole;

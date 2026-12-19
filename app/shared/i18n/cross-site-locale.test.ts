@@ -26,6 +26,30 @@ describe("cross-site locale handoff", () => {
     expect(locale).toBe("zh-TW");
   });
 
+  it("keeps zh-TW when Accept-Language lists Chinese before English", async () => {
+    const locale = await getLocale({
+      headers: {
+        get: (name) =>
+          name === "Accept-Language"
+            ? "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7"
+            : null,
+      },
+      url: "http://localhost/catalog-search?q=orders&pack=metalcraft-studio",
+    });
+    expect(locale).toBe("zh-TW");
+  });
+
+  it("uses English when Accept-Language prefers English", async () => {
+    const locale = await getLocale({
+      headers: {
+        get: (name) =>
+          name === "Accept-Language" ? "en-US,en;q=0.9,zh-TW;q=0.8" : null,
+      },
+      url: "http://localhost/catalog-search",
+    });
+    expect(locale).toBe("en");
+  });
+
   it("prefers explicit locale cookie over eventLocale query", async () => {
     const cookie = await localeCookie.serialize("en");
     const locale = await getLocale({

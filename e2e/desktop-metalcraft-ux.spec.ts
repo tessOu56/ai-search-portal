@@ -156,6 +156,7 @@ test.describe("desktop metalcraft UX fixes", () => {
   test("compact catalog status bar replaces duplicate scope bars", async ({
     page,
   }) => {
+    await preferZhTwLocale(page);
     await page.goto(`/catalog-search?${PACK}&task=daily-orders`, {
       waitUntil: WAIT,
     });
@@ -172,5 +173,38 @@ test.describe("desktop metalcraft UX fixes", () => {
     if (searchBox) {
       expect(searchBox.y).toBeLessThan(700);
     }
+    const recommended = page.getByTestId("catalog-recommended-result");
+    await expect(recommended).toBeVisible();
+    await expect(recommended.getByRole("heading", { level: 2 })).toHaveText(
+      /每日訂單摘要/
+    );
+    await expect(page.getByTestId("catalog-recommended-sample")).toBeVisible();
+    const recommendedBox = await recommended.boundingBox();
+    const taskBox = await page
+      .getByTestId("catalog-metalcraft-task-strip")
+      .boundingBox();
+    expect(recommendedBox).toBeTruthy();
+    expect(taskBox).toBeTruthy();
+    if (recommendedBox && taskBox) {
+      expect(recommendedBox.y).toBeLessThan(taskBox.y);
+    }
+  });
+
+  test("Chinese browser language keeps catalog chrome in zh-TW", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: "zh-TW",
+      extraHTTPHeaders: {
+        "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+      },
+    });
+    const page = await context.newPage();
+    await page.goto(`/catalog-search?q=orders&${PACK}&task=daily-orders`, {
+      waitUntil: WAIT,
+    });
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-TW");
+    await expect(page.getByRole("heading", { name: "目錄搜尋" })).toBeVisible();
+    await context.close();
   });
 });

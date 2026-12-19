@@ -76,8 +76,10 @@ function parseStableFailure(data: string) {
 const KEY_SUMMARY_WAITING = "chat.summary.waiting";
 const KEY_CHAT_ERROR_PARSE = "chat.error.parse";
 
-/** EventSource cannot expose HTTP 401, so probe the session first. */
-async function readChatAuth(): Promise<"ok" | "unauthenticated"> {
+/** EventSource cannot expose HTTP status, so probe the session first. */
+async function readChatAuth(): Promise<
+  "ok" | "unauthenticated" | "unavailable"
+> {
   if (typeof fetch !== "function") return "ok";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2_500);
@@ -89,6 +91,7 @@ async function readChatAuth(): Promise<"ok" | "unauthenticated"> {
       signal: controller.signal,
     });
     if (res.status === 401 || res.status === 403) return "unauthenticated";
+    if (res.status === 503) return "unavailable";
     return "ok";
   } catch {
     return "ok";
@@ -204,6 +207,21 @@ export function ChatInterface({
         patchAssistant(assistantId, {
           error: t("chat.error.unauthenticated"),
           fallbackReason: "unauthenticated",
+          catalogContext: {
+            pack: chatPack,
+            task: chatTask,
+            query,
+          },
+        });
+        setIsStreaming(false);
+        return;
+      }
+      // Status union from readChatAuth(), not a secret comparison.
+      // eslint-disable-next-line security/detect-possible-timing-attacks
+      if (auth === "unavailable") {
+        patchAssistant(assistantId, {
+          error: t("chat.error.unavailable"),
+          fallbackReason: "unavailable",
           catalogContext: {
             pack: chatPack,
             task: chatTask,

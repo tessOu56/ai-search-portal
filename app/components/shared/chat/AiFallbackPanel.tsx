@@ -15,7 +15,12 @@ import {
 } from "~/shared/navigation";
 
 export type AiFallbackReason =
-  "error" | "timeout" | "guardrail" | "low-confidence" | "unauthenticated";
+  | "error"
+  | "timeout"
+  | "guardrail"
+  | "low-confidence"
+  | "unauthenticated"
+  | "unavailable";
 
 export type AiFallbackPanelProps = {
   /** The user's last query — preserved so the manual path can take over. */
@@ -38,6 +43,7 @@ const REASON_TITLE: Record<AiFallbackReason, string> = {
   guardrail: "chat.fallback.reason.guardrail",
   "low-confidence": "chat.fallback.reason.lowConfidence",
   unauthenticated: "chat.fallback.reason.unauthenticated",
+  unavailable: "chat.fallback.reason.unavailable",
 };
 
 const REASON_DESCRIPTION: Record<AiFallbackReason, string> = {
@@ -46,6 +52,7 @@ const REASON_DESCRIPTION: Record<AiFallbackReason, string> = {
   guardrail: "chat.fallback.reason.guardrailDescription",
   "low-confidence": "chat.fallback.reason.lowConfidenceDescription",
   unauthenticated: "chat.fallback.reason.unauthenticatedDescription",
+  unavailable: "chat.fallback.reason.unavailableDescription",
 };
 
 const AI_FALLBACK_INTENT = "ai-fallback";
@@ -163,7 +170,7 @@ export function AiFallbackPanel({
             </Button>
           </div>
         </div>
-        {reason === "unauthenticated" ? null : (
+        {reason === "unauthenticated" || reason === "unavailable" ? null : (
           <div>
             <p className="mb-space-8 text-type-12 font-medium text-muted-foreground">
               {t("chat.fallback.section.filters")}

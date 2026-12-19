@@ -37,6 +37,27 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
     });
     expect(model.intent).toBe("ai-fallback");
   });
+
+  it("attaches labelled synthetic samples to the daily-orders aggregate row", () => {
+    const model = getCatalogSearchViewModel("每日訂單", {
+      packId: METALCRAFT_PACK,
+      journeyTask: "daily-orders",
+    });
+    const aggregate = model.results.find(
+      (row) => row.id === "agg-daily-orders-summary"
+    );
+    expect(aggregate?.samplePreview?.length).toBeGreaterThan(0);
+    expect(aggregate?.samplePreview?.[0]?.paidOrderCount).toBeGreaterThan(0);
+  });
+
+  it("pins the daily-orders aggregate first when the task is open without a query", () => {
+    const model = getCatalogSearchViewModel("", {
+      packId: METALCRAFT_PACK,
+      journeyTask: "daily-orders",
+    });
+    expect(model.results[0]?.id).toBe("agg-daily-orders-summary");
+    expect(model.results[0]?.samplePreview?.length).toBeGreaterThan(0);
+  });
 });
 
 describe("getCatalogSearchPlaceholder (legacy placeholder)", () => {

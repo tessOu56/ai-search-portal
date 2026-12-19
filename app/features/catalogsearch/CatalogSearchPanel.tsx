@@ -1121,13 +1121,13 @@ function EnterpriseCatalogSearchPanel({
       >
         <CatalogSearchForm model={model} />
       </div>
-      <DailyOrdersJourneyBoundary task={model.journeyTask} />
       {model.facetWarning ? (
         <Callout tone="warning" role="status">
           {model.facetWarning}
         </Callout>
       ) : null}
       {recommendedVisible ? <CatalogRecommendedResult model={model} /> : null}
+      <DailyOrdersJourneyBoundary task={model.journeyTask} />
       <CatalogSearchVerdictStack
         model={model}
         primaryVerdict={primaryVerdict}

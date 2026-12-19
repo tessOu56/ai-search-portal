@@ -1,7 +1,5 @@
 import { Link } from "react-router";
 
-import { Button } from "~/components/ui/Button";
-import { StatusChip } from "~/components/ui/StatusChip";
 import { useI18n } from "~/shared/i18n/context";
 
 import type {
@@ -9,21 +7,21 @@ import type {
   CatalogSearchViewModel,
 } from "./catalog-search.types";
 
-function recommendReasonKey(model: CatalogSearchViewModel): string {
-  if (model.portalAudience === "external-partners") {
-    return "catalog.recommend.why.partner";
+function accessLine(
+  model: CatalogSearchViewModel,
+  row: CatalogApiRow,
+  t: (key: string) => string
+): string {
+  if (
+    model.journeyTask === "daily-orders" &&
+    row.id === "agg-daily-orders-summary"
+  ) {
+    return t("catalog.recommend.access.daily");
   }
-  if (model.journeyTask === "daily-orders") {
-    return "catalog.recommend.why.daily";
-  }
-  return "catalog.recommend.why.match";
-}
-
-function accessKey(row: CatalogApiRow): string {
   if (!row.classification || row.classification === "public") {
-    return "catalog.recommend.access.public";
+    return t("catalog.recommend.access.public");
   }
-  return "catalog.recommend.access.restricted";
+  return t("catalog.recommend.access.restricted");
 }
 
 export function pickCatalogRecommendedRow(
@@ -44,7 +42,7 @@ export function pickCatalogRecommendedRow(
 }
 
 /**
- * First trusted catalog hit: what it is, whether you can view it, why it is here.
+ * First trusted catalog hit as a clickable plate: name first, then what you can see.
  * Surface: product / data.
  */
 export function CatalogRecommendedResult({
@@ -56,68 +54,79 @@ export function CatalogRecommendedResult({
   const row = pickCatalogRecommendedRow(model);
   if (!row) return null;
   const href = row.detailHref ?? row.shopHref;
-  return (
+  const samples = row.samplePreview ?? [];
+  const body = (
     <article
-      className="rounded-[var(--radius)] border border-border bg-card p-space-16"
+      className="p-space-24 rounded-[var(--radius)] border border-border bg-card"
       data-testid="catalog-recommended-result"
     >
-      <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
-        {t("catalog.recommend.kicker")}
-      </p>
-      <div className="mt-space-8 flex flex-wrap items-baseline gap-space-8">
-        <h2 className="text-type-24 font-display font-medium text-foreground">
-          {row.name}
-        </h2>
-        {row.classification ? (
-          <StatusChip
-            status={row.classification === "public" ? "neutral" : "warning"}
+      <div className="gap-space-24 grid md:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)] md:items-start">
+        <div className="space-y-space-12 min-w-0">
+          <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
+            {t("catalog.recommend.kicker")}
+          </p>
+          <h2 className="font-display text-type-32 font-medium text-foreground">
+            {row.name}
+          </h2>
+          <p className="text-type-14 text-foreground">
+            {accessLine(model, row, t)}
+          </p>
+          {href ? (
+            <p className="text-type-14 font-medium text-primary">
+              {t("catalog.recommend.open")}
+            </p>
+          ) : null}
+        </div>
+        {samples.length > 0 ? (
+          <div
+            className="bg-muted/40 rounded-[var(--radius)] border border-border p-space-16"
+            data-testid="catalog-recommended-sample"
           >
-            {row.classification}
-          </StatusChip>
-        ) : null}
-      </div>
-      <dl className="mt-space-12 gap-space-12 grid md:grid-cols-3">
-        <div>
-          <dt className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.recommend.what")}
-          </dt>
-          <dd className="text-type-14 text-foreground">
+            <p className="text-type-12 font-medium text-muted-foreground">
+              {t("catalog.recommend.sampleTitle")}
+            </p>
+            <ul className="mt-space-8 space-y-space-8">
+              {samples.map((sample) => (
+                <li
+                  key={sample.label}
+                  className="flex items-baseline justify-between gap-space-8 text-type-14"
+                >
+                  <span className="font-mono text-muted-foreground">
+                    {sample.label}
+                  </span>
+                  <span className="text-foreground">
+                    {sample.paidOrderCount}{" "}
+                    <span className="text-type-12 text-muted-foreground">
+                      {t("metadata.aggregate.syntheticBadge")}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="text-type-14 text-muted-foreground">
             {model.journeyTask === "daily-orders" &&
             row.id === "agg-daily-orders-summary"
               ? t("home.featured.desc")
               : row.description}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.recommend.access")}
-          </dt>
-          <dd className="text-type-14 text-foreground">{t(accessKey(row))}</dd>
-        </div>
-        <div>
-          <dt className="text-type-12 font-medium text-muted-foreground">
-            {t("catalog.recommend.why")}
-          </dt>
-          <dd className="text-type-14 text-foreground">
-            {t(recommendReasonKey(model))}
-          </dd>
-        </div>
-      </dl>
-      {href ? (
-        <div className="mt-space-16">
-          {row.shopHref && !row.detailHref ? (
-            <Button asChild size="sm">
-              <a href={row.shopHref} rel="noopener noreferrer">
-                {t("catalog.recommend.open")}
-              </a>
-            </Button>
-          ) : (
-            <Button asChild size="sm">
-              <Link to={href}>{t("catalog.recommend.open")}</Link>
-            </Button>
-          )}
-        </div>
-      ) : null}
+          </p>
+        )}
+      </div>
     </article>
+  );
+
+  if (!href) return body;
+  if (row.shopHref && !row.detailHref) {
+    return (
+      <a href={row.shopHref} rel="noopener noreferrer" className="block">
+        {body}
+      </a>
+    );
+  }
+  return (
+    <Link to={href} className="block no-underline">
+      {body}
+    </Link>
   );
 }

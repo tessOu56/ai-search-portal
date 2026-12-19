@@ -15,6 +15,7 @@ import {
   configuredDemoRoles,
   type DemoLoginRole,
   demoLogoutSetCookie,
+  isDemoLoginAvailable,
   isDemoLoginEnabled,
   mintDemoSessionCookie,
   parseDemoLoginRole,
@@ -64,6 +65,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const auth = authenticateRequest(request);
   const currentRole = auth.ok ? auth.user.authRole : null;
   const availableRoles = configuredDemoRoles();
+  const loginAvailable = isDemoLoginAvailable();
   const title = t(translations, "login.page.title");
   const description = t(translations, "login.page.description");
   const canonical = getCanonicalUrl(request);
@@ -74,6 +76,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     canonical,
     locale: locale.replace("-", "_"),
     availableRoles,
+    loginAvailable,
     currentRole,
     next: nextPathFrom(request),
   };
@@ -144,7 +147,9 @@ const ROLE_ORDER: DemoLoginRole[] = ["requester", "reviewer", "admin"];
 
 export default function DemoLoginPage() {
   const { t } = useI18n();
-  const { availableRoles, currentRole, next } = useLoaderData<typeof loader>();
+  const { availableRoles, loginAvailable, currentRole, next } =
+    useLoaderData<typeof loader>();
+  const catalogHref = "/catalog-search?scope=public";
 
   return (
     <Container className="py-space-32">
@@ -152,14 +157,20 @@ export default function DemoLoginPage() {
         <Stack gap="lg">
           <ProductPageHeader
             title={t("login.page.title")}
-            description={t("login.page.description")}
+            description={
+              loginAvailable
+                ? t("login.page.description")
+                : t("login.unavailable.description")
+            }
             extra={
               <Callout
-                tone="warning"
+                tone={loginAvailable ? "warning" : "info"}
                 role="status"
                 data-testid="demo-login-banner"
               >
-                {t("login.banner")}
+                {loginAvailable
+                  ? t("login.banner")
+                  : t("login.unavailable.reason")}
               </Callout>
             }
           />
@@ -170,32 +181,43 @@ export default function DemoLoginPage() {
             </p>
           ) : null}
 
-          <Stack gap="md">
-            {ROLE_ORDER.map((role) => {
-              const available = availableRoles.includes(role);
-              return (
-                <Form method="post" key={role} className="space-y-space-4">
-                  <input type="hidden" name="intent" value="enter" />
-                  <input type="hidden" name="role" value={role} />
-                  {next !== "/" ? (
-                    <input type="hidden" name="next" value={next} />
-                  ) : null}
-                  <Button
-                    type="submit"
-                    variant={role === "requester" ? "default" : "outline"}
-                    disabled={!available}
-                    data-testid={`demo-login-${role}`}
-                    className="w-full justify-start"
-                  >
-                    {t(`login.enter.${role}`)}
-                  </Button>
-                  <p className="pl-space-4 text-type-12 text-muted-foreground">
-                    {t(`login.role.${role}.desc`)}
-                  </p>
-                </Form>
-              );
-            })}
-          </Stack>
+          {loginAvailable ? (
+            <Stack gap="md">
+              {ROLE_ORDER.filter((role) => availableRoles.includes(role)).map(
+                (role) => (
+                  <Form method="post" key={role} className="space-y-space-4">
+                    <input type="hidden" name="intent" value="enter" />
+                    <input type="hidden" name="role" value={role} />
+                    {next !== "/" ? (
+                      <input type="hidden" name="next" value={next} />
+                    ) : null}
+                    <Button
+                      type="submit"
+                      variant={role === "requester" ? "default" : "outline"}
+                      data-testid={`demo-login-${role}`}
+                      className="w-full justify-start"
+                    >
+                      {t(`login.enter.${role}`)}
+                    </Button>
+                    <p className="pl-space-4 text-type-12 text-muted-foreground">
+                      {t(`login.role.${role}.desc`)}
+                    </p>
+                  </Form>
+                )
+              )}
+            </Stack>
+          ) : (
+            <div
+              className="space-y-space-12"
+              data-testid="demo-login-unavailable"
+            >
+              <Button asChild>
+                <Link to={catalogHref} data-testid="demo-login-browse-catalog">
+                  {t("login.unavailable.browseCatalog")}
+                </Link>
+              </Button>
+            </div>
+          )}
 
           {currentRole ? (
             <Form method="post">

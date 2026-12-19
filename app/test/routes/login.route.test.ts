@@ -49,6 +49,15 @@ describe("/login demo route", () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
+  it("keeps the login page reachable when demo roles are not configured", async () => {
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    const data = await loader(args(new Request("http://localhost/login")));
+    expect(data.loginAvailable).toBe(false);
+    expect(data.availableRoles).toEqual([]);
+  });
+
   it("mints a requester session cookie without leaking tokens", async () => {
     const response = await postLogin({ intent: "enter", role: "requester" });
     expect(response.status).toBe(302);

@@ -46,6 +46,8 @@ export type CatalogApiRow = {
   owner?: string;
   classification?: string;
   updatedAt?: string;
+  /** Labelled synthetic rows for the first-screen catalog plate. */
+  samplePreview?: Array<{ label: string; paidOrderCount: number }>;
 };
 
 export type CatalogSearchIntent = "ai-fallback" | "manual";

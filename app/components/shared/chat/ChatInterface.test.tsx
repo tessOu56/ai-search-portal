@@ -78,6 +78,13 @@ function mockSessionUnauthenticated() {
   }) as unknown as typeof fetch;
 }
 
+function mockSessionUnavailable() {
+  globalThis.fetch = vi.fn().mockResolvedValue({
+    status: 503,
+    ok: false,
+  }) as unknown as typeof fetch;
+}
+
 describe("ChatInterface pendingQuery", () => {
   const OriginalEventSource = globalThis.EventSource;
 
@@ -242,6 +249,18 @@ describe("ChatInterface SSE lifecycle", () => {
     expect(screen.getByTestId("ai-fallback-panel")).toBeInTheDocument();
     expect(screen.getByTestId("demo-login-chat-cta")).toBeInTheDocument();
     expect(screen.queryByText("chat.error.connection")).toBeNull();
+    expect(FakeEventSource.instances).toHaveLength(0);
+  });
+
+  it("separates an unavailable chat service from a dropped connection", async () => {
+    mockSessionUnavailable();
+    render(<ChatInterface pendingQuery="昨天有幾筆訂單？" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("chat-ai-unavailable")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("ai-fallback-takeover")).toBeInTheDocument();
+    expect(screen.queryByText("chat.error.connection")).toBeNull();
+    expect(screen.queryByTestId("chat-login-required")).toBeNull();
     expect(FakeEventSource.instances).toHaveLength(0);
   });
 });

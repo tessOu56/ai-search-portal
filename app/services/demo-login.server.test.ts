@@ -10,6 +10,7 @@ import {
 import { SESSION_COOKIE_NAME } from "./auth.server";
 import {
   configuredDemoRoles,
+  isDemoLoginAvailable,
   isDemoLoginEnabled,
   mintDemoSessionCookie,
   parseDemoLoginRole,
@@ -65,6 +66,15 @@ describe("demo login gate", () => {
     expect(result.setCookie).not.toContain(TEST_ADMIN_TOKEN);
     expect(result.setCookie).not.toContain(TEST_REVIEWER_TOKEN);
     expect(JSON.stringify(result)).not.toContain(TEST_REQUESTER_TOKEN);
+  });
+
+  it("is unavailable when the flag is on but no role tokens exist", () => {
+    process.env.DEMO_LOGIN_ENABLED = "true";
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    expect(isDemoLoginEnabled()).toBe(true);
+    expect(isDemoLoginAvailable()).toBe(false);
   });
 
   it("lists only roles whose tokens are configured", () => {

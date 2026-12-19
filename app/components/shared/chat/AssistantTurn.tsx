@@ -86,6 +86,13 @@ function inferFallbackReason(
     ) {
       return "unauthenticated";
     }
+    if (
+      lower.includes("unavailable") ||
+      lower.includes("not configured") ||
+      lower.includes("無法使用")
+    ) {
+      return "unavailable";
+    }
     return "error";
   }
   if (
@@ -182,6 +189,19 @@ function TurnError({
         <FallbackPanel
           query={query}
           reason="unauthenticated"
+          requestId={requestId}
+          packId={catalogContext?.pack}
+          journeyTask={catalogContext?.task}
+        />
+      </div>
+    );
+  }
+  if (fallbackReason === "unavailable") {
+    return (
+      <div data-testid="chat-ai-unavailable">
+        <FallbackPanel
+          query={query}
+          reason="unavailable"
           requestId={requestId}
           packId={catalogContext?.pack}
           journeyTask={catalogContext?.task}

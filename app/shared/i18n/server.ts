@@ -38,9 +38,35 @@ async function readLocaleCookie(
   return null;
 }
 
+function localeFromLanguageTag(tag: string): Locale | undefined {
+  const normalized = tag.trim().toLowerCase();
+  if (!normalized || normalized === "*") return undefined;
+  if (normalized === "zh" || normalized.startsWith("zh-")) return "zh-TW";
+  if (normalized === "en" || normalized.startsWith("en-")) return "en";
+  return undefined;
+}
+
 function resolveAcceptLanguageLocale(request: RequestLike): Locale | undefined {
   const accept = request.headers.get("Accept-Language") ?? "";
-  return accept.includes("en") ? "en" : undefined;
+  if (!accept.trim()) return undefined;
+  const ranked = accept
+    .split(",")
+    .map((part) => {
+      const [rawTag, ...params] = part.trim().split(";");
+      const qParam = params.find((param) => param.trim().startsWith("q="));
+      const q = qParam ? Number(qParam.trim().slice(2)) : 1;
+      return {
+        tag: rawTag ?? "",
+        q: Number.isFinite(q) ? q : 0,
+      };
+    })
+    .filter((part) => part.tag && part.q > 0)
+    .sort((a, b) => b.q - a.q);
+  for (const part of ranked) {
+    const locale = localeFromLanguageTag(part.tag);
+    if (locale) return locale;
+  }
+  return undefined;
 }
 
 export async function getLocale(request: RequestLike): Promise<Locale> {

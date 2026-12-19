@@ -321,11 +321,14 @@ HTML / SEO 互補（仍走 SSR，供真人與允許的 bot）：
   - `filterMetadataAssetsForPortalAudience`：`audience=external-partners` 時 metadata 列僅保留 `publicPartnerApiProfile` 資產；Plinth／placeholder 列不混入。先取足夠的 metadata 再過濾，避免已登入空查詢時第一頁被內部 API 佔滿。
 - **訪客 AI fallback → 目錄**：
   - `resolveCatalogFallbackFromQuery`（`app/shared/navigation/catalog-search-keywords.ts`）從 NL 抽出 `q`（如 `orders`），並保留／推斷 `pack` + `task`；`ChatInterface` 未登入分支帶 `catalogContext`；`AiFallbackPanel` 使用同一 helper。
+  - 問答前先探 `/api/auth/session`：`401/403` 顯示需要登入；`503` 顯示服務未就緒，不寫成連線中斷。
+  - 示範登入旗標開啟但角色權杖未設定時，`/login` 說明原因，主按鈕改為瀏覽公開目錄，不列出停用的角色鈕。
+  - 無 locale cookie 時，`Accept-Language` 依品質值選語系；`zh-TW` 優先於後面的 `en`，中文問答進目錄維持繁中。
 - **zh-TW 產品面**：
   - metadata 詳情／摘要卡／契約與 FAQ 段落改走 `metadata.contract.*`、`metadata.faq.*`、`metadata.summary.*` 等鍵；用途／角色下拉為繁中標籤。
 - **精簡目錄首屏**：
   - 全域 `WorkspaceContextBar` 把示範資料與目前身份收成一行，細節可展開；`CatalogCompactStatusBar` 只留 pack。
-  - 搜尋框在說明／受眾／篩選之前；第一筆可信來源以 `catalog-recommended-result` 顯示這是什麼／能不能看／為什麼推薦。
+  - 搜尋框在說明／受眾／篩選之前；第一筆可信來源以可點的 `catalog-recommended-result` 呈現：資產名稱最大，下一行說能看什麼，右側放標示過的合成範例。
   - 材質／拍賣篩選只在商品情境出現；零筆時搜尋框旁可清除關鍵字或條件。
   - 任務列與受眾切換放在第一筆結果之後。
 - **詳情首屏**：
