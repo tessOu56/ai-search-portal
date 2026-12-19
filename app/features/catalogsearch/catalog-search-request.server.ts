@@ -2,6 +2,11 @@ import {
   parsePortalAudience,
   type PortalAudience,
 } from "@ai-search-portal/contracts";
+import {
+  type NxPlaygroundEventLocale,
+  parseNxPlaygroundEventLocale,
+  sanitizeNxPlaygroundEventId,
+} from "@ai-search-portal/contracts";
 
 import type { CatalogSearchIntent } from "./catalog-search.types";
 
@@ -13,6 +18,11 @@ export type CatalogSearchRequestParams = {
   productId?: string;
   plinthSource?: string;
   eventSource?: string;
+  /** nx-playground deep link: return to `/<locale>/events/<eventId>`. */
+  nxEventId?: string;
+  nxEventLocale: NxPlaygroundEventLocale;
+  /** nx-playground official exhibition page (https + collector host allowlist). */
+  nxOfficialUrl?: string;
   portalAudience: PortalAudience;
   journeyTask?: string;
 };
@@ -47,6 +57,13 @@ export function parseCatalogSearchRequest(
     productId: optionalSearchParam(searchParams, "productId"),
     plinthSource: optionalSearchParam(searchParams, "source"),
     eventSource: optionalSearchParam(searchParams, "eventSource"),
+    nxEventId: sanitizeNxPlaygroundEventId(
+      optionalSearchParam(searchParams, "eventId")
+    ),
+    nxEventLocale: parseNxPlaygroundEventLocale(
+      optionalSearchParam(searchParams, "eventLocale")
+    ),
+    nxOfficialUrl: optionalSearchParam(searchParams, "officialUrl"),
     portalAudience: parsePortalAudience(
       searchParams.get("audience") ?? undefined
     ),

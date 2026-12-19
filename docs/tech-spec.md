@@ -268,11 +268,12 @@ flowchart LR
   - 命中鏡像：`PlinthProductDataSourceShortcut`（`plinth-product-datasource-shortcut`）— 出處、索引時間、更新節奏、回 Plinth `/works/{id}`；保留單列結果列。
   - 未映射：`plinth-product-unsynced-notice`（禁止落成「0 筆」空白搜尋）。
 - **nx-playground `?source=nx-playground&eventSource=`**：
-  - 語料：`content/context-packs/ecosystem-glossary/nx-playground-event-sources.json`；契約 `nxPlaygroundEventSourcesFileSchema`。
-  - 入口 URL：`buildEventPortalUrl`（`config/deployment-urls.mjs`，`EVENT_PORTAL_BASE_URL`）。
-  - UI：`NxPlaygroundEventSourceShortcut` + `nx-playground-back-event-portal`；未知 collector 仍顯示誠實說明與回活動入口連結。
-- **驗收**：Vitest `catalog-portal-audience.test.ts`、`nx-playground-event-sources.test.ts`、`catalog-search-request.test.ts`；Playwright `e2e/p1-audience-provenance.spec.ts`。
-- **除錯**：確認 `source` / `productId` / `eventSource` 未被 `scope=public` 的 Plinth 瀏覽模式蓋過；跨站 origin 僅出自 `deployment-urls.mjs`。
+  - 語料：`content/context-packs/ecosystem-glossary/nx-playground-event-sources.json`（八館 collector：`tfam-official`、`nact-tokyo`、`huashan1914`、`songshanculturalpark`、`mori-art-museum`、`teien-art-museum`、`mot-tokyo`、`2121-design-sight`）；契約 `nxPlaygroundEventSourcesFileSchema`（`officialVenueUrl`、`allowedOfficialHosts`、`freshnessMode: demo_snapshot | live_sync`、可選 `snapshotReferenceAt` / `lastSyncedAt`）。
+  - 入口 URL：`buildEventPortalUrl`（`config/deployment-urls.mjs`，`EVENT_PORTAL_BASE_URL`）。可選 query：`eventId`（`^[a-zA-Z0-9_-]{1,120}$`）→ `/<eventLocale>/events/<eventId>`（預設 `zh-TW`，允許 `en`）；`officialUrl`（僅 `https:` 且 hostname 符合 collector `allowedOfficialHosts` 或其子網域）→ `nx-playground-official-page-link`，否則回退 `officialVenueUrl`。
+  - UI：`NxPlaygroundEventSourceShortcut` + `nx-playground-back-event-portal`；`freshnessMode === demo_snapshot` 時標示「示範資料快照（無即時同步）」，僅 `live_sync` 且存在 `lastSyncedAt` 才顯示最後同步時間。未知 collector 仍顯示誠實說明與回活動入口連結。
+- **Plinth 鏡像誠實標示**：`PlinthProductDataSourceShortcut` 將 `plinth-products.json` 索引日標為「示範資料快照（YYYY-MM-DD，非即時同步）」，非即時同步假裝為 live index。
+- **驗收**：Vitest `nx-playground-event-source.contract.test.ts`、`nx-playground-provenance-shortcuts.test.tsx`、`catalog-portal-audience.test.ts`、`nx-playground-event-sources.test.ts`、`catalog-search-request.test.ts`；Playwright `e2e/p1-audience-provenance.spec.ts`（含八館 display name、`nact-tokyo` 官方展頁與 `event_ext_nact_shojo_manga` 回鏈）。
+- **除錯**：確認 `source` / `productId` / `eventSource` / `eventId` / `officialUrl` 未被 `scope=public` 的 Plinth 瀏覽模式蓋過；跨站 origin 僅出自 `deployment-urls.mjs`；惡意外鏈應被 allowlist 拒絕並回退館方官網。
 
 ---
 
