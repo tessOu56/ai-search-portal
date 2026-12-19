@@ -72,7 +72,7 @@ export function CatalogPortalAudienceEntry({
 
       {active === "internal-ops" ? (
         <div
-          className="space-y-space-12"
+          className="space-y-space-16"
           data-testid="catalog-audience-internal-panel"
         >
           <p className="text-type-14 text-muted-foreground">
@@ -124,14 +124,14 @@ export function CatalogPortalAudienceEntry({
         </div>
       ) : (
         <div
-          className="space-y-space-12"
+          className="space-y-space-16"
           data-testid="catalog-audience-external-panel"
         >
           <p className="text-type-14 text-muted-foreground">
             {t("catalog.audience.externalPartners.lead")}
           </p>
           {highlights.publicApiProfile ? (
-            <dl className="gap-space-12 grid sm:grid-cols-2">
+            <dl className="grid gap-space-16 sm:grid-cols-2">
               <div>
                 <dt className="text-type-12 font-medium text-muted-foreground">
                   {t("catalog.audience.externalPartners.apiVersion")}
@@ -164,7 +164,7 @@ export function CatalogPortalAudienceEntry({
               {t("catalog.audience.externalPartners.sample")}
             </p>
             <pre
-              className="bg-muted/40 p-space-12 mt-space-8 overflow-x-auto rounded-md border border-border font-mono text-type-12"
+              className="bg-muted/40 mt-space-8 overflow-x-auto rounded-md border border-border p-space-16 font-mono text-type-12"
               data-testid="catalog-audience-api-sample"
             >
               {JSON.stringify(

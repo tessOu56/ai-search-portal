@@ -126,6 +126,93 @@ function HiddenFacetInputs({ model }: { model: MetadataSearchViewModel }) {
   );
 }
 
+function MetadataKnowledgeHits({
+  hits,
+  packId,
+  intent,
+  t,
+}: {
+  hits: MetadataKnowledgeHit[];
+  packId: string;
+  intent?: MetadataSearchIntent;
+  t: Translate;
+}) {
+  if (hits.length === 0) return null;
+  return (
+    <section className="space-y-stack-dense">
+      <h2 className="mb-space-4 text-type-16 font-medium text-foreground">
+        {t("metadata.knowledge.title")}
+      </h2>
+      <p className="mb-space-8 text-type-14 text-muted-foreground">
+        {t("metadata.knowledge.desc")}
+      </p>
+      <div className="space-y-space-8">
+        {hits.map((hit) => (
+          <article
+            key={hit.id}
+            className="space-y-space-8 rounded-[var(--radius)] border border-border bg-card p-space-16"
+            data-testid={`metadata-knowledge-card-${hit.id}`}
+          >
+            <Link
+              to={buildKnowledgeChunkHref(
+                {
+                  id: hit.id,
+                  title: hit.title,
+                  kind: hit.kind,
+                  refs: hit.refs,
+                  facets: hit.facets,
+                },
+                packId,
+                intent
+              )}
+              className="hover:bg-muted/40 flex flex-wrap items-start justify-between gap-space-8"
+            >
+              <div className="min-w-0 space-y-space-4">
+                <p className="text-sm font-medium text-primary hover:underline">
+                  {hit.title}
+                </p>
+                <p
+                  className={
+                    hit.kind === "glossary"
+                      ? "text-type-14 text-muted-foreground"
+                      : "line-clamp-2 text-xs text-muted-foreground"
+                  }
+                >
+                  {hit.text}
+                </p>
+                {hit.facets.standards.length > 0 ? (
+                  <p className="text-type-12 text-muted-foreground">
+                    {hit.facets.standards.join(" · ")}
+                  </p>
+                ) : null}
+              </div>
+              <Badge variant="outline" className="text-type-12 capitalize">
+                {hit.kind}
+              </Badge>
+            </Link>
+            {hit.relatedAssets.length > 0 ? (
+              <div data-testid={`metadata-glossary-assets-${hit.id}`}>
+                <p className="text-type-12 font-medium text-foreground">
+                  {t("metadata.knowledge.related")}
+                </p>
+                <ul className="mt-space-4 flex flex-wrap gap-x-4 gap-y-2">
+                  {hit.relatedAssets.map((asset) => (
+                    <li key={asset.id}>
+                      <Link to={asset.href} className={PRODUCT_TABLE_LINK_CLASS}>
+                        {asset.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function MetadataFacetFilters({
   model,
   allLabel,
@@ -301,7 +388,7 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
     packTitle;
 
   return (
-    <Stack gap="xl">
+    <Stack gap="md">
       <ProductPageHeader
         eyebrow={t("metadata.page.eyebrow")}
         title={t("metadata.page.title")}
@@ -373,84 +460,14 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
         </form>
       </Toolbar>
 
-      <MetadataFacetFilters model={model} allLabel={allLabel} t={t} />
+      <MetadataKnowledgeHits
+        hits={knowledgeHits}
+        packId={model.activePackId}
+        intent={model.intent}
+        t={t}
+      />
 
-      {knowledgeHits.length > 0 ? (
-        <section className="space-y-stack-dense">
-          <h2 className="mb-space-4 text-type-16 font-medium text-foreground">
-            {t("metadata.knowledge.title")}
-          </h2>
-          <p className="mb-space-8 text-type-14 text-muted-foreground">
-            {t("metadata.knowledge.desc")}
-          </p>
-          <div className="space-y-space-8">
-            {knowledgeHits.map((hit) => (
-              <article
-                key={hit.id}
-                className="space-y-space-8 rounded-[var(--radius)] border border-border bg-card p-space-16"
-                data-testid={`metadata-knowledge-card-${hit.id}`}
-              >
-                <Link
-                  to={buildKnowledgeChunkHref(
-                    {
-                      id: hit.id,
-                      title: hit.title,
-                      kind: hit.kind,
-                      refs: hit.refs,
-                      facets: hit.facets,
-                    },
-                    model.activePackId,
-                    model.intent
-                  )}
-                  className="hover:bg-muted/40 flex flex-wrap items-start justify-between gap-space-8"
-                >
-                  <div className="min-w-0 space-y-space-4">
-                    <p className="text-sm font-medium text-primary hover:underline">
-                      {hit.title}
-                    </p>
-                    <p
-                      className={
-                        hit.kind === "glossary"
-                          ? "text-type-14 text-muted-foreground"
-                          : "line-clamp-2 text-xs text-muted-foreground"
-                      }
-                    >
-                      {hit.text}
-                    </p>
-                    {hit.facets.standards.length > 0 ? (
-                      <p className="text-type-12 text-muted-foreground">
-                        {hit.facets.standards.join(" · ")}
-                      </p>
-                    ) : null}
-                  </div>
-                  <Badge variant="outline" className="text-type-12 capitalize">
-                    {hit.kind}
-                  </Badge>
-                </Link>
-                {hit.relatedAssets.length > 0 ? (
-                  <div data-testid={`metadata-glossary-assets-${hit.id}`}>
-                    <p className="text-type-12 font-medium text-foreground">
-                      {t("metadata.knowledge.related")}
-                    </p>
-                    <ul className="mt-space-4 flex flex-wrap gap-x-4 gap-y-2">
-                      {hit.relatedAssets.map((asset) => (
-                        <li key={asset.id}>
-                          <Link
-                            to={asset.href}
-                            className={PRODUCT_TABLE_LINK_CLASS}
-                          >
-                            {asset.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </article>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <MetadataFacetFilters model={model} allLabel={allLabel} t={t} />
 
       <ProductResultsShell
         title={t("catalog.results")}

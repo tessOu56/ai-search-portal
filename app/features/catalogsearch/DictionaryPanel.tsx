@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigation } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
+import { Badge } from "~/components/ui/Badge";
 import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Input } from "~/components/ui/Input";
@@ -48,7 +49,7 @@ function Row({ row }: { row: CatalogApiRow }) {
         {row.description}
       </span>
       <span role="cell" className="justify-self-end">
-        <StatusChip status="info">{row.itemType}</StatusChip>
+        <Badge variant="outline">{row.itemType}</Badge>
       </span>
     </div>
   );

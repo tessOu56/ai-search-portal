@@ -188,7 +188,7 @@ export default function DemoLoginPage() {
                   <Form
                     method="post"
                     key={role}
-                    className="p-space-24 flex flex-col rounded-[var(--radius)] border border-border bg-card"
+                    className="flex flex-col rounded-[var(--radius)] border border-border bg-card p-space-32"
                   >
                     <input type="hidden" name="intent" value="enter" />
                     <input type="hidden" name="role" value={role} />
@@ -215,7 +215,7 @@ export default function DemoLoginPage() {
             </div>
           ) : (
             <div
-              className="space-y-space-12 p-space-24 max-w-xl rounded-[var(--radius)] border border-border bg-card"
+              className="max-w-xl space-y-space-16 rounded-[var(--radius)] border border-border bg-card p-space-32"
               data-testid="demo-login-unavailable"
             >
               <Button asChild>

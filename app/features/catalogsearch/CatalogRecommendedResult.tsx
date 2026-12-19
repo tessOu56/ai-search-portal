@@ -137,18 +137,18 @@ function RecommendedPlate({
   const samples = fixedDemo ? [] : (row?.samplePreview ?? []);
   return (
     <article
-      className="p-space-24 rounded-[var(--radius)] border border-border bg-card"
+      className="rounded-[var(--radius)] border border-border bg-card p-space-16 lg:p-space-32"
       data-testid="catalog-recommended-result"
       data-demo-task={fixedDemo ? DAILY_ORDERS_TASK : undefined}
     >
-      <div className="gap-space-24 grid md:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)] md:items-start">
-        <div className="space-y-space-12 min-w-0">
+      <div className="grid gap-space-32 lg:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)] lg:items-start">
+        <div className="min-w-0 space-y-space-16">
           <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
             {fixedDemo
               ? t("catalog.recommend.kicker.fixedDemo")
               : t("catalog.recommend.kicker")}
           </p>
-          <h2 className="font-display text-type-32 font-medium text-foreground">
+          <h2 className="break-words font-display text-type-22 font-medium text-foreground lg:text-type-32">
             {row?.name ?? t("home.featured.title")}
           </h2>
           <p className="text-type-14 text-foreground">

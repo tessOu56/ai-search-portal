@@ -67,7 +67,7 @@ export function NxPlaygroundEventSourceShortcut({
   return (
     <Panel
       data-testid="nx-playground-event-source-shortcut"
-      className="space-y-space-12"
+      className="space-y-space-16"
     >
       <h2 className="text-type-16 font-semibold text-foreground">
         {t("catalog.nxPlayground.shortcut.title")}
@@ -79,7 +79,7 @@ export function NxPlaygroundEventSourceShortcut({
               collectorId: nx.collectorId,
             })}
       </p>
-      <dl className="gap-space-12 grid sm:grid-cols-2">
+      <dl className="grid gap-space-16 sm:grid-cols-2">
         <div>
           <dt className="text-type-12 font-medium text-muted-foreground">
             {t("catalog.nxPlayground.shortcut.collector")}

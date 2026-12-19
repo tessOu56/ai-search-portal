@@ -1130,7 +1130,7 @@ export function MetadataAssetDetailView({
   });
   return (
     <div
-      className="space-y-space-24"
+      className="space-y-space-32"
       data-testid="metadata-asset-detail"
       {...contract}
     >
@@ -1149,8 +1149,8 @@ export function MetadataAssetDetailView({
           assetName={asset.name}
         />
       ) : (
-        <div className="gap-space-24 grid items-start lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
-          <div className="space-y-space-24">
+        <div className="grid items-start gap-space-32 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
+          <div className="space-y-space-32">
             <GenUiRenderer
               document={{
                 version: "1",
@@ -1216,7 +1216,7 @@ export function MetadataAssetDetailView({
 
             <AssetLineageLists asset={asset} />
           </div>
-          <aside className="space-y-space-24 lg:sticky lg:top-[calc(var(--chrome-topbar,4rem)+1.5rem)]">
+          <aside className="space-y-space-32 lg:sticky lg:top-[calc(var(--chrome-topbar,4rem)+1.5rem)]">
             <AccessPolicyCard policyDecision={policyDecision} />
             <AssetFaqCard asset={asset} accessBlocked={accessBlocked} />
           </aside>

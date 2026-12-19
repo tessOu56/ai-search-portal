@@ -49,7 +49,7 @@ export function MetadataPermissionPreviewCard({
       </p>
       {showBlocked ? (
         <div
-          className="mt-space-12 space-y-space-8 text-type-14"
+          className="mt-space-16 space-y-space-8 text-type-14"
           data-testid="metadata-permission-blocked-inline"
         >
           <p className="font-medium text-foreground">

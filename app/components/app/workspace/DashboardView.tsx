@@ -76,7 +76,7 @@ export function DashboardView() {
             return (
               <section
                 key={item.title}
-                className="p-space-24 flex flex-col rounded-[var(--radius)] border border-border bg-card"
+                className="flex flex-col rounded-[var(--radius)] border border-border bg-card p-space-32"
                 aria-labelledby={item.title}
               >
                 <h2

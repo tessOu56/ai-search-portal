@@ -242,7 +242,7 @@ export function ErrorBoundary() {
   const { t } = useI18n();
   return (
     <ProductPageShell current={t(ACCESS_REVIEW_TITLE_KEY)}>
-      <div className="space-y-space-12 border-destructive/30 bg-destructive/5 p-space-24 rounded-[var(--radius)] border">
+      <div className="border-destructive/30 bg-destructive/5 space-y-space-16 rounded-[var(--radius)] border p-space-32">
         <h1 className="text-type-18 font-medium text-destructive">
           {t("access-review.error.title")}
         </h1>

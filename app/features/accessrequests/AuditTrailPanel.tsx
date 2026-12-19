@@ -57,7 +57,7 @@ export function AuditTrailPanel({
       ) : null}
 
       <Panel>
-        <p className="mb-space-12 text-type-14 text-muted-foreground">
+        <p className="mb-space-16 text-type-14 text-muted-foreground">
           {meta
             ? t("governance.list.showingMatched", {
                 shown: String(events.length),

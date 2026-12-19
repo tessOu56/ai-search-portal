@@ -43,7 +43,7 @@ export function ProductPageShell({
 
   return (
     <div className="bg-background">
-      <Container className="py-space-24 px-space-16 md:p-space-32">
+      <Container className="p-space-16 md:p-space-32">
         <Stack gap="lg">
           <nav
             className="flex flex-wrap items-center gap-space-8 text-type-12 text-muted-foreground"
@@ -114,7 +114,7 @@ export function ProductPageHeader({
       ) : null}
       {extra}
       <div className="flex flex-wrap items-start justify-between gap-stack-dense">
-        <h1 className="font-display text-type-32 font-medium tracking-tight text-foreground md:text-type-52">
+        <h1 className="font-display text-type-32 font-medium tracking-tight text-foreground md:text-type-36 lg:text-type-42">
           {title}
         </h1>
         {actions}

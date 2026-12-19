@@ -30,7 +30,7 @@ export function HomeAskPanel({ className, onSubmit }: HomeAskPanelProps) {
   const suggestions = SUGGEST_KEYS.map((key) => t(key));
 
   return (
-    <div className="gap-space-12 flex w-full max-w-2xl flex-col">
+    <div className="flex w-full max-w-2xl flex-col gap-space-16">
       <Composer
         className={className}
         onSubmit={onSubmit}

@@ -18,7 +18,7 @@ export function AggregateCatalogProfileCard({
       <p className="text-type-14 text-muted-foreground">
         {t("metadata.aggregate.desc")}
       </p>
-      <dl className="mt-space-12 gap-space-12 grid text-type-14 sm:grid-cols-2">
+      <dl className="mt-space-16 grid gap-space-16 text-type-14 sm:grid-cols-2">
         <div>
           <dt className="text-type-12 font-medium text-muted-foreground">
             {t("metadata.aggregate.timezone")}
@@ -82,7 +82,7 @@ export function AggregateCatalogProfileCard({
           </tbody>
         </table>
       </div>
-      <p className="mt-space-12 text-type-12 text-muted-foreground">
+      <p className="mt-space-16 text-type-12 text-muted-foreground">
         {t("metadata.aggregate.missingAggregateFallback")}
       </p>
     </Panel>

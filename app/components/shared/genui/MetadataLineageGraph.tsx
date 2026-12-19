@@ -24,7 +24,7 @@ export function MetadataLineageGraph({
 
   return (
     <div className="rounded-[var(--radius)] border border-border bg-card p-space-16">
-      <h3 className="mb-space-12 text-type-14 font-semibold">
+      <h3 className="mb-space-16 text-type-14 font-semibold">
         {t("metadata.lineage.title")}
       </h3>
       {cycleError ? (

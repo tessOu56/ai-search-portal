@@ -52,14 +52,14 @@ export function HomeLanding({
             <HomeFeaturedDailyOrdersCard />
           </div>
           <div className="lg:col-start-1 lg:row-start-1">
-            <p className="mb-space-12 text-type-12 font-medium tracking-wide text-muted-foreground">
+            <p className="mb-space-16 text-type-12 font-medium tracking-wide text-muted-foreground">
               {t("home.eyebrow")}
             </p>
             <h1 className="mb-space-16 max-w-2xl font-display text-type-32 font-medium text-foreground md:text-type-36">
               {t("home.title")}
             </h1>
             <motion.p
-              className="mb-space-24 max-w-xl text-type-16 leading-body text-muted-foreground"
+              className="mb-space-32 max-w-xl text-type-16 leading-body text-muted-foreground"
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.08 }}
@@ -76,7 +76,7 @@ export function HomeLanding({
             </motion.div>
           </div>
         </div>
-        <div className="gap-space-24 mt-space-32 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,22rem)]">
+        <div className="mt-space-32 grid gap-space-32 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,22rem)]">
           <HomeDailyOrdersTasks />
           <HomeWorkbench
             pendingCount={pendingCount}

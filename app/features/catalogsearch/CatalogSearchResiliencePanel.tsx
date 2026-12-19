@@ -59,7 +59,7 @@ export function CatalogSearchResiliencePanel({
           query: model.query || "—",
         })}
       </p>
-      <div className="mt-space-12 flex flex-wrap gap-space-8">
+      <div className="mt-space-16 flex flex-wrap gap-space-8">
         <Button asChild size="sm" data-testid="catalog-search-retry">
           <Link to={retryHref}>{t("catalog.execution.retry")}</Link>
         </Button>

@@ -14,10 +14,10 @@ export function HomeFeaturedDailyOrdersCard() {
   const { t } = useI18n();
   return (
     <article
-      className="p-space-24 flex flex-col rounded-[var(--radius)] border border-border bg-card"
+      className="flex flex-col rounded-[var(--radius)] border border-border bg-card p-space-32"
       data-testid="home-featured-daily-orders"
     >
-      <div className="space-y-space-12">
+      <div className="space-y-space-16">
         <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
           {t("home.featured.kicker")}
         </p>
@@ -39,7 +39,7 @@ export function HomeFeaturedDailyOrdersCard() {
       <Link
         to={FEATURED_HREF}
         data-testid="home-featured-daily-orders-link"
-        className="mt-space-24 inline-flex min-h-11 items-center text-type-14 font-medium text-foreground underline underline-offset-4"
+        className="mt-space-32 inline-flex min-h-11 items-center text-type-14 font-medium text-foreground underline underline-offset-4"
       >
         {t("home.featured.open")}
       </Link>

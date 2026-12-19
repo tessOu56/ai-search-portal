@@ -419,7 +419,7 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
     Boolean(model.activeProductType) ||
     Boolean(model.activeAuctionEligible);
   return (
-    <Toolbar appearance="plain" className="gap-space-12">
+    <Toolbar appearance="plain" className="gap-space-16">
       <form
         method="get"
         className="flex w-full flex-col gap-stack-dense sm:flex-row"
@@ -571,7 +571,7 @@ function PlinthPublicEmptyAction({ model }: { model: CatalogSearchViewModel }) {
   const shopHref = buildStorefrontShopUrl(storefrontLocale);
   return (
     <div
-      className="gap-space-12 flex flex-col items-center sm:flex-row"
+      className="flex flex-col items-center gap-space-16 sm:flex-row"
       data-testid="plinth-public-empty-actions"
     >
       <Button
@@ -667,7 +667,7 @@ function PlinthUnsyncedProductNotice({
       <p className="text-type-14">
         {t("catalog.plinth.unsynced.body", { productId: deepLink.productId })}
       </p>
-      <div className="mt-space-12 flex flex-col gap-space-8 sm:flex-row sm:flex-wrap">
+      <div className="mt-space-16 flex flex-col gap-space-8 sm:flex-row sm:flex-wrap">
         <Button asChild size="sm" data-testid="plinth-unsynced-back-plinth">
           <a href={deepLink.storefrontWorksUrl} rel="noopener noreferrer">
             {t("catalog.plinth.unsynced.backToPlinth")}
@@ -1108,7 +1108,7 @@ function EnterpriseCatalogSearchPanel({
   return (
     <Stack gap="md" data-testid="catalog-search-surface" {...contractAttrs}>
       <CatalogEnterpriseSurfaceHeader model={model} t={t} />
-      <div className="space-y-space-12 rounded-[var(--radius)] border border-border bg-card p-space-16">
+      <div className="space-y-space-16 rounded-[var(--radius)] border border-border bg-card p-space-16">
         <CatalogCompactStatusBar
           model={model}
           transparency={transparency}

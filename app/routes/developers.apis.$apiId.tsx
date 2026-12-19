@@ -104,7 +104,7 @@ export default function DeveloperApiDetailRoute() {
                 key={op.id}
                 type="button"
                 onClick={() => setSelectedOpId(op.id)}
-                className={`p-space-12 w-full rounded-sm border text-left text-type-14 ${
+                className={`w-full rounded-sm border p-space-16 text-left text-type-14 ${
                   selectedOpId === op.id
                     ? "bg-muted/40 border-primary"
                     : "border-border"
@@ -133,7 +133,7 @@ export default function DeveloperApiDetailRoute() {
             </Form>
           ) : null}
           {actionData && "body" in actionData ? (
-            <pre className="p-space-12 mt-space-16 max-h-80 overflow-auto rounded-sm bg-muted text-type-12">
+            <pre className="mt-space-16 max-h-80 overflow-auto rounded-sm bg-muted p-space-16 text-type-12">
               {JSON.stringify(actionData, null, 2)}
             </pre>
           ) : null}

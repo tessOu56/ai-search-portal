@@ -31,7 +31,7 @@ export function MetadataAssetAccessRestrictedView({
 
   return (
     <div
-      className="space-y-space-24"
+      className="space-y-space-32"
       data-testid="metadata-access-restricted"
     >
       <Callout tone="warning" role="status">
@@ -49,7 +49,7 @@ export function MetadataAssetAccessRestrictedView({
           })}
         </p>
       </Callout>
-      <Panel className="p-space-24">
+      <Panel className="p-space-32">
         <h1 className="font-display text-type-32 font-medium text-foreground">
           {asset.name}
         </h1>

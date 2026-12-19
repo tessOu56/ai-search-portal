@@ -30,7 +30,7 @@ export function PublicPartnerApiProfilePanel({
           {t("metadata.externalPartner.lead", { api: assetName })}
         </p>
       </div>
-      <dl className="gap-space-12 grid sm:grid-cols-2">
+      <dl className="grid gap-space-16 sm:grid-cols-2">
         <div>
           <dt className="text-type-12 font-medium text-muted-foreground">
             {t("catalog.audience.externalPartners.apiVersion")}
@@ -57,7 +57,7 @@ export function PublicPartnerApiProfilePanel({
           {t("catalog.audience.externalPartners.sample")}
         </p>
         <pre
-          className="bg-muted/40 p-space-12 mt-space-8 overflow-x-auto rounded-md border border-border font-mono text-type-12"
+          className="bg-muted/40 mt-space-8 overflow-x-auto rounded-md border border-border p-space-16 font-mono text-type-12"
           data-testid="metadata-external-partner-api-sample"
         >
           {JSON.stringify(profile.syntheticSampleJson ?? {}, null, 2)}

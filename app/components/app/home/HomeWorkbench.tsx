@@ -63,7 +63,7 @@ export function HomeWorkbench({
 
   return (
     <aside
-      className="p-space-24 w-full rounded-[var(--radius)] border border-border bg-card"
+      className="w-full rounded-[var(--radius)] border border-border bg-card p-space-32"
       data-testid="home-workbench"
       aria-label={t("home.workbench.title")}
     >
