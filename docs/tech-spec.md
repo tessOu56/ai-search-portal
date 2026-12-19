@@ -309,7 +309,7 @@ HTML / SEO 互補（仍走 SSR，供真人與允許的 bot）：
 
 - **`task=orders-integrate`（我要串接訂單）**：
   - 未帶 `audience` 時 loader `redirect` 至 `audience=external-partners`（`ordersIntegrateAudienceRedirectPath`）。
-  - 目錄版面：搜尋結果表（API 列）在 `CatalogPortalAudienceEntry` **之前**；受眾分頁仍在結果後可切換（`CatalogEnterpriseAudienceSlot`）。
+  - 目錄版面：搜尋結果表（API 列）在 `CatalogPortalAudienceEntry` **之前**；受眾分頁仍在結果後可切換。
   - 首頁 deep link 與 `HomeDailyOrdersTasks` 預設 `audience=external-partners` + `type=API`。
 - **外部合作方 API 詳情**（`catAudience=external-partners` + `publicPartnerApiProfile`）：
   - Loader 略過 `metadata-permission-preview` GenUI；`MetadataAssetDetailView` 僅呈現 `PublicPartnerApiProfilePanel`（合成 JSON、onboarding），隱藏政策模擬器與內部申請面板。

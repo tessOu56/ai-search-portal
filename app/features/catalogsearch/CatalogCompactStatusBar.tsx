@@ -42,7 +42,7 @@ function CatalogCompactRestrictedPolicyLinks({
 }
 
 /**
- * Single above-the-fold identity + scope bar (replaces duplicate QueryScopeBar + CatalogScopeTransparency).
+ * Pack-only catalog status line under the global WorkspaceContextBar.
  */
 export function CatalogCompactStatusBar({
   model,
