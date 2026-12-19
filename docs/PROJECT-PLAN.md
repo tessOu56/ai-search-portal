@@ -7,7 +7,8 @@
 
 ## Demo
 
-- Live: https://ai-search-portal.vercel.app
+- Live: https://ai.tess-portfolio.workers.dev
+- Test: Vercel preview for the feature branch. Production deploys only from `main`.
 - Click-through: [`docs/RESUME-DEMO.md`](./RESUME-DEMO.md) (Journey C)
 - Public wording: [`docs/PUBLIC-NARRATIVE.md`](./PUBLIC-NARRATIVE.md)
 

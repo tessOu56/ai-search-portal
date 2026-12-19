@@ -1,4 +1,5 @@
-# Manual deploy to Cloudflare Workers (https://ai.tess-portfolio.workers.dev).
+# Production deploy to Cloudflare Workers (https://ai.tess-portfolio.workers.dev).
+# Only main may deploy. Feature branches stay on Vercel preview.
 # Requires repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 # Worker secrets (ADMIN_API_TOKEN, etc.) must be set in Cloudflare separately via wrangler secret put.
 name: Deploy Cloudflare Workers
@@ -14,6 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Production deploys only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Cloudflare production deploys only from main. Current ref: ${{ github.ref }}"
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -56,3 +63,6 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke production URL
+        run: node scripts/prod-smoke.mjs --strict "https://ai.tess-portfolio.workers.dev"

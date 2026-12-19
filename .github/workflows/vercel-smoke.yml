@@ -4,10 +4,9 @@
 # Two jobs:
 # - `smoke`: the hashed deployment URL from deployment_status. Previews sit
 #   behind Vercel Authentication, so SSO there is SKIP (app unobservable).
-# - `production-alias`: the public production URL in strict mode. SSO, 404,
-#   wrong body or unreachable all FAIL. Runs after every Production deployment,
-#   daily, and on demand, so a broken alias can no longer hide behind a green
-#   SSO-skipped hashed URL.
+# - `production-alias`: the Cloudflare production URL from main, in strict mode.
+#   SSO, 404, wrong body or unreachable all FAIL. Runs after every Vercel
+#   Production deployment, daily, and on demand.
 name: Vercel smoke
 
 on:
@@ -56,12 +55,12 @@ jobs:
         with:
           ref: ${{ github.event.deployment.sha || github.sha }}
 
-      - name: Smoke https://ai-search-portal.vercel.app
+      - name: Smoke https://ai.tess-portfolio.workers.dev
         shell: bash
         run: |
-          # The alias can lag the deployment by a few seconds; retry before failing.
+          # Production is the Cloudflare URL deployed from main.
           for attempt in 1 2 3; do
-            if node scripts/prod-smoke.mjs --strict "https://ai-search-portal.vercel.app"; then
+            if node scripts/prod-smoke.mjs --strict "https://ai.tess-portfolio.workers.dev"; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -69,5 +68,5 @@ jobs:
               sleep 20
             fi
           done
-          echo "::error::Production URL https://ai-search-portal.vercel.app is not serving the portal (see FAIL lines above)."
+          echo "::error::Production URL https://ai.tess-portfolio.workers.dev is not serving the portal (see FAIL lines above)."
           exit 1

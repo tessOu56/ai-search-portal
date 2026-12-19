@@ -1,7 +1,7 @@
 name: Deploy to Vercel
 
 on:
-  # main 的 CI 成功後自動部署 production
+  # main 的 CI 成功後可更新 Vercel production alias；產品正式站由 Cloudflare workflow 從 main 部署
   workflow_run:
     workflows: [CI]
     types: [completed]
@@ -44,6 +44,16 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
+      - name: Production deploys only from main
+        if: env.DEPLOY_ENV == 'production'
+        shell: bash
+        run: |
+          ref="${{ github.event_name == 'workflow_run' && 'main' || inputs.target_ref }}"
+          if [ "$ref" != "main" ]; then
+            echo "::error::Vercel production alias deploys only from main. Got: $ref"
+            exit 1
+          fi
+
       - name: Fail fast on missing secrets
         shell: bash
         run: |
@@ -120,7 +130,7 @@ jobs:
           fi
           node scripts/prod-smoke.mjs "$URL"
           if [ "${{ env.DEPLOY_ENV }}" = "production" ]; then
-            node scripts/prod-smoke.mjs --strict "https://ai-search-portal.vercel.app"
+            node scripts/prod-smoke.mjs --strict "https://ai.tess-portfolio.workers.dev"
           fi
 
       - name: Write deployment summary

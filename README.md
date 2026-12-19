@@ -119,13 +119,13 @@ pnpm run smoke:workers  # after preview, optional HTTP smoke
 
 Optional secrets: `OPENAI_API_KEY`, `SENTRY_DSN`.
 
-GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) (`workflow_dispatch`) deploys to `https://ai.tess-portfolio.workers.dev` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) deploys `main` to `https://ai.tess-portfolio.workers.dev` on push, and on `workflow_dispatch` only when the selected ref is `main`. It uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Feature-branch testing uses the Vercel preview for that branch. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
 
 ### Docker (Node)
 
 `pnpm run build:node` then `react-router-serve ./build/server/index.js` (see `Dockerfile`).
 
-Vercel is no longer the primary target; `vercel.json` may remain for transitional hosts. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md) for operator detail.
+Vercel preview is the test host for unmerged branches. `https://ai-search-portal.vercel.app` is the Vercel production alias for `main`, not the product Production URL. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
 
 ## License
 

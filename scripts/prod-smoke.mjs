@@ -13,9 +13,10 @@
  *
  * Strict mode (`--strict`, SMOKE_STRICT=1, or the public production URL):
  * nothing may SKIP. SSO, 404, non-portal bodies and network errors all FAIL.
- * Production is public, so an SSO wall there is itself a breakage.
+ * Production is the Cloudflare URL deployed from main. Vercel preview URLs
+ * stay non-strict so an SSO wall is SKIP rather than a false portal failure.
  */
-const PRODUCTION_URL = "https://ai-search-portal.vercel.app";
+const PRODUCTION_URL = "https://ai.tess-portfolio.workers.dev";
 
 const args = process.argv.slice(2);
 const base = (

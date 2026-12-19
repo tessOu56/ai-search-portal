@@ -6,9 +6,11 @@
 
 ## 分支與 PR
 
-- **主分支**：`main`（可選 `develop` 作為整合分支）。
+- **主分支**：`main`。正式站只從 `main` 部署到 [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)。
+- **測試**：功能分支與 PR 只產生 Vercel **preview**。preview 是測試站，不是正式站。
 - **功能開發**：自 `main` 開 `feature/xxx` 或 `fix/xxx`，完成後開 PR 合回 `main`。
 - **PR 合併前**：CI 必須全綠（見下方 CI 檢查項）；建議至少一人 Review 後再合併。
+- 部署對照見 [deployment](deployment.md)。
 
 ## CI 檢查（GitHub Actions）
 
@@ -39,8 +41,9 @@
 
 4. **Environment 保護（部署控制）**
    - 建立 `preview`、`production` environments。
+   - `preview` 給功能分支測試。`production` 只接受 `main`。
    - `production` 建議啟用 required reviewers，限制可部署人員。
-   - 在 `.github/workflows/deploy-vercel.yml` 透過 environment gate 控制上線。
+   - 正式上線走 `.github/workflows/deploy-cloudflare.yml`。Vercel production alias 也只從 `main` 更新。
 
 ## 建議新增的套件或步驟（可選）
 
@@ -48,7 +51,7 @@
 | ------------- | -------------------------------------------------------------------------------- |
 | **E2E 測試**  | 若需端對端測試，可引入 **Playwright** 或 **Cypress**，並在 CI 中跑 E2E。         |
 | **Main 建置** | 已併入 `ci.yml`（push `main` 時與 PR 同一套檢查）；不再維護獨立的 `deploy.yml`。 |
-| **可控部署**  | 使用 `.github/workflows/deploy-vercel.yml` 手動部署 preview/production。         |
+| **可控部署**  | 測試用 Vercel preview；正式用 `main` 的 Cloudflare Workers 部署。         |
 | **可控發版**  | 使用 `.github/workflows/release.yml` 手動建立 tag 與 GitHub Release。            |
 
 ## Agent Runtime（可選）
