@@ -106,9 +106,13 @@ type ChatInterfaceProps = {
   onAgentModeChange?: (mode: AgentMode) => void;
 };
 
+type RootChatAuth = {
+  demoLoginEnabled?: boolean;
+  sessionAuthRole?: "requester" | "reviewer" | "admin" | null;
+};
+
 function ChatComposerBoundaryHint({ t }: { t: (key: string) => string }) {
-  const root = useRouteLoaderData("root") as
-    { sessionAuthRole?: "requester" | "reviewer" | "admin" | null } | undefined;
+  const root = useRouteLoaderData("root") as RootChatAuth | undefined;
   if (!root?.sessionAuthRole) {
     return (
       <GuestCatalogAiBoundaryHint className="text-type-12 text-muted-foreground" />
@@ -127,6 +131,9 @@ export function ChatInterface({
   onAgentModeChange,
 }: ChatInterfaceProps) {
   const { t } = useI18n();
+  const root = useRouteLoaderData("root") as RootChatAuth | undefined;
+  const signedIn = Boolean(root?.sessionAuthRole);
+  const demoLoginEnabled = Boolean(root?.demoLoginEnabled);
   const [searchParams] = useSearchParams();
   const chatPack = searchParams.get("pack")?.trim() || undefined;
   const chatTask = searchParams.get("task")?.trim() || undefined;
@@ -181,19 +188,41 @@ export function ChatInterface({
       content: query,
     };
     const chatRequestId = crypto.randomUUID();
+    const guestFallback = signedIn
+      ? null
+      : demoLoginEnabled
+        ? ("unauthenticated" as const)
+        : ("unavailable" as const);
     const assistantMessage: Message = {
       id: crypto.randomUUID(),
       role: "assistant",
       content: "",
       query,
       requestId: chatRequestId,
+      ...(guestFallback
+        ? {
+            error: t(
+              guestFallback === "unauthenticated"
+                ? "chat.error.unauthenticated"
+                : "chat.error.unavailable"
+            ),
+            fallbackReason: guestFallback,
+            catalogContext: {
+              pack: chatPack,
+              task: chatTask,
+              query,
+            },
+          }
+        : {}),
     };
     lastAssistantId.current = assistantMessage.id;
     setMessages((prev) => [...prev, userMessage, assistantMessage]);
+    trackSearchSubmitted({ surface: "chat", queryLength: query.length });
+    if (guestFallback) return;
+
     setIsStreaming(true);
     const startedAt = performance.now();
     evidenceRef.current = { hasSummary: false, sourceCount: 0 };
-    trackSearchSubmitted({ surface: "chat", queryLength: query.length });
 
     const assistantId = assistantMessage.id;
 

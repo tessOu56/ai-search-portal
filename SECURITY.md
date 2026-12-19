@@ -26,6 +26,7 @@ We will acknowledge and work on a fix or mitigation as reasonably possible.
 - Governance writes, audit, chat, and the MCP gateway are **fail-closed** without `ADMIN_API_TOKEN`. Optional `REVIEWER_API_TOKEN` / `REQUESTER_API_TOKEN` mint extra principals. Never trust `role` / `requesterId` from the client body.
 - Review requires `authRole ∈ {reviewer, admin}` and `user.id !== application.requesterId`.
 - `DEMO_LOGIN_ENABLED` (only `true` / `1` / `yes` / `on`) exposes `/login` one-click role entry. It mints the HttpOnly `portal_session` cookie server-side and must never put API tokens in the page or cookie value. Keep this flag off outside the test Worker.
+- A Vercel **preview** with `DEMO_LOGIN_ENABLED` and no `ADMIN_API_TOKEN` uses built-in demo principals so testers can enter requester, reviewer, and admin sessions. Those principals are not accepted on Cloudflare production or on the Vercel production alias.
 - Rate limiting uses platform IPs (`x-real-ip` / `x-vercel-forwarded-for` on Vercel). The first `X-Forwarded-For` hop is not trusted.
 
 ## Public narrative

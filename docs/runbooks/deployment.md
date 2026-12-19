@@ -79,7 +79,7 @@ Vercel preview / alias：
 
 ## 部署流程
 
-1. **測試**：推功能分支。Vercel 產生 preview。所有變動都在這個 preview 上驗收，包括 `/login`、`/catalog-search` 等路由。preview 有 Vercel 登入牆，檢驗時要登入或使用可開啟該 preview 的連結，並實際看到 App。
+1. **測試**：推功能分支。Vercel 產生 preview。所有變動都在這個 preview 上驗收，包括 `/login`、`/catalog-search` 等路由。preview 有 Vercel 登入牆，檢驗時要登入或使用可開啟該 preview 的連結，並實際看到 App。preview 若已設 `DEMO_LOGIN_ENABLED` 但沒有角色權杖，會用內建示範身分開放申請人、審核人、管理員進入；Cloudflare 正式站與 Vercel production alias 不會走這條後備。
 2. **更新 main**：preview 檢驗通過後，才把該 preview 對應的變更合進 `main`。未檢驗或 smoke 全部 SKIP 時，不更新 `main`。
 3. **正式**：`main` 更新後，**Deploy Cloudflare Workers** 部署 [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)，再嚴格 smoke `/`、`/catalog-search`、`/metadata`、`/vitals`。
 4. Vercel production alias `ai-search-portal.vercel.app` 只在部署來源是 `main` 時更新。不要把功能分支部署到這個 alias。

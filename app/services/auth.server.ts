@@ -4,6 +4,10 @@
  * ADMIN_API_TOKEN is required. Missing/blank token → 503 AUTH_NOT_CONFIGURED
  * (same posture as a locked-down admin API: no anonymous writes).
  * Optional REVIEWER_API_TOKEN / REQUESTER_API_TOKEN map extra principals.
+ *
+ * Vercel preview only: when DEMO_LOGIN_ENABLED is on and ADMIN_API_TOKEN is
+ * unset, built-in demo principals stand in so the test site can mint sessions.
+ * Cloudflare production and the Vercel production alias never use that fallback.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -97,7 +101,35 @@ function envTrim(value: string | undefined): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-function readToken(envKey: EnvLookupKey): string | undefined {
+const DEMO_LOGIN_TRUTHY = new Set(["1", "true", "yes", "on"]);
+
+/**
+ * Public demo principals for a Vercel preview that has demo login enabled
+ * but no role tokens. These values are not production secrets and are ignored
+ * unless VERCEL_ENV is preview and ADMIN_API_TOKEN is unset.
+ */
+const PREVIEW_DEMO_FALLBACK = {
+  SESSION_SECRET: "preview-demo-session",
+  ADMIN_API_TOKEN: "preview-demo-admin",
+  REVIEWER_API_TOKEN: "preview-demo-reviewer",
+  REQUESTER_API_TOKEN: "preview-demo-requester",
+} as const;
+
+function demoLoginFlagOn(): boolean {
+  const raw = process.env.DEMO_LOGIN_ENABLED?.trim().toLowerCase();
+  return Boolean(raw && DEMO_LOGIN_TRUTHY.has(raw));
+}
+
+/** True only on a Vercel preview that opted into demo login without real tokens. */
+export function vercelPreviewDemoIdentityActive(): boolean {
+  return (
+    process.env.VERCEL_ENV === "preview" &&
+    demoLoginFlagOn() &&
+    !envTrim(process.env.ADMIN_API_TOKEN)
+  );
+}
+
+function readConfiguredToken(envKey: EnvLookupKey): string | undefined {
   switch (envKey) {
     case "SESSION_SECRET":
       return envTrim(process.env.SESSION_SECRET);
@@ -122,6 +154,16 @@ function readToken(envKey: EnvLookupKey): string | undefined {
     default:
       return undefined;
   }
+}
+
+function readToken(envKey: EnvLookupKey): string | undefined {
+  const configured = readConfiguredToken(envKey);
+  if (configured) return configured;
+  if (!vercelPreviewDemoIdentityActive()) return undefined;
+  if (envKey in PREVIEW_DEMO_FALLBACK) {
+    return PREVIEW_DEMO_FALLBACK[envKey as keyof typeof PREVIEW_DEMO_FALLBACK];
+  }
+  return undefined;
 }
 
 function parseOpaRole(raw: string | undefined, fallback: UserRole): UserRole {

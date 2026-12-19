@@ -26,6 +26,8 @@ function requestWith(headers: HeadersInit): Request {
 
 describe("authenticateRequest", () => {
   afterEach(() => {
+    delete process.env.VERCEL_ENV;
+    delete process.env.DEMO_LOGIN_ENABLED;
     applyTestAuthEnv();
   });
 
@@ -33,6 +35,33 @@ describe("authenticateRequest", () => {
     delete process.env.ADMIN_API_TOKEN;
     const result = authenticateRequest(
       requestWith({ Authorization: bearer(TEST_ADMIN_TOKEN) })
+    );
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.status).toBe(503);
+    expect(result.code).toBe("AUTH_NOT_CONFIGURED");
+  });
+
+  it("accepts preview demo principals only on a Vercel preview without real tokens", () => {
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL_ENV = "preview";
+    const result = authenticateRequest(
+      requestWith({ Authorization: bearer("preview-demo-requester") })
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.user.authRole).toBe("requester");
+  });
+
+  it("does not accept preview demo principals on Vercel production", () => {
+    delete process.env.ADMIN_API_TOKEN;
+    process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL_ENV = "production";
+    const result = authenticateRequest(
+      requestWith({ Authorization: bearer("preview-demo-admin") })
     );
     expect(result.ok).toBe(false);
     if (result.ok) return;

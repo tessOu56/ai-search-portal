@@ -63,6 +63,10 @@ export const EXPERIENCE_NAV: ExperienceNavEntry[] = [
 export const PRODUCT_TABLE_LINK_CLASS =
   "font-medium text-foreground underline-offset-4 hover:underline";
 
+/** Catalog result names stay visibly linked; other row cells do not open detail. */
+export const CATALOG_RESULT_NAME_LINK_CLASS =
+  "font-medium text-foreground underline underline-offset-4";
+
 function navPathname(href: string): string {
   return new URL(href, "http://portal.local").pathname;
 }

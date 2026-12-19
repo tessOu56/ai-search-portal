@@ -63,7 +63,8 @@ export function useVoiceInput({
   status: VoiceStatus;
   toggle: () => void;
 } {
-  const supported = Boolean(getSpeechRecognitionCtor());
+  // Detect after mount so SSR HTML and the first client render both omit the mic.
+  const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const recRef = useRef<SpeechRecognitionLike | null>(null);
   const onTranscriptRef = useRef(onTranscript);
@@ -76,6 +77,7 @@ export function useVoiceInput({
   }, []);
 
   useEffect(() => {
+    setSupported(Boolean(getSpeechRecognitionCtor()));
     return () => {
       recRef.current?.abort();
       recRef.current = null;

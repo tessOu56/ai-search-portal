@@ -53,7 +53,10 @@ vi.mock("motion/react", () => ({
       className?: string;
     }) => <p className={className}>{children}</p>,
   },
-  useReducedMotion: () => true,
+}));
+
+vi.mock("~/shared/utils/prefers-reduced-motion", () => ({
+  usePrefersReducedMotion: () => true,
 }));
 
 vi.mock("~/shared/i18n/context", () => ({

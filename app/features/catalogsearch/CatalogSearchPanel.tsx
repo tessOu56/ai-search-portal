@@ -15,7 +15,10 @@ import { Stack } from "~/components/ui/Stack";
 import { StatusChip } from "~/components/ui/StatusChip";
 import { Toolbar } from "~/components/ui/Toolbar";
 import { trackSearchSubmitted } from "~/lib/analytics/track";
-import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
+import {
+  CATALOG_RESULT_NAME_LINK_CLASS,
+  PRODUCT_TABLE_LINK_CLASS,
+} from "~/lib/experience-nav";
 import type { CatalogTransparencyContext } from "~/shared/governance/catalog-transparency";
 import { useI18n } from "~/shared/i18n/context";
 import {
@@ -905,6 +908,14 @@ function PlinthPublicCatalogSearchPanel({
       >
         <CatalogSearchForm model={model} />
       </div>
+      {assetRows.length > 0 ? (
+        <p
+          className="text-type-14 text-muted-foreground"
+          data-testid="catalog-row-click-hint"
+        >
+          {t("catalog.results.rowHint")}
+        </p>
+      ) : null}
       <ProductResultsShell
         title={t("catalog.plinth.results.title")}
         isLoading={isLoading}
@@ -948,7 +959,7 @@ function PlinthPublicCatalogSearchPanel({
                 row.shopHref ? (
                   <a
                     href={row.shopHref}
-                    className={PRODUCT_TABLE_LINK_CLASS}
+                    className={CATALOG_RESULT_NAME_LINK_CLASS}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid={`catalog-plinth-shop-${row.id}`}
@@ -993,6 +1004,18 @@ function shouldShowCatalogRecommendedResult(
   verdictKind: string | undefined
 ): boolean {
   return assetRowCount > 0 && !suppressEmptyTable && verdictKind !== "empty";
+}
+
+/** Empty search can still offer the pinned daily-orders demo, labelled as such. */
+function showFixedDailyOrdersDemo(
+  model: CatalogSearchViewModel,
+  assetRows: CatalogSearchViewModel["results"]
+): boolean {
+  return (
+    model.journeyTask === "daily-orders" &&
+    model.query.trim().length > 0 &&
+    assetRows.length === 0
+  );
 }
 
 function catalogSearchResultState(
@@ -1126,7 +1149,17 @@ function EnterpriseCatalogSearchPanel({
           {model.facetWarning}
         </Callout>
       ) : null}
-      {recommendedVisible ? <CatalogRecommendedResult model={model} /> : null}
+      {recommendedVisible || showFixedDailyOrdersDemo(model, assetRows) ? (
+        <CatalogRecommendedResult model={model} />
+      ) : null}
+      {assetRows.length > 0 ? (
+        <p
+          className="text-type-14 text-muted-foreground"
+          data-testid="catalog-row-click-hint"
+        >
+          {t("catalog.results.rowHint")}
+        </p>
+      ) : null}
       <DailyOrdersJourneyBoundary task={model.journeyTask} />
       <CatalogSearchVerdictStack
         model={model}
@@ -1170,7 +1203,7 @@ function EnterpriseCatalogSearchPanel({
                   {row.shopHref ? (
                     <a
                       href={row.shopHref}
-                      className={PRODUCT_TABLE_LINK_CLASS}
+                      className={CATALOG_RESULT_NAME_LINK_CLASS}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid={`catalog-plinth-shop-${row.id}`}
@@ -1180,7 +1213,8 @@ function EnterpriseCatalogSearchPanel({
                   ) : row.detailHref ? (
                     <Link
                       to={row.detailHref}
-                      className={PRODUCT_TABLE_LINK_CLASS}
+                      className={CATALOG_RESULT_NAME_LINK_CLASS}
+                      data-testid={`catalog-result-name-${row.id}`}
                     >
                       {row.name}
                     </Link>

@@ -97,6 +97,7 @@ export function Layout({ children }: { children: ReactNode }) {
       lang={locale === "en" ? "en" : "zh-TW"}
       data-app="portal"
       data-theme="wakakusa"
+      suppressHydrationWarning
     >
       <head>
         <meta charSet="utf-8" />

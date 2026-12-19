@@ -58,6 +58,16 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
     expect(model.results[0]?.id).toBe("agg-daily-orders-summary");
     expect(model.results[0]?.samplePreview?.length).toBeGreaterThan(0);
   });
+
+  it("does not treat a gibberish daily-orders query as an aggregate hit", () => {
+    const model = getCatalogSearchViewModel("zzzz-not-a-hit", {
+      packId: METALCRAFT_PACK,
+      journeyTask: "daily-orders",
+    });
+    expect(
+      model.results.some((row) => row.id === "agg-daily-orders-summary")
+    ).toBe(false);
+  });
 });
 
 describe("getCatalogSearchPlaceholder (legacy placeholder)", () => {

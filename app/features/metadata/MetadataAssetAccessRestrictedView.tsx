@@ -35,7 +35,10 @@ export function MetadataAssetAccessRestrictedView({
         <p className="font-medium text-foreground">
           {t("metadata.asset.accessRestricted.title")}
         </p>
-        <p className="mt-space-4 text-type-14 text-muted-foreground">
+        <p
+          className="mt-space-4 text-type-14 text-muted-foreground"
+          data-testid="metadata-access-restricted-body"
+        >
           {t("metadata.asset.accessRestricted.body", {
             asset: asset.name,
             classification: asset.classification,

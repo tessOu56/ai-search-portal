@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatInterface } from "./ChatInterface";
 
+const routeLoaderData = vi.hoisted(() => ({
+  demoLoginEnabled: true,
+  sessionAuthRole: "requester" as "requester" | "reviewer" | "admin" | null,
+}));
+
 vi.mock("react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...props}>
@@ -12,7 +17,7 @@ vi.mock("react-router", () => ({
   ),
   useLocation: () => ({ pathname: "/", search: "" }),
   useSearchParams: () => [new URLSearchParams(), vi.fn()],
-  useRouteLoaderData: () => ({ demoLoginEnabled: true }),
+  useRouteLoaderData: () => routeLoaderData,
 }));
 
 vi.mock("~/shared/i18n/context", () => ({
@@ -136,6 +141,8 @@ describe("ChatInterface SSE lifecycle", () => {
     FakeEventSource.instances = [];
     Element.prototype.scrollIntoView = vi.fn();
     globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    routeLoaderData.demoLoginEnabled = true;
+    routeLoaderData.sessionAuthRole = "requester";
     mockSessionOk();
   });
 
@@ -250,6 +257,16 @@ describe("ChatInterface SSE lifecycle", () => {
     expect(screen.getByTestId("demo-login-chat-cta")).toBeInTheDocument();
     expect(screen.queryByText("chat.error.connection")).toBeNull();
     expect(FakeEventSource.instances).toHaveLength(0);
+  });
+
+  it("asks a guest to sign in before opening a stream", () => {
+    routeLoaderData.sessionAuthRole = null;
+    render(<ChatInterface pendingQuery="昨天有幾筆訂單？" />);
+    expect(screen.getByTestId("user-turn")).toHaveTextContent("昨天有幾筆訂單？");
+    expect(screen.getByTestId("chat-login-required")).toBeInTheDocument();
+    expect(screen.queryByText("chat.error.connection")).toBeNull();
+    expect(FakeEventSource.instances).toHaveLength(0);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
   it("separates an unavailable chat service from a dropped connection", async () => {

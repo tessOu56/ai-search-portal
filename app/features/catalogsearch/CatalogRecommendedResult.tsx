@@ -7,14 +7,21 @@ import type {
   CatalogSearchViewModel,
 } from "./catalog-search.types";
 
+const DAILY_ORDERS_TASK = "daily-orders";
+const DAILY_ORDERS_AGGREGATE_ID = "agg-daily-orders-summary";
+const DAILY_ORDERS_DEMO_HREF =
+  "/metadata/agg-daily-orders-summary?pack=metalcraft-studio&catQ=%E6%AF%8F%E6%97%A5%E8%A8%82%E5%96%AE&catPack=metalcraft-studio&catTask=daily-orders";
+
+type Translate = (key: string) => string;
+
 function accessLine(
   model: CatalogSearchViewModel,
   row: CatalogApiRow,
-  t: (key: string) => string
+  t: Translate
 ): string {
   if (
-    model.journeyTask === "daily-orders" &&
-    row.id === "agg-daily-orders-summary"
+    model.journeyTask === DAILY_ORDERS_TASK &&
+    row.id === DAILY_ORDERS_AGGREGATE_ID
   ) {
     return t("catalog.recommend.access.daily");
   }
@@ -24,12 +31,32 @@ function accessLine(
   return t("catalog.recommend.access.restricted");
 }
 
+function queryMatchesRow(query: string, row: CatalogApiRow): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = `${row.id} ${row.name} ${row.description}`.toLowerCase();
+  if (hay.includes(q)) return true;
+  return /訂單|order|daily|每日/.test(q);
+}
+
+/** Daily-orders aggregate shown because the journey is pinned, not because the query hit. */
+export function isFixedDailyOrdersDemo(
+  model: CatalogSearchViewModel,
+  row: CatalogApiRow | null
+): boolean {
+  if (model.journeyTask !== DAILY_ORDERS_TASK) return false;
+  if (!model.query.trim()) return false;
+  if (!row) return true;
+  if (row.id !== DAILY_ORDERS_AGGREGATE_ID) return false;
+  return !queryMatchesRow(model.query, row);
+}
+
 export function pickCatalogRecommendedRow(
   model: CatalogSearchViewModel
 ): CatalogApiRow | null {
   const rows = model.results.filter((row) => row.source !== "knowledge");
-  if (model.journeyTask === "daily-orders") {
-    const aggregate = rows.find((row) => row.id === "agg-daily-orders-summary");
+  if (model.journeyTask === DAILY_ORDERS_TASK) {
+    const aggregate = rows.find((row) => row.id === DAILY_ORDERS_AGGREGATE_ID);
     if (aggregate) return aggregate;
   }
   if (model.portalAudience === "external-partners") {
@@ -39,6 +66,112 @@ export function pickCatalogRecommendedRow(
     if (partner) return partner;
   }
   return rows[0] ?? null;
+}
+
+function sideCopy(
+  model: CatalogSearchViewModel,
+  row: CatalogApiRow | null,
+  fixedDemo: boolean,
+  t: Translate
+): string {
+  if (fixedDemo) return t("catalog.recommend.fixedDemoHint");
+  if (
+    model.journeyTask === DAILY_ORDERS_TASK &&
+    row?.id === DAILY_ORDERS_AGGREGATE_ID
+  ) {
+    return t("home.featured.desc");
+  }
+  return row?.description ?? "";
+}
+
+function SampleAside({
+  samples,
+  t,
+}: {
+  samples: NonNullable<CatalogApiRow["samplePreview"]>;
+  t: Translate;
+}) {
+  return (
+    <div
+      className="bg-muted/40 rounded-[var(--radius)] border border-border p-space-16"
+      data-testid="catalog-recommended-sample"
+    >
+      <p className="text-type-12 font-medium text-muted-foreground">
+        {t("catalog.recommend.sampleTitle")}
+      </p>
+      <ul className="mt-space-8 space-y-space-8">
+        {samples.map((sample) => (
+          <li
+            key={sample.label}
+            className="flex items-baseline justify-between gap-space-8 text-type-14"
+          >
+            <span className="font-mono text-muted-foreground">
+              {sample.label}
+            </span>
+            <span className="text-foreground">
+              {sample.paidOrderCount}{" "}
+              <span className="text-type-12 text-muted-foreground">
+                {t("metadata.aggregate.syntheticBadge")}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function RecommendedPlate({
+  model,
+  row,
+  fixedDemo,
+  href,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  row: CatalogApiRow | null;
+  fixedDemo: boolean;
+  href: string | undefined;
+  t: Translate;
+}) {
+  const samples = fixedDemo ? [] : (row?.samplePreview ?? []);
+  return (
+    <article
+      className="p-space-24 rounded-[var(--radius)] border border-border bg-card"
+      data-testid="catalog-recommended-result"
+      data-demo-task={fixedDemo ? DAILY_ORDERS_TASK : undefined}
+    >
+      <div className="gap-space-24 grid md:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)] md:items-start">
+        <div className="space-y-space-12 min-w-0">
+          <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
+            {fixedDemo
+              ? t("catalog.recommend.kicker.fixedDemo")
+              : t("catalog.recommend.kicker")}
+          </p>
+          <h2 className="font-display text-type-32 font-medium text-foreground">
+            {row?.name ?? t("home.featured.title")}
+          </h2>
+          <p className="text-type-14 text-foreground">
+            {row
+              ? accessLine(model, row, t)
+              : t("catalog.recommend.access.daily")}
+          </p>
+          {href ? (
+            <p className="text-type-14 font-medium text-primary">
+              {t("catalog.recommend.open")}
+            </p>
+          ) : null}
+        </div>
+        {samples.length > 0 ? (
+          <SampleAside samples={samples} t={t} />
+        ) : (
+          <p className="text-type-14 text-muted-foreground">
+            {sideCopy(model, row, fixedDemo, t)}
+          </p>
+        )}
+      </div>
+    </article>
+  );
 }
 
 /**
@@ -52,72 +185,24 @@ export function CatalogRecommendedResult({
 }) {
   const { t } = useI18n();
   const row = pickCatalogRecommendedRow(model);
-  if (!row) return null;
-  const href = row.detailHref ?? row.shopHref;
-  const samples = row.samplePreview ?? [];
+  const fixedDemo = isFixedDailyOrdersDemo(model, row);
+  if (!row && !fixedDemo) return null;
+
+  const href = fixedDemo
+    ? (row?.detailHref ?? DAILY_ORDERS_DEMO_HREF)
+    : (row?.detailHref ?? row?.shopHref);
   const body = (
-    <article
-      className="p-space-24 rounded-[var(--radius)] border border-border bg-card"
-      data-testid="catalog-recommended-result"
-    >
-      <div className="gap-space-24 grid md:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)] md:items-start">
-        <div className="space-y-space-12 min-w-0">
-          <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
-            {t("catalog.recommend.kicker")}
-          </p>
-          <h2 className="font-display text-type-32 font-medium text-foreground">
-            {row.name}
-          </h2>
-          <p className="text-type-14 text-foreground">
-            {accessLine(model, row, t)}
-          </p>
-          {href ? (
-            <p className="text-type-14 font-medium text-primary">
-              {t("catalog.recommend.open")}
-            </p>
-          ) : null}
-        </div>
-        {samples.length > 0 ? (
-          <div
-            className="bg-muted/40 rounded-[var(--radius)] border border-border p-space-16"
-            data-testid="catalog-recommended-sample"
-          >
-            <p className="text-type-12 font-medium text-muted-foreground">
-              {t("catalog.recommend.sampleTitle")}
-            </p>
-            <ul className="mt-space-8 space-y-space-8">
-              {samples.map((sample) => (
-                <li
-                  key={sample.label}
-                  className="flex items-baseline justify-between gap-space-8 text-type-14"
-                >
-                  <span className="font-mono text-muted-foreground">
-                    {sample.label}
-                  </span>
-                  <span className="text-foreground">
-                    {sample.paidOrderCount}{" "}
-                    <span className="text-type-12 text-muted-foreground">
-                      {t("metadata.aggregate.syntheticBadge")}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p className="text-type-14 text-muted-foreground">
-            {model.journeyTask === "daily-orders" &&
-            row.id === "agg-daily-orders-summary"
-              ? t("home.featured.desc")
-              : row.description}
-          </p>
-        )}
-      </div>
-    </article>
+    <RecommendedPlate
+      model={model}
+      row={row}
+      fixedDemo={fixedDemo}
+      href={href}
+      t={t}
+    />
   );
 
   if (!href) return body;
-  if (row.shopHref && !row.detailHref) {
+  if (row?.shopHref && !row.detailHref && !fixedDemo) {
     return (
       <a href={row.shopHref} rel="noopener noreferrer" className="block">
         {body}

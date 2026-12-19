@@ -22,7 +22,7 @@ const SUGGEST_KEYS = [
 /**
  * Landing ask panel — shared Composer with short typewriter hints + suggestion chips.
  * Surface: marketing.
- * Login is deferred until ask / access-request need a session (not a homepage CTA).
+ * Guests see the login boundary before a question is sent.
  */
 export function HomeAskPanel({ className, onSubmit }: HomeAskPanelProps) {
   const { t } = useI18n();

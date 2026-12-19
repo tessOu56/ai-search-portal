@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
 import { HomeAskPanel } from "~/components/app/home/HomeAskPanel";
 import { HomeDailyOrdersTasks } from "~/components/app/home/HomeDailyOrdersTasks";
@@ -11,6 +11,7 @@ import {
 import { BrandMark } from "~/components/ui/BrandMark";
 import { useI18n } from "~/shared/i18n/context";
 import { cn } from "~/shared/utils/cn";
+import { usePrefersReducedMotion } from "~/shared/utils/prefers-reduced-motion";
 
 type HomeLandingProps = {
   className?: string;
@@ -33,7 +34,7 @@ export function HomeLanding({
   suggestedAssets = [],
 }: HomeLandingProps) {
   const { t } = useI18n();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
     <section
@@ -55,9 +56,9 @@ export function HomeLanding({
             className="text-foreground"
           />
         </div>
-        <div className="gap-space-24 grid items-start lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,22rem)]">
-          <div>
-            <h1 className="mb-space-12 max-w-3xl font-display text-type-52 font-medium text-foreground md:text-type-72">
+        <div className="gap-space-24 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,22rem)] lg:items-start">
+          <div className="order-2 lg:order-1 lg:col-start-1 lg:row-start-1">
+            <h1 className="mb-space-12 max-w-3xl font-display text-type-32 font-medium text-foreground md:text-type-72">
               {t("home.title")}
             </h1>
             <motion.p
@@ -75,12 +76,14 @@ export function HomeLanding({
               transition={{ duration: 0.55, delay: 0.3 }}
             >
               <HomeAskPanel onSubmit={onAsk} />
-              <HomeDailyOrdersTasks />
             </motion.div>
           </div>
-          <HomeFeaturedDailyOrdersCard />
+          <div className="order-1 lg:order-2 lg:col-start-2 lg:row-start-1">
+            <HomeFeaturedDailyOrdersCard />
+          </div>
         </div>
-        <div className="mt-space-24 max-w-xl">
+        <div className="mt-space-24 max-w-xl space-y-space-16">
+          <HomeDailyOrdersTasks />
           <HomeWorkbench
             pendingCount={pendingCount}
             pendingKind={pendingKind}

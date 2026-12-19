@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { CatalogSearchViewModel } from "./catalog-search.types";
-import { pickCatalogRecommendedRow } from "./CatalogRecommendedResult";
+import {
+  isFixedDailyOrdersDemo,
+  pickCatalogRecommendedRow,
+} from "./CatalogRecommendedResult";
 
 function model(
   partial: Partial<CatalogSearchViewModel>
@@ -40,5 +43,35 @@ describe("pickCatalogRecommendedRow", () => {
       })
     );
     expect(picked?.id).toBe("agg-daily-orders-summary");
+  });
+
+  it("labels a pinned daily-orders card as a fixed demo when the query does not match", () => {
+    const aggregate = {
+      id: "agg-daily-orders-summary",
+      name: "每日訂單摘要",
+      description: "rollup",
+      itemType: "Dashboard",
+      source: "metadata" as const,
+    };
+    expect(
+      isFixedDailyOrdersDemo(
+        model({
+          journeyTask: "daily-orders",
+          query: "zzzz-not-a-hit",
+          results: [aggregate],
+        }),
+        aggregate
+      )
+    ).toBe(true);
+    expect(
+      isFixedDailyOrdersDemo(
+        model({
+          journeyTask: "daily-orders",
+          query: "每日訂單",
+          results: [aggregate],
+        }),
+        aggregate
+      )
+    ).toBe(false);
   });
 });

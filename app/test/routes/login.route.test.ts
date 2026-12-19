@@ -37,6 +37,7 @@ describe("/login demo route", () => {
   });
 
   afterEach(() => {
+    delete process.env.VERCEL_ENV;
     applyTestAuthEnv();
     if (previous === undefined) delete process.env.DEMO_LOGIN_ENABLED;
     else process.env.DEMO_LOGIN_ENABLED = previous;
@@ -56,6 +57,16 @@ describe("/login demo route", () => {
     const data = await loader(args(new Request("http://localhost/login")));
     expect(data.loginAvailable).toBe(false);
     expect(data.availableRoles).toEqual([]);
+  });
+
+  it("opens demo roles on a Vercel preview that has no role tokens", async () => {
+    process.env.VERCEL_ENV = "preview";
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    const data = await loader(args(new Request("http://localhost/login")));
+    expect(data.loginAvailable).toBe(true);
+    expect(data.availableRoles).toEqual(["requester", "reviewer", "admin"]);
   });
 
   it("mints a requester session cookie without leaking tokens", async () => {
