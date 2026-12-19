@@ -863,6 +863,7 @@ function PlinthPublicCatalogSearchPanel({
               ...base,
               page: pagination.page + 1,
             })}
+            nofollow
           />
         }
       >
@@ -1044,6 +1045,7 @@ function EnterpriseCatalogSearchPanel({
               ...base,
               page: pagination.page + 1,
             })}
+            nofollow
           />
         }
       >
@@ -1088,6 +1090,7 @@ function EnterpriseCatalogSearchPanel({
                             standard: code,
                             page: 1,
                           })}
+                          rel="nofollow"
                           className="inline-flex rounded-[var(--radius-sm)] border border-border px-space-4 py-space-2 text-type-12 text-muted-foreground hover:border-primary hover:text-foreground"
                         >
                           {code}
@@ -1101,6 +1104,7 @@ function EnterpriseCatalogSearchPanel({
                             material,
                             page: 1,
                           })}
+                          rel="nofollow"
                           className="border-border/60 inline-flex rounded-[var(--radius-sm)] border px-space-4 py-space-2 text-type-12 text-muted-foreground hover:border-primary hover:text-foreground"
                         >
                           {material.replace(/_/g, " ")}

@@ -14,7 +14,12 @@ type FacetChipProps = {
 export function FacetChip({ to, active, children, title }: FacetChipProps) {
   return (
     <Button asChild size="sm" variant={active ? "default" : "outline"}>
-      <Link to={to} title={title} aria-current={active ? "true" : undefined}>
+      <Link
+        to={to}
+        title={title}
+        rel="nofollow"
+        aria-current={active ? "true" : undefined}
+      >
         {children}
       </Link>
     </Button>

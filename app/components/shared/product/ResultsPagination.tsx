@@ -7,6 +7,8 @@ type ResultsPaginationProps = {
   totalPages: number;
   prevHref: string;
   nextHref: string;
+  /** When true, adds nofollow so crawlers do not follow faceted pagination URLs. */
+  nofollow?: boolean;
 };
 
 const LINK_CLASS = "text-sm font-medium text-primary hover:underline";
@@ -18,9 +20,13 @@ export function ResultsPagination({
   totalPages,
   prevHref,
   nextHref,
+  nofollow = false,
 }: ResultsPaginationProps) {
   const { t } = useI18n();
   if (totalPages <= 1) return null;
+
+  const prevRel = nofollow ? "prev nofollow" : "prev";
+  const nextRel = nofollow ? "next nofollow" : "next";
 
   return (
     <nav
@@ -28,7 +34,7 @@ export function ResultsPagination({
       aria-label={t("catalog.results.pagination")}
     >
       {page > 1 ? (
-        <Link to={prevHref} className={LINK_CLASS} rel="prev">
+        <Link to={prevHref} className={LINK_CLASS} rel={prevRel}>
           {t("catalog.results.prev")}
         </Link>
       ) : (
@@ -43,7 +49,7 @@ export function ResultsPagination({
         })}
       </span>
       {page < totalPages ? (
-        <Link to={nextHref} className={LINK_CLASS} rel="next">
+        <Link to={nextHref} className={LINK_CLASS} rel={nextRel}>
           {t("catalog.results.next")}
         </Link>
       ) : (
