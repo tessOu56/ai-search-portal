@@ -26,10 +26,11 @@ export const searchTrend: InsightDatum[] = [
   { label: "2026-06", value: 690 },
 ];
 
+/** Brand ramp only — no rainbow fills. Values are CSS variables so light/dark stay aligned. */
 export const chartColors = [
-  "#3b82f6",
-  "#22c55e",
-  "#eab308",
-  "#a855f7",
-  "#ef4444",
+  "var(--primary)",
+  "color-mix(in srgb, var(--primary) 72%, var(--background))",
+  "color-mix(in srgb, var(--primary) 48%, var(--foreground))",
+  "var(--accent-strong, var(--primary))",
+  "color-mix(in srgb, var(--foreground) 28%, var(--background))",
 ];

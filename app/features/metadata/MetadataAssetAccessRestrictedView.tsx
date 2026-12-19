@@ -30,7 +30,10 @@ export function MetadataAssetAccessRestrictedView({
   const catalogHref = buildReturnToCatalogHref(searchParams, packId);
 
   return (
-    <div className="space-y-6" data-testid="metadata-access-restricted">
+    <div
+      className="space-y-space-24"
+      data-testid="metadata-access-restricted"
+    >
       <Callout tone="warning" role="status">
         <p className="font-medium text-foreground">
           {t("metadata.asset.accessRestricted.title")}
@@ -46,17 +49,17 @@ export function MetadataAssetAccessRestrictedView({
           })}
         </p>
       </Callout>
-      <Panel>
-        <h1 className="text-type-20 font-semibold text-foreground">
+      <Panel className="p-space-24">
+        <h1 className="font-display text-type-32 font-medium text-foreground">
           {asset.name}
         </h1>
-        <p className="mt-space-4 text-type-14 text-muted-foreground">
+        <p className="mt-space-8 max-w-2xl text-type-16 text-muted-foreground">
           {asset.description}
         </p>
-        <p className="mt-space-8 text-type-14">
+        <p className="mt-space-16 text-type-14 text-foreground">
           {t("metadata.asset.accessRestricted.requiredRole")}
         </p>
-        <div className="mt-space-12 flex flex-wrap gap-space-8">
+        <div className="mt-space-16 flex flex-wrap gap-space-8">
           <Button asChild>
             <Link to={`/login?next=${encodeURIComponent(loginNext)}`}>
               {t("metadata.asset.accessRestricted.signIn")}

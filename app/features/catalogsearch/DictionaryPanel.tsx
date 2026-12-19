@@ -90,7 +90,7 @@ function DictionaryToolbar({ model }: { model: DictionaryModel }) {
   return (
     <Toolbar
       appearance="plain"
-      className="flex-col items-stretch gap-stack-dense sm:items-stretch"
+      className="flex-col items-stretch gap-stack-dense rounded-[var(--radius)] border border-border bg-card p-space-16 sm:items-stretch"
     >
       <form
         method="get"
@@ -171,7 +171,7 @@ function DictionaryResults({ model }: { model: DictionaryModel }) {
           role="table"
           aria-label={t("dictionary.results")}
           aria-rowcount={model.total}
-          className="overflow-hidden rounded-2xl border border-border"
+          className="overflow-hidden rounded-[var(--radius)] border border-border"
         >
           <div
             role="row"

@@ -54,21 +54,24 @@ export function WorkspaceContextBar({ className }: { className?: string }) {
       role="note"
     >
       <div
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-space-8"
+        className="mx-auto flex max-w-6xl items-center justify-between gap-space-8"
         data-testid="query-scope-bar"
       >
-        <p className="text-muted-foreground">
+        <p className="min-w-0 truncate text-muted-foreground">
           <span className="font-medium text-foreground">
             {t("workspace.context.line", { identity: scope.identityLabel })}
           </span>
-          {" · "}
-          {t("queryScope.currentScope")}:{" "}
-          {scope.allowedClassifications.join(", ")}
+          <span className="hidden sm:inline">
+            {" · "}
+            {t("queryScope.currentScope")}:{" "}
+            {scope.allowedClassifications.join(", ")}
+          </span>
         </p>
         <Button
           type="button"
           size="sm"
           variant="ghost"
+          className="shrink-0"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
           data-testid="query-scope-toggle"

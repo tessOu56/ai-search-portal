@@ -56,7 +56,7 @@ export function CatalogCompactStatusBar({
   return (
     <div
       className={cn(
-        "bg-muted/30 px-space-12 rounded-lg border border-border py-space-8 text-type-12 md:text-type-14",
+        "bg-muted/30 px-space-12 rounded-[var(--radius)] border border-border py-space-8 text-type-12 md:text-type-14",
         className
       )}
       data-testid="catalog-compact-status-bar"

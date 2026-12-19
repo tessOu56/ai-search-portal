@@ -140,7 +140,10 @@ function MetadataFacetFilters({
     Boolean(model.activeMaterial) ||
     Boolean(model.activeStandard);
   return (
-    <div className="space-y-stack-dense" aria-label={t("catalog.filters")}>
+    <div
+      className="space-y-stack-dense rounded-[var(--radius)] border border-border bg-card p-space-16"
+      aria-label={t("catalog.filters")}
+    >
       <h2 className="text-type-16 font-medium text-foreground">
         {t("catalog.filters")}
       </h2>
@@ -300,6 +303,7 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
   return (
     <Stack gap="xl">
       <ProductPageHeader
+        eyebrow={t("metadata.page.eyebrow")}
         title={t("metadata.page.title")}
         extra={
           model.intent === "ai-fallback" ? (
@@ -316,8 +320,11 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
         </Callout>
       ) : null}
 
-      <Toolbar className="flex-col items-stretch gap-stack-dense">
-        <h2 className="text-type-16 font-medium text-foreground">
+      <Toolbar
+        appearance="plain"
+        className="flex-col items-stretch gap-stack-dense rounded-[var(--radius)] border border-border bg-card p-space-16"
+      >
+        <h2 className="text-type-14 font-medium text-foreground">
           {packTitle}
         </h2>
         <Form
@@ -345,7 +352,10 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
         </Form>
       </Toolbar>
 
-      <Toolbar appearance="plain">
+      <Toolbar
+        appearance="plain"
+        className="rounded-[var(--radius)] border border-border bg-card p-space-16"
+      >
         <form
           method="get"
           className="flex w-full flex-col gap-stack-dense sm:flex-row"
@@ -377,7 +387,7 @@ export function MetadataSearchPanel({ model }: MetadataSearchPanelProps) {
             {knowledgeHits.map((hit) => (
               <article
                 key={hit.id}
-                className="space-y-space-8 rounded-md border border-border px-stack-dense py-space-8"
+                className="space-y-space-8 rounded-[var(--radius)] border border-border bg-card p-space-16"
                 data-testid={`metadata-knowledge-card-${hit.id}`}
               >
                 <Link

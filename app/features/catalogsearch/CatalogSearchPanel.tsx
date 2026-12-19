@@ -1,4 +1,3 @@
-import { type ReactNode } from "react";
 import { Link, useNavigation } from "react-router";
 
 import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
@@ -133,7 +132,10 @@ function CatalogFacetFilters({
   const allLabel = t("catalog.filters.all");
   const showIndustry = showCatalogIndustryFacets(model);
   return (
-    <div className="space-y-stack-dense" aria-label={t("catalog.filters")}>
+    <div
+      className="space-y-stack-dense rounded-[var(--radius)] border border-border bg-card p-space-16"
+      aria-label={t("catalog.filters")}
+    >
       <h2 className="text-type-16 font-medium text-foreground">
         {t("catalog.filters")}
       </h2>
@@ -320,7 +322,7 @@ function CatalogKnowledgeHits({ model }: { model: CatalogSearchViewModel }) {
             </>
           );
           const shellClass =
-            "flex flex-wrap items-start justify-between gap-space-8 rounded-md border border-border px-stack-dense py-space-8 transition-colors hover:border-primary";
+            "flex flex-wrap items-start justify-between gap-space-8 rounded-[var(--radius)] border border-border bg-card px-space-16 py-space-16 transition-colors hover:border-primary";
           return row.detailHref ? (
             <Link
               key={`knowledge-${row.id}`}
@@ -417,7 +419,7 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
     Boolean(model.activeProductType) ||
     Boolean(model.activeAuctionEligible);
   return (
-    <Toolbar appearance="plain">
+    <Toolbar appearance="plain" className="gap-space-12">
       <form
         method="get"
         className="flex w-full flex-col gap-stack-dense sm:flex-row"
@@ -903,7 +905,7 @@ function PlinthPublicCatalogSearchPanel({
       )}
       <PlinthUnsyncedProductNotice model={model} t={t} />
       <div
-        className="flex flex-col gap-space-8"
+        className="flex flex-col gap-space-8 rounded-[var(--radius)] border border-border bg-card p-space-16"
         data-testid="catalog-search-filters"
       >
         <CatalogSearchForm model={model} />
@@ -1049,38 +1051,6 @@ function catalogResultsHeading(
     : t("catalog.results");
 }
 
-function CatalogSearchSecondaryChrome({
-  model,
-  base,
-  standardLabels,
-  taskStripVisible,
-  audienceEntry,
-}: {
-  model: CatalogSearchViewModel;
-  base: CatalogSearchUrlParams;
-  standardLabels: Map<string, string>;
-  taskStripVisible: boolean;
-  audienceEntry: ReactNode;
-}) {
-  return (
-    <>
-      <div
-        className="flex flex-col gap-space-8"
-        data-testid="catalog-search-secondary-filters"
-      >
-        <CatalogFacetFilters
-          model={model}
-          base={base}
-          standardLabels={standardLabels}
-        />
-      </div>
-      {taskStripVisible ? <CatalogMetalcraftTaskStrip model={model} /> : null}
-      {audienceEntry}
-      <CatalogKnowledgeHits model={model} />
-    </>
-  );
-}
-
 function EnterpriseCatalogSearchPanel({
   model,
   transparency,
@@ -1138,12 +1108,28 @@ function EnterpriseCatalogSearchPanel({
   return (
     <Stack gap="md" data-testid="catalog-search-surface" {...contractAttrs}>
       <CatalogEnterpriseSurfaceHeader model={model} t={t} />
-      <CatalogCompactStatusBar model={model} transparency={transparency} />
+      <div className="space-y-space-12 rounded-[var(--radius)] border border-border bg-card p-space-16">
+        <CatalogCompactStatusBar
+          model={model}
+          transparency={transparency}
+          className="border-0 bg-transparent p-0"
+        />
+        <div
+          className="flex flex-col gap-space-8"
+          data-testid="catalog-search-filters"
+        >
+          <CatalogSearchForm model={model} />
+        </div>
+      </div>
       <div
         className="flex flex-col gap-space-8"
-        data-testid="catalog-search-filters"
+        data-testid="catalog-search-secondary-filters"
       >
-        <CatalogSearchForm model={model} />
+        <CatalogFacetFilters
+          model={model}
+          base={base}
+          standardLabels={standardLabels}
+        />
       </div>
       {model.facetWarning ? (
         <Callout tone="warning" role="status">
@@ -1275,7 +1261,7 @@ function EnterpriseCatalogSearchPanel({
               key: "owner",
               header: t("catalog.col.owner"),
               accessor: (row) => (
-                <span className="text-muted-foreground">
+                <span className="block max-w-40 truncate text-muted-foreground">
                   {row.owner ? row.owner : "—"}
                 </span>
               ),
@@ -1332,13 +1318,9 @@ function EnterpriseCatalogSearchPanel({
         />
       </ProductResultsShell>
 
-      <CatalogSearchSecondaryChrome
-        model={model}
-        base={base}
-        standardLabels={standardLabels}
-        taskStripVisible={taskStripVisible}
-        audienceEntry={audienceEntry}
-      />
+      {taskStripVisible ? <CatalogMetalcraftTaskStrip model={model} /> : null}
+      {audienceEntry}
+      <CatalogKnowledgeHits model={model} />
     </Stack>
   );
 }

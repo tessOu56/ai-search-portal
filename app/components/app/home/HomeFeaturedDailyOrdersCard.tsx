@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 
-import { Button } from "~/components/ui/Button";
 import { StatusChip } from "~/components/ui/StatusChip";
 import { useI18n } from "~/shared/i18n/context";
 
@@ -15,7 +14,7 @@ export function HomeFeaturedDailyOrdersCard() {
   const { t } = useI18n();
   return (
     <article
-      className="p-space-24 flex flex-col rounded-[var(--radius)] border border-border bg-card shadow-sm"
+      className="p-space-24 flex flex-col rounded-[var(--radius)] border border-border bg-card"
       data-testid="home-featured-daily-orders"
     >
       <div className="space-y-space-12">
@@ -25,7 +24,7 @@ export function HomeFeaturedDailyOrdersCard() {
         <h2 className="font-display text-type-32 font-medium text-foreground">
           {t("home.featured.title")}
         </h2>
-        <p className="text-type-14 text-muted-foreground">
+        <p className="text-type-14 leading-body text-muted-foreground">
           {t("home.featured.desc")}
         </p>
         <ul className="flex flex-wrap gap-space-8">
@@ -33,27 +32,17 @@ export function HomeFeaturedDailyOrdersCard() {
             <StatusChip status="neutral">{t("home.featured.noPii")}</StatusChip>
           </li>
           <li>
-            <StatusChip status="info">
-              {t("home.featured.synthetic")}
-            </StatusChip>
-          </li>
-          <li>
-            <StatusChip status="warning">
-              {t("home.featured.noLive")}
-            </StatusChip>
+            <StatusChip status="info">{t("home.featured.synthetic")}</StatusChip>
           </li>
         </ul>
       </div>
-      <div className="mt-space-24">
-        <Button asChild>
-          <Link
-            to={FEATURED_HREF}
-            data-testid="home-featured-daily-orders-link"
-          >
-            {t("home.featured.open")}
-          </Link>
-        </Button>
-      </div>
+      <Link
+        to={FEATURED_HREF}
+        data-testid="home-featured-daily-orders-link"
+        className="mt-space-24 inline-flex min-h-11 items-center text-type-14 font-medium text-foreground underline underline-offset-4"
+      >
+        {t("home.featured.open")}
+      </Link>
     </article>
   );
 }

@@ -124,11 +124,11 @@ export default function MetadataIndexPage() {
 export function ErrorBoundary() {
   const { t } = useI18n();
   return (
-    <div className="border-destructive/30 bg-destructive/5 space-y-3 rounded-lg border p-6">
-      <h1 className="text-lg font-semibold text-destructive">
+    <div className="space-y-space-12 border-destructive/30 bg-destructive/5 p-space-24 rounded-[var(--radius)] border">
+      <h1 className="text-type-18 font-medium text-destructive">
         {t("metadata.error.title")}
       </h1>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-type-14 text-muted-foreground">
         {t("metadata.error.body")}
       </p>
       <Button asChild>

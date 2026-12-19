@@ -43,10 +43,10 @@ export function ProductPageShell({
 
   return (
     <div className="bg-background">
-      <Container className="p-space-16 md:px-space-32">
+      <Container className="py-space-24 px-space-16 md:p-space-32">
         <Stack gap="lg">
           <nav
-            className="flex flex-wrap items-center gap-space-8 text-type-14 text-muted-foreground"
+            className="flex flex-wrap items-center gap-space-8 text-type-12 text-muted-foreground"
             aria-label={t("nav.breadcrumb")}
           >
             <Button
@@ -97,17 +97,24 @@ export function ProductPageHeader({
   description,
   extra,
   actions,
+  eyebrow,
 }: {
   title: string;
   description?: ReactNode;
   extra?: ReactNode;
   actions?: ReactNode;
+  eyebrow?: string;
 }) {
   return (
     <header className="space-y-space-8">
+      {eyebrow ? (
+        <p className="text-type-12 font-medium tracking-wide text-muted-foreground">
+          {eyebrow}
+        </p>
+      ) : null}
       {extra}
       <div className="flex flex-wrap items-start justify-between gap-stack-dense">
-        <h1 className="font-display text-type-32 font-medium tracking-tight text-foreground">
+        <h1 className="font-display text-type-32 font-medium tracking-tight text-foreground md:text-type-52">
           {title}
         </h1>
         {actions}

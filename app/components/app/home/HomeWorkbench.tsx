@@ -63,7 +63,7 @@ export function HomeWorkbench({
 
   return (
     <aside
-      className="border-border/80 bg-background/70 w-full max-w-xl rounded-2xl border p-space-16"
+      className="p-space-24 w-full rounded-[var(--radius)] border border-border bg-card"
       data-testid="home-workbench"
       aria-label={t("home.workbench.title")}
     >
@@ -105,12 +105,12 @@ export function HomeWorkbench({
           <p className="mb-space-8 text-type-12 text-muted-foreground">
             {t("home.workbench.suggested")}
           </p>
-          <ul className="space-y-space-8">
+          <ul className="divide-y divide-border">
             {suggestedAssets.map((asset) => (
-              <li key={asset.id}>
+              <li key={asset.id} className="py-space-8">
                 <Link
                   to={asset.href}
-                  className="text-type-14 text-primary underline underline-offset-4"
+                  className="text-type-14 font-medium text-foreground underline-offset-4 hover:underline"
                   data-testid="home-workbench-asset"
                 >
                   {asset.name}

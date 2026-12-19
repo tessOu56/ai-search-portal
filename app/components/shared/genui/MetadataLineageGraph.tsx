@@ -23,13 +23,13 @@ export function MetadataLineageGraph({
   );
 
   return (
-    <div className="rounded-lg border border-border bg-card p-space-16">
+    <div className="rounded-[var(--radius)] border border-border bg-card p-space-16">
       <h3 className="mb-space-12 text-type-14 font-semibold">
         {t("metadata.lineage.title")}
       </h3>
       {cycleError ? (
         <div
-          className="border-destructive/40 bg-destructive/10 mb-space-12 p-space-12 rounded-md border text-type-14 text-destructive"
+          className="border-destructive/40 bg-destructive/10 mb-space-16 rounded-[var(--radius)] border p-space-16 text-type-14 text-destructive"
           role="alert"
         >
           <p className="font-medium">{t("metadata.lineage.cycle")}</p>
@@ -42,7 +42,7 @@ export function MetadataLineageGraph({
         </div>
       ) : null}
       {!cycleError && dependencyOrder.length > 0 ? (
-        <div className="mb-space-12 p-space-12 rounded-md bg-muted text-type-14">
+        <div className="mb-space-16 rounded-[var(--radius)] border border-border bg-background p-space-16 text-type-14">
           <p className="mb-space-8 font-medium">
             {t("metadata.lineage.dependencyOrder")}
           </p>

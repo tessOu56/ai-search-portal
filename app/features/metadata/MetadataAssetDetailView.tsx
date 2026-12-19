@@ -1130,7 +1130,7 @@ export function MetadataAssetDetailView({
   });
   return (
     <div
-      className="space-y-6"
+      className="space-y-space-24"
       data-testid="metadata-asset-detail"
       {...contract}
     >
@@ -1149,75 +1149,78 @@ export function MetadataAssetDetailView({
           assetName={asset.name}
         />
       ) : (
-        <>
-          <GenUiRenderer
-            document={{
-              version: "1",
-              nodes: genUiDocument.nodes.filter(
-                (node) => node.type === "metadata-permission-preview"
-              ),
-            }}
-          />
-
-          {asset.aggregateCatalogProfile ? (
-            <AggregateCatalogProfileCard
-              profile={asset.aggregateCatalogProfile}
-            />
-          ) : null}
-
-          {genUiDocument.nodes.some(
-            (node) =>
-              node.type === "metadata-columns-table" ||
-              node.type === "data-lineage-graph"
-          ) ? (
+        <div className="gap-space-24 grid items-start lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
+          <div className="space-y-space-24">
             <GenUiRenderer
               document={{
                 version: "1",
                 nodes: genUiDocument.nodes.filter(
-                  (node) =>
-                    node.type === "metadata-columns-table" ||
-                    node.type === "data-lineage-graph"
+                  (node) => node.type === "metadata-permission-preview"
                 ),
               }}
             />
-          ) : null}
 
-          <DatasetCatalogProfileCard
-            asset={asset}
-            accessBlocked={accessBlocked}
-          />
+            {asset.aggregateCatalogProfile ? (
+              <AggregateCatalogProfileCard
+                profile={asset.aggregateCatalogProfile}
+              />
+            ) : null}
 
-          <DataContractCard asset={asset} />
+            {genUiDocument.nodes.some(
+              (node) =>
+                node.type === "metadata-columns-table" ||
+                node.type === "data-lineage-graph"
+            ) ? (
+              <GenUiRenderer
+                document={{
+                  version: "1",
+                  nodes: genUiDocument.nodes.filter(
+                    (node) =>
+                      node.type === "metadata-columns-table" ||
+                      node.type === "data-lineage-graph"
+                  ),
+                }}
+              />
+            ) : null}
 
-          <AccessContextForm purpose={purpose} role={role} />
-
-          {existingApplication ? (
-            <ExistingApplicationCard application={existingApplication} />
-          ) : null}
-
-          <AccessPolicyCard policyDecision={policyDecision} />
-
-          {aiAccessRequest.status === "idle" ? (
-            <AccessRequestPanel
-              policyDecision={policyDecision}
-              role={role}
-              purpose={purpose}
-              assetName={asset.name}
-              existingApplication={existingApplication}
-              submitResult={submitResult}
-              purposeRoleComboBlocked={purposeRoleComboBlocked}
+            <DatasetCatalogProfileCard
+              asset={asset}
+              accessBlocked={accessBlocked}
             />
-          ) : (
-            <AiAccessRequestPanel
-              aiAccessRequest={aiAccessRequest}
-              policyDecision={policyDecision}
-              submitResult={submitResult}
-            />
-          )}
 
-          <AssetLineageLists asset={asset} />
-          <AssetFaqCard asset={asset} accessBlocked={accessBlocked} />
-        </>
+            <DataContractCard asset={asset} />
+
+            <AccessContextForm purpose={purpose} role={role} />
+
+            {existingApplication ? (
+              <ExistingApplicationCard application={existingApplication} />
+            ) : null}
+
+            {aiAccessRequest.status === "idle" ? (
+              <AccessRequestPanel
+                policyDecision={policyDecision}
+                role={role}
+                purpose={purpose}
+                assetName={asset.name}
+                existingApplication={existingApplication}
+                submitResult={submitResult}
+                purposeRoleComboBlocked={purposeRoleComboBlocked}
+              />
+            ) : (
+              <AiAccessRequestPanel
+                aiAccessRequest={aiAccessRequest}
+                policyDecision={policyDecision}
+                submitResult={submitResult}
+              />
+            )}
+
+            <AssetLineageLists asset={asset} />
+          </div>
+          <aside className="space-y-space-24 lg:sticky lg:top-[calc(var(--chrome-topbar,4rem)+1.5rem)]">
+            <AccessPolicyCard policyDecision={policyDecision} />
+            <AssetFaqCard asset={asset} accessBlocked={accessBlocked} />
+          </aside>
+        </div>
       )}
     </div>
   );

@@ -89,6 +89,12 @@ export function WorkspaceTopbar({
           />
         </Link>
         <div className="flex min-w-0 max-w-full shrink-0 flex-wrap items-center justify-end gap-space-4 sm:flex-nowrap">
+          <Link
+            to="/catalog-search"
+            className="hidden min-h-11 items-center rounded-[var(--radius)] border border-border bg-card px-space-16 text-type-14 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
+          >
+            {t("chrome.search")}
+          </Link>
           {trailingStart}
           {sessionAuthRole === "admin" ? (
             <Link

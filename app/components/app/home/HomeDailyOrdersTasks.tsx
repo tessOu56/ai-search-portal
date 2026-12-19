@@ -45,7 +45,7 @@ export function HomeDailyOrdersTasks() {
   const { t } = useI18n();
   return (
     <div
-      className="mb-space-16 space-y-space-8"
+      className="space-y-space-8"
       data-testid="home-daily-orders-tasks"
     >
       <p className="text-type-12 font-medium uppercase tracking-wide text-muted-foreground">

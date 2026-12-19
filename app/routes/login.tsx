@@ -182,33 +182,40 @@ export default function DemoLoginPage() {
           ) : null}
 
           {loginAvailable ? (
-            <Stack gap="md">
+            <div className="grid gap-space-16 md:grid-cols-3">
               {ROLE_ORDER.filter((role) => availableRoles.includes(role)).map(
                 (role) => (
-                  <Form method="post" key={role} className="space-y-space-4">
+                  <Form
+                    method="post"
+                    key={role}
+                    className="p-space-24 flex flex-col rounded-[var(--radius)] border border-border bg-card"
+                  >
                     <input type="hidden" name="intent" value="enter" />
                     <input type="hidden" name="role" value={role} />
                     {next !== "/" ? (
                       <input type="hidden" name="next" value={next} />
                     ) : null}
+                    <p className="mb-space-8 font-display text-type-26 font-medium text-foreground">
+                      {t(`login.role.${role}`)}
+                    </p>
+                    <p className="mb-space-16 flex-1 text-type-14 leading-body text-muted-foreground">
+                      {t(`login.role.${role}.desc`)}
+                    </p>
                     <Button
                       type="submit"
                       variant={role === "requester" ? "default" : "outline"}
                       data-testid={`demo-login-${role}`}
-                      className="w-full justify-start"
+                      className="w-full"
                     >
                       {t(`login.enter.${role}`)}
                     </Button>
-                    <p className="pl-space-4 text-type-12 text-muted-foreground">
-                      {t(`login.role.${role}.desc`)}
-                    </p>
                   </Form>
                 )
               )}
-            </Stack>
+            </div>
           ) : (
             <div
-              className="space-y-space-12"
+              className="space-y-space-12 p-space-24 max-w-xl rounded-[var(--radius)] border border-border bg-card"
               data-testid="demo-login-unavailable"
             >
               <Button asChild>

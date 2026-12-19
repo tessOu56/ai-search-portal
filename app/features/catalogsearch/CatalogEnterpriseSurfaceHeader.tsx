@@ -16,6 +16,7 @@ export function CatalogEnterpriseSurfaceHeader({
 }) {
   return (
     <ProductPageHeader
+      eyebrow={t("catalog.page.eyebrow")}
       title={t("catalog-search.page.title")}
       extra={
         model.intent === "ai-fallback" ? (

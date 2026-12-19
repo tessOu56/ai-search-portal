@@ -71,7 +71,7 @@ export function InsightChart({ type, data }: InsightChartProps) {
         minHeight={1}
       >
         <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
+          <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
           <XAxis dataKey="label" />
           <YAxis />
           <Tooltip />
@@ -90,8 +90,15 @@ export function InsightChart({ type, data }: InsightChartProps) {
   return (
     <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
       <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="label" />
+        <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+        <XAxis
+          dataKey="label"
+          interval={0}
+          angle={-28}
+          textAnchor="end"
+          height={52}
+          tick={{ fontSize: 11 }}
+        />
         <YAxis />
         <Tooltip />
         <Bar dataKey="value" radius={[4, 4, 0, 0]}>

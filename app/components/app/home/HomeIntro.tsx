@@ -56,13 +56,16 @@ export function HomeIntro() {
         <p className="mb-space-16 max-w-xl text-type-16 leading-body text-muted-foreground">
           {t("home.section.how.desc")}
         </p>
-        <ol className="max-w-xl space-y-stack">
-          {STEPS.map((step) => (
-            <li key={step.title}>
+        <ol className="gap-space-24 grid md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="border-t border-border pt-space-16">
+              <p className="mb-space-8 font-mono text-type-12 text-muted-foreground">
+                {String(index + 1).padStart(2, "0")}
+              </p>
               <p className="text-type-16 font-medium text-foreground">
                 {t(step.title)}
               </p>
-              <p className="text-type-14 leading-body text-muted-foreground">
+              <p className="mt-space-4 text-type-14 leading-body text-muted-foreground">
                 {t(step.desc)}
               </p>
             </li>

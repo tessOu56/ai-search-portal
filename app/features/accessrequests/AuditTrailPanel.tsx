@@ -37,10 +37,10 @@ export function AuditTrailPanel({
     <div className="space-y-section-dense" data-surface="product">
       <header className="flex flex-wrap items-end justify-between gap-stack">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
+          <h1 className="font-display text-type-32 font-medium tracking-tight">
             {t("audit.page.title")}
           </h1>
-          <p className="mt-space-4 text-sm text-muted-foreground">
+          <p className="mt-space-8 text-type-14 text-muted-foreground">
             {t("audit.page.lead")}
           </p>
         </div>
