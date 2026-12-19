@@ -309,6 +309,7 @@ export type {
 export {
   parsePlinthProductsPackFile,
   PLINTH_MIRROR_ACCEPTANCE_PRODUCT_ID,
+  PLINTH_PRODUCT_DEEPLINK_ACCEPTANCE_ID,
   plinthProductAvailabilitySchema,
   plinthProductMirrorSchema,
   plinthProductsFileSchema,

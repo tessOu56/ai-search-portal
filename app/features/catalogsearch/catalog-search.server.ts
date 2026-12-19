@@ -20,6 +20,10 @@ import type {
   CatalogSearchIntent,
   CatalogSearchViewModel,
 } from "./catalog-search.types";
+import {
+  mapPlinthProductToCatalogRow,
+  resolvePlinthProductDeepLink,
+} from "./catalog-search-plinth-product.server";
 import { resolveEnterpriseCatalogState } from "./enterprise-catalog-state";
 
 const PAGE_SIZE = 5;
@@ -60,6 +64,9 @@ export type CatalogSearchParams = {
   /** Empty-query public browse from Plinth market / embed (show mirrored products). */
   plinthPublicBrowse?: boolean;
   scopePublic?: boolean;
+  /** Canonical Plinth product id from `?productId=` (cross-site deep link). */
+  productId?: string;
+  plinthSource?: string;
 };
 
 function filterPlaceholderRows(
@@ -368,35 +375,45 @@ function mapPlinthProductsToRows(
     limit: 20,
     browseAllWhenEmpty: params.plinthPublicBrowse === true,
   });
-  return plinthMatches.map((product) => ({
-    id: `plinth-${product.id}`,
-    name: product.titleZh,
-    description: product.summaryZh,
-    itemType: "product",
-    source: "plinth" as const,
-    shopHref: resolvePlinthStorefrontWorksUrl(product),
-    facets: {
-      materials: product.materials,
-      techniques: [],
-      standards: product.standards,
-      productTypes: [product.productType],
-      auctionEligible: product.auctionEligible,
-      classification: product.auctionEligible ? "auction" : "commerce",
-    },
-    classification: "public",
-    updatedAt: product.updatedAt,
-  }));
+  return plinthMatches.map((product) =>
+    mapPlinthProductToCatalogRow(packId, product)
+  );
 }
 
 function getPlinthPublicCatalogSearchViewModel(
   trimmedQuery: string,
   params: CatalogSearchParams & { page: number; packId: string }
 ): CatalogSearchViewModel {
-  const plinthRows = mapPlinthProductsToRows(
-    params.packId,
-    trimmedQuery,
-    params
-  );
+  const productId = params.productId?.trim();
+  let plinthRows: CatalogApiRow[];
+  let plinthProductDeepLink: CatalogSearchViewModel["plinthProductDeepLink"];
+
+  if (productId) {
+    const deepLink = resolvePlinthProductDeepLink(params.packId, productId, {
+      source: params.plinthSource,
+    });
+    if (deepLink.status === "resolved") {
+      plinthRows = [
+        mapPlinthProductToCatalogRow(params.packId, deepLink.product),
+      ];
+      plinthProductDeepLink = {
+        productId: deepLink.productId,
+        source: deepLink.source,
+        status: "resolved",
+        storefrontWorksUrl: resolvePlinthStorefrontWorksUrl(deepLink.product),
+      };
+    } else {
+      plinthRows = [];
+      plinthProductDeepLink = {
+        productId: deepLink.productId,
+        source: deepLink.source,
+        status: "unsynced",
+        storefrontWorksUrl: deepLink.storefrontWorksUrl,
+      };
+    }
+  } else {
+    plinthRows = mapPlinthProductsToRows(params.packId, trimmedQuery, params);
+  }
   const contentRoot = resolveContentRoot();
   const plinthMirrorProvenance =
     loadPackPlinthMirrorProvenance(params.packId, contentRoot) ?? undefined;
@@ -431,5 +448,6 @@ function getPlinthPublicCatalogSearchViewModel(
     packId: params.packId,
     scopePublic: true,
     plinthMirrorProvenance,
+    plinthProductDeepLink,
   };
 }

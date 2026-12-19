@@ -1,3 +1,4 @@
+import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
 import { Composer } from "~/components/shared/chat/Composer";
 import { useI18n } from "~/shared/i18n/context";
 
@@ -37,6 +38,7 @@ export function HomeAskPanel({ className, onSubmit }: HomeAskPanelProps) {
         hints={hints}
         suggestions={suggestions}
       />
+      <GuestCatalogAiBoundaryHint />
     </div>
   );
 }

@@ -229,9 +229,17 @@ flowchart LR
 
 ## 4.2 Plinth 公開索引與搜尋
 
-- **語料**：`content/context-packs/metalcraft-studio/plinth-products.json`（`pnpm run sync:metalcraft-plinth-products` / `prebuild`）。
+- **語料**：`content/context-packs/metalcraft-studio/plinth-products.json`（`pnpm run sync:metalcraft-plinth-products` / `prebuild`）；來源快照 `content/vendor/metalcraft-public-product-catalog.snapshot.json`（含跨站驗收品 `prod-phy-18` 鹽埕碼頭錘紋戒）。
 - **`scope=public`**：`getCatalogSearchViewModel` → `getPlinthPublicCatalogSearchViewModel`，僅 Plinth mirror 列；關鍵字含 `925`、`ring`、CJK 品名（如 `摺紋純銀戒指`）。
-- **驗收查詢**（Vitest + Playwright）：`ring`、`925`、`摺紋純銀戒指` 各 ≥1 Plinth 結果且 `shopHref` 含 `/works/`。
+- **`?productId=` 契約**（Plinth / storefront 深鏈，優先於 `q` 關鍵字拼接）：
+  - 路由：`/catalog-search`、`/en/search`、`/embed/search`（loader 共用 `parseCatalogSearchRequest`）。
+  - 參數：`productId=<canonical id>`；可選 `source=plinth`、`scope=public`、`pack=metalcraft-studio`。
+  - 解析：`resolvePlinthProductDeepLink` → `getPlinthProductById`；命中時單列結果 + `plinthProductDeepLink.status=resolved`。
+  - **未同步 fallback**：ID 不在 mirror 時 `status=unsynced`，UI `data-testid=plinth-product-unsynced-notice`（明示 ID 未進公開資料集）+ 回 Plinth `/works/{id}` +「瀏覽公開目錄」—**不**顯示泛用「無符合商品」橫幅。
+  - URL 建構：`buildCatalogSearchUrl({ productId, source, scope: 'public' })`；對外範例 `buildPortalPublicSearchUrl`（`app/shared/services/plinth-storefront-search.ts`）。
+- **訪客 / AI 邊界 microcopy**：未登入時於首頁 Ask、聊天 Composer、目錄搜尋表單下顯示 `guest.boundary.catalogAi`（含 `guest-boundary-demo-login` 連至 `/login?next=`）。
+- **驗收**（Vitest + Playwright）：`ring`、`925`、`摺紋純銀戒指`；`?source=plinth&productId=prod-phy-18`；`productId=non-existent-id` unsynced；E2E `e2e/guest-boundary-hint.spec.ts`。
+- **除錯**：確認 `pnpm run check:metalcraft-plinth-products`；比對 `plinth-products.json` 是否含目標 `id`；無則更新 vendor 快照後 `pnpm run sync:metalcraft-plinth-products`。深鏈僅帶 `productId` 時勿依賴 `q` 是否含品名。
 
 ## 4.3 示範登入角色落地
 

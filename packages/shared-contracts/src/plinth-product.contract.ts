@@ -51,6 +51,9 @@ export type PlinthProductMirrorContract = z.infer<
 /** Stable acceptance id for Plinth public catalog mirror checks. */
 export const PLINTH_MIRROR_ACCEPTANCE_PRODUCT_ID = "prod-mat-2";
 
+/** Cross-site deep link acceptance — Plinth → portal `?productId=`. */
+export const PLINTH_PRODUCT_DEEPLINK_ACCEPTANCE_ID = "prod-phy-18";
+
 export const plinthProductsProvenanceSchema = z.object({
   /** Path to the public catalog snapshot used for this mirror (relative or absolute). */
   sourcePath: z.string().min(1),

@@ -95,6 +95,13 @@ export type CatalogSearchViewModel = {
   scopePublic?: boolean;
   /** Provenance for the mirrored Plinth product index (scope=public / metalcraft pack). */
   plinthMirrorProvenance?: PlinthProductsProvenance;
+  /** Canonical `?productId=` deep link from Plinth (resolved or unsynced). */
+  plinthProductDeepLink?: {
+    productId: string;
+    source?: string;
+    status: "resolved" | "unsynced";
+    storefrontWorksUrl?: string;
+  };
   /** Primary enterprise catalog outcome when structured assets are absent. */
   enterpriseCatalogState?: EnterpriseCatalogState | null;
 };

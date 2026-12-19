@@ -87,6 +87,19 @@ describe("buildCatalogSearchUrl (URL contract)", () => {
     expect(sp.get("page")).toBe("3");
   });
 
+  it("carries Plinth productId deep link params", () => {
+    expect(
+      buildCatalogSearchUrl({
+        scope: "public",
+        pack: "metalcraft-studio",
+        productId: "prod-phy-18",
+        source: "plinth",
+      })
+    ).toBe(
+      `${CATALOG_PATH}?pack=metalcraft-studio&scope=public&productId=prod-phy-18&source=plinth`
+    );
+  });
+
   it("honors dictionary basePath without leaking page=1", () => {
     expect(buildCatalogSearchUrl({ q: "silver" }, DICTIONARY_PATH)).toBe(
       `${DICTIONARY_PATH}?q=silver`
