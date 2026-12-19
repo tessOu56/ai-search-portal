@@ -6,7 +6,7 @@ import {
   getCatalogSearchViewModel,
   withEnterpriseCatalogState,
 } from "~/features/catalogsearch/catalog-search.server";
-import type { CatalogSearchIntent } from "~/features/catalogsearch/catalog-search.types";
+import { parseCatalogSearchRequest } from "~/features/catalogsearch/catalog-search-request.server";
 import { catalogTransparencyFromRequest } from "~/services/catalog-transparency.server";
 import { parsePackIdFromRequest } from "~/services/context-pack.server";
 import {
@@ -21,22 +21,17 @@ import { parseIndustryFacetsFromSearchParams } from "~/shared/utils/industry-fac
 /** Lightweight embed surface — no app chrome; safe for iframe from storefront / events. */
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const query = url.searchParams.get("q") ?? "";
-  const type = url.searchParams.get("type") ?? undefined;
+  const { query, type, page, intent, productId, plinthSource } =
+    parseCatalogSearchRequest(url.searchParams);
   const { material, standard, productType, auctionEligible, facetWarning } =
     parseIndustryFacetsFromSearchParams(url.searchParams);
-  const page = Number(url.searchParams.get("page") ?? "1");
-  const intentParam = url.searchParams.get("intent");
-  const intent: CatalogSearchIntent | undefined =
-    intentParam === "ai-fallback" || intentParam === "manual"
-      ? intentParam
-      : undefined;
   const packId = parsePackIdFromRequest(request);
   const scopeClassifications = resolveScopeClassificationsFromRequest(request);
   const scopePublic =
     url.searchParams.get("scope")?.trim().toLowerCase() === "public";
   const plinthPublicBrowse =
     !query.trim() &&
+    !productId &&
     packId === "metalcraft-studio" &&
     (scopePublic || isEmbedFriendlyRequest(request));
   const locale = await getLocale(request);
@@ -64,6 +59,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         scopeClassifications,
         plinthPublicBrowse,
         scopePublic: scopePublic || undefined,
+        productId,
+        plinthSource,
       }),
       {
         packId,

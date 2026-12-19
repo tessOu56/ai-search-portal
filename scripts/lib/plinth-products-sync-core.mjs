@@ -29,10 +29,13 @@ const TITLE_EN = {
   "prod-tool-1": "Bench Hammer Set (three-piece)",
   "prod-venue-1": "Forge Bench Rental (half day)",
   "prod-phy-2": "Tidal Copper Cuff (unique lot)",
-  "prod-mat-3": "925 Sterling Silver Wire 0.8mm × 2m",
-  "prod-phy-3": "Hammered Band Ring",
-  "prod-exp-2": "Copper Forging Taster",
-  "prod-mat-copper": "Copper Sheet 8×8 cm",
+  "prod-phy-3": "Lava Texture Silver Pendant",
+  "prod-phy-4": "Morning Mist Earrings (unique lot)",
+  "prod-phy-5": "Pier Forged Brooch",
+  "prod-phy-6": "Basalt Texture Copper Paperweight",
+  "prod-phy-7": "Sea Salt Sterling Bracelet",
+  "prod-phy-18": "Yancheng Pier Hammer-Texture Sterling Ring",
+  "prod-mat-3": "Copper Sheet 8×8 cm",
   "prod-tool-2": "Jeweler's Saw Frame and Blades",
 };
 
@@ -46,6 +49,8 @@ const SUMMARY_EN = {
   "prod-venue-1":
     "Basic tools and safety briefing; bring your own material or buy on site.",
   "prod-phy-2": "Auction highlight with hammered surface; optional patina.",
+  "prod-phy-18":
+    "Sterling ring inspired by Yancheng Pier with hammered facets and matte finish.",
 };
 
 export function resolvePublicCatalogSource({

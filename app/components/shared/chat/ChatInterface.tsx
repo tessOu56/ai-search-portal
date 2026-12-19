@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { useRouteLoaderData } from "react-router";
 
+import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
 import { AssistantTurn } from "~/components/shared/chat/AssistantTurn";
 import { readChatStreamTimeoutMs } from "~/components/shared/chat/chat-stream-env";
 import { Composer } from "~/components/shared/chat/Composer";
@@ -93,6 +95,21 @@ type ChatInterfaceProps = {
   onPendingQueryConsumed?: () => void;
   onAgentModeChange?: (mode: AgentMode) => void;
 };
+
+function ChatComposerBoundaryHint({ t }: { t: (key: string) => string }) {
+  const root = useRouteLoaderData("root") as
+    { sessionAuthRole?: "requester" | "reviewer" | "admin" | null } | undefined;
+  if (!root?.sessionAuthRole) {
+    return (
+      <GuestCatalogAiBoundaryHint className="text-type-12 text-muted-foreground" />
+    );
+  }
+  return (
+    <p id="chat-composer-hint" className="text-type-12 text-muted-foreground">
+      {t("chat.hint")}
+    </p>
+  );
+}
 
 export function ChatInterface({
   pendingQuery = null,
@@ -396,12 +413,7 @@ export function ChatInterface({
       </div>
       <div className="bg-background/80 border-t border-border p-space-16 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-space-8">
-          <p
-            id="chat-composer-hint"
-            className="text-type-12 text-muted-foreground"
-          >
-            {t("chat.hint")}
-          </p>
+          <ChatComposerBoundaryHint t={t} />
           <Composer
             onSubmit={submitQuery}
             disabled={isStreaming}

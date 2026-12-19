@@ -134,6 +134,36 @@ test.describe("catalog search journey", () => {
     });
   });
 
+  test("Plinth productId deep link resolves prod-phy-18", async ({ page }) => {
+    await page.goto(
+      `${CATALOG}?source=plinth&productId=prod-phy-18&scope=public&pack=metalcraft-studio`,
+      { waitUntil: WAIT_DOM }
+    );
+    await expect(
+      page.getByTestId("catalog-plinth-shop-plinth-prod-phy-18")
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(
+      page.getByTestId("catalog-plinth-shop-plinth-prod-phy-18")
+    ).toHaveAttribute("href", /\/works\/prod-phy-18/);
+  });
+
+  test("unknown Plinth productId shows unsynced notice", async ({ page }) => {
+    await page.goto(
+      `${CATALOG}?source=plinth&productId=non-existent-id&scope=public&pack=metalcraft-studio`,
+      { waitUntil: WAIT_DOM }
+    );
+    await expect(
+      page.getByTestId("plinth-product-unsynced-notice")
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("plinth-public-not-found")).toHaveCount(0);
+    await expect(
+      page.getByTestId("plinth-unsynced-back-plinth")
+    ).toHaveAttribute("href", /\/works\/non-existent-id/);
+    await expect(
+      page.getByTestId("plinth-unsynced-browse-catalog")
+    ).toBeVisible();
+  });
+
   test("embed-style public entry shows Plinth catalog without query", async ({
     page,
   }) => {

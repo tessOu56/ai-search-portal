@@ -1,5 +1,6 @@
 import { Link, useNavigation } from "react-router";
 
+import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
 import { FacetChip } from "~/components/shared/product/FacetChip";
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
 import { ProductResultsShell } from "~/components/shared/product/ProductResultsShell";
@@ -364,6 +365,20 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
         {model.scopePublic ? (
           <input type="hidden" name="scope" value="public" />
         ) : null}
+        {model.plinthProductDeepLink?.productId ? (
+          <input
+            type="hidden"
+            name="productId"
+            value={model.plinthProductDeepLink.productId}
+          />
+        ) : null}
+        {model.plinthProductDeepLink?.source ? (
+          <input
+            type="hidden"
+            name="source"
+            value={model.plinthProductDeepLink.source}
+          />
+        ) : null}
         <Input
           name="q"
           defaultValue={model.query}
@@ -379,6 +394,7 @@ function CatalogSearchForm({ model }: { model: CatalogSearchViewModel }) {
           {t("catalog.search.submit")}
         </Button>
       </form>
+      <GuestCatalogAiBoundaryHint className="px-space-4 text-type-12 leading-snug text-muted-foreground" />
     </Toolbar>
   );
 }
@@ -498,10 +514,58 @@ function PlinthPublicNoMatchBanner({
   t: (key: string, vars?: Record<string, string>) => string;
 }) {
   if (!model.scopePublic || !model.query.trim()) return null;
+  if (model.plinthProductDeepLink?.status === "unsynced") return null;
+  if (model.plinthProductDeepLink?.status === "resolved") return null;
   if ((model.sourceCounts?.plinth ?? 0) > 0) return null;
   return (
     <Callout tone="info" role="status" data-testid="plinth-public-not-found">
       {t("catalog.plinth.match.notFound", { query: model.query })}
+    </Callout>
+  );
+}
+
+function PlinthUnsyncedProductNotice({
+  model,
+  t,
+}: {
+  model: CatalogSearchViewModel;
+  t: (key: string, vars?: Record<string, string>) => string;
+}) {
+  const deepLink = model.plinthProductDeepLink;
+  if (deepLink?.status !== "unsynced" || !deepLink.storefrontWorksUrl) {
+    return null;
+  }
+  const browseHref = buildCatalogSearchUrl({
+    q: "",
+    pack: model.packId,
+    scope: "public",
+  });
+  return (
+    <Callout
+      tone="warning"
+      role="status"
+      data-testid="plinth-product-unsynced-notice"
+    >
+      <p className="text-type-14">
+        {t("catalog.plinth.unsynced.body", { productId: deepLink.productId })}
+      </p>
+      <div className="mt-space-12 flex flex-col gap-space-8 sm:flex-row sm:flex-wrap">
+        <Button asChild size="sm" data-testid="plinth-unsynced-back-plinth">
+          <a href={deepLink.storefrontWorksUrl} rel="noopener noreferrer">
+            {t("catalog.plinth.unsynced.backToPlinth")}
+          </a>
+        </Button>
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          data-testid="plinth-unsynced-browse-catalog"
+        >
+          <Link to={browseHref}>
+            {t("catalog.plinth.unsynced.browseCatalog")}
+          </Link>
+        </Button>
+      </div>
     </Callout>
   );
 }
@@ -693,6 +757,7 @@ function PlinthPublicCatalogSearchPanel({
       ) : (
         <PlinthPublicNoMatchBanner model={model} t={t} />
       )}
+      <PlinthUnsyncedProductNotice model={model} t={t} />
       <div
         className="flex flex-col gap-space-8"
         data-testid="catalog-search-filters"
@@ -705,8 +770,18 @@ function PlinthPublicCatalogSearchPanel({
         isEmpty={assetRows.length === 0}
         loadingLabel={t("results.loading")}
         skeletonRows={3}
-        emptyMessage={t("catalog.plinth.empty.message")}
-        emptyAction={<CatalogEmptyAction model={model} />}
+        emptyMessage={
+          model.plinthProductDeepLink?.status === "unsynced"
+            ? t("catalog.plinth.unsynced.title", {
+                productId: model.plinthProductDeepLink.productId,
+              })
+            : t("catalog.plinth.empty.message")
+        }
+        emptyAction={
+          model.plinthProductDeepLink?.status === "unsynced" ? null : (
+            <CatalogEmptyAction model={model} />
+          )
+        }
         pagination={
           <ResultsPagination
             page={pagination.page}

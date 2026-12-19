@@ -6,6 +6,11 @@ import { getCatalogSearchPlaceholder } from "./catalog-search.server";
 import { CatalogSearchPanel } from "./CatalogSearchPanel";
 
 vi.mock("react-router", () => ({
+  useLocation: () => ({ pathname: "/catalog-search", search: "" }),
+  useRouteLoaderData: () => ({
+    demoLoginEnabled: true,
+    sessionAuthRole: null,
+  }),
   Link: ({
     to,
     children,

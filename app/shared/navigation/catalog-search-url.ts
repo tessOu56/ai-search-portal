@@ -32,12 +32,15 @@ export type CatalogSearchUrlParams = {
   auctionEligible?: boolean;
   /** Forces public-tier visibility (anonymous-safe embed deep links). */
   scope?: "public";
+  /** Canonical Plinth product id (`?productId=`). */
+  productId?: string;
+  /** Provenance marker from storefront (e.g. `plinth`). */
+  source?: string;
 };
 
-export function buildCatalogSearchUrl(
-  params: CatalogSearchUrlParams = {},
-  basePath = "/catalog-search"
-): string {
+function catalogSearchParamsToQuery(
+  params: CatalogSearchUrlParams
+): URLSearchParams {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
   if (params.type) sp.set("type", params.type);
@@ -48,9 +51,18 @@ export function buildCatalogSearchUrl(
   if (params.productType) sp.set("productType", params.productType);
   if (params.auctionEligible) sp.set("auctionEligible", "true");
   if (params.scope === "public") sp.set("scope", "public");
+  if (params.productId) sp.set("productId", params.productId);
+  if (params.source) sp.set("source", params.source);
   if (params.page !== undefined && params.page > 1) {
     sp.set("page", String(params.page));
   }
-  const qs = sp.toString();
+  return sp;
+}
+
+export function buildCatalogSearchUrl(
+  params: CatalogSearchUrlParams = {},
+  basePath = "/catalog-search"
+): string {
+  const qs = catalogSearchParamsToQuery(params).toString();
   return qs ? `${basePath}?${qs}` : basePath;
 }

@@ -210,6 +210,22 @@
       "standards": []
     },
     {
+      "id": "prod-phy-18",
+      "slug": "yancheng-pier-hammer-ring",
+      "studioId": "studio-1",
+      "designerId": "designer-2",
+      "productType": "physical",
+      "title": "鹽埕碼頭錘紋戒",
+      "summary": "鹽埕碼頭靈感錘紋純銀戒指，保留手工捶痕與霧面質感。",
+      "heroImageUrl": "/images/seed/prod-phy-1-hero.jpg",
+      "price": 4800,
+      "currency": "TWD",
+      "auctionEligible": false,
+      "stock": 6,
+      "materials": ["sterling_silver"],
+      "standards": ["925"]
+    },
+    {
       "id": "prod-tool-2",
       "slug": "jewelers-saw-frame",
       "studioId": "studio-1",

@@ -4,6 +4,7 @@ import { getCatalogSearchViewModel } from "~/features/catalogsearch/catalog-sear
 
 import { searchPackPlinthProducts } from "./plinth-products.server";
 import {
+  buildPortalPublicSearchUrl,
   expectedStorefrontProductPath,
   parsePlinthPortalSearchUrl,
   STOREFRONT_PRODUCT_PAGE_PORTAL_SEARCH_EXAMPLE,
@@ -27,8 +28,8 @@ describe("Plinth storefront → portal search URL", () => {
     const parsed = parsePlinthPortalSearchUrl(
       STOREFRONT_PRODUCT_PAGE_PORTAL_SEARCH_EXAMPLE
     );
-    if (!parsed) {
-      throw new Error("expected parsed storefront URL");
+    if (!parsed?.q) {
+      throw new Error("expected parsed storefront URL with q");
     }
     const plinthHits = searchPackPlinthProducts(METALCRAFT_PACK, parsed.q, {
       limit: 20,
@@ -67,13 +68,34 @@ describe("Plinth storefront → portal search URL", () => {
     );
   });
 
+  it("parses canonical productId deep link without q", () => {
+    const href = buildPortalPublicSearchUrl({
+      productId: "prod-phy-18",
+      source: "plinth",
+      pack: "metalcraft-studio",
+    });
+    const parsed = parsePlinthPortalSearchUrl(href);
+    expect(parsed?.productId).toBe("prod-phy-18");
+    expect(parsed?.source).toBe("plinth");
+    expect(parsed?.scope).toBe("public");
+    const model = getCatalogSearchViewModel("", {
+      packId: METALCRAFT_PACK,
+      scopePublic: true,
+      scopeClassifications: ["public"],
+      productId: parsed?.productId,
+      plinthSource: parsed?.source,
+    });
+    expect(model.sourceCounts?.plinth).toBe(1);
+    expect(model.results[0]?.id).toBe("plinth-prod-phy-18");
+  });
+
   it("parses storefront marketplace entry query", () => {
     const href =
       "https://ai.tess-portfolio.workers.dev/en/search?q=Metalcraft+studios+and+techniques&scope=public";
     const parsed = parsePlinthPortalSearchUrl(href);
     expect(parsed?.q).toBe("Metalcraft studios and techniques");
-    if (!parsed) {
-      throw new Error("expected parsed marketplace URL");
+    if (!parsed?.q) {
+      throw new Error("expected parsed marketplace URL with q");
     }
     const model = getCatalogSearchViewModel(parsed.q, {
       packId: METALCRAFT_PACK,

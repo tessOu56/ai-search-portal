@@ -5,6 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import { HomeLanding } from "./HomeLanding";
 
 vi.mock("react-router", () => ({
+  useLocation: () => ({ pathname: "/", search: "" }),
+  useRouteLoaderData: () => ({
+    demoLoginEnabled: true,
+    sessionAuthRole: null,
+  }),
   Link: ({
     to,
     children,
