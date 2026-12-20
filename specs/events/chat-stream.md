@@ -4,6 +4,8 @@
 
 ## 穩定層（對 `/api/chat`）
 
+Query：`q`（必填）；`sessionId`、`requestId`、`locale`（選填）。`locale` 為 `zh-TW` 或 `en`，用來讓離線回覆跟發問頁的介面語言一致。未帶時，若 `Referer` 是行銷頁路徑則跟該路徑語言，否則沿用既有 locale 解析。
+
 | event     | data 型式 | 說明                                                                                  |
 | --------- | --------- | ------------------------------------------------------------------------------------- |
 | `meta`    | JSON      | `query`, `summary`, `confidence`, 可選 `traceId`                                      |

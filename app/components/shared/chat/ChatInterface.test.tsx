@@ -167,6 +167,7 @@ describe("ChatInterface SSE lifecycle", () => {
     });
     const stream = openStream();
     expect(stream.url).toContain("/api/chat?q=");
+    expect(stream.url).toContain("locale=en");
 
     act(() => {
       stream.emit(

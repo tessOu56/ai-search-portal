@@ -100,6 +100,7 @@ export function apiChatQuery(
     sessionId?: string;
     pack?: string;
     task?: string;
+    locale?: "zh-TW" | "en";
   }
 ) {
   const sp = new URLSearchParams();
@@ -108,6 +109,7 @@ export function apiChatQuery(
   if (options?.requestId) sp.set("requestId", options.requestId);
   if (options?.pack) sp.set("pack", options.pack);
   if (options?.task) sp.set("task", options.task);
+  if (options?.locale) sp.set("locale", options.locale);
   return `${API_CHAT}?${sp.toString()}`;
 }
 

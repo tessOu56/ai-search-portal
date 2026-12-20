@@ -89,7 +89,10 @@ test.describe("live Metalcraft tester scenarios", () => {
     await askInChat(page, "昨天有幾筆訂單");
     shots.push(await screenshotStep(page, "b-chat-zhtw-orders-yesterday"));
     const zhTurn = await page.getByTestId("assistant-turn").first().innerText();
-    const zhPass = /資料倉|指標|示範/.test(zhTurn) && /訂單/.test(zhTurn);
+    const zhPass =
+      /每日訂單摘要/.test(zhTurn) &&
+      /即時/.test(zhTurn) &&
+      !/fact_orders/.test(zhTurn);
 
     await page.goto("/en", { waitUntil: "domcontentloaded" });
     await waitForHydration(page);
@@ -97,7 +100,8 @@ test.describe("live Metalcraft tester scenarios", () => {
     shots.push(await screenshotStep(page, "b-chat-en-orders-yesterday"));
     const enTurn = await page.getByTestId("assistant-turn").first().innerText();
     const enPass =
-      /catalog|warehouse|metric|sample|does not query/i.test(enTurn) &&
+      /Daily Orders Summary/i.test(enTurn) &&
+      /live/i.test(enTurn) &&
       /orders/i.test(enTurn);
 
     const pass = zhPass && enPass;

@@ -242,7 +242,7 @@
   "catalog.results.prev": "上一頁",
   "catalog.results.next": "下一頁",
   "catalog.results.empty": "沒有符合的資產或目錄列。",
-  "catalog.results.rowHint": "點名稱開啟詳情。同一列的篩選標籤會改搜尋；其他欄位不會開啟詳情。",
+  "catalog.results.rowHint": "點名稱或說明開啟詳情。同一列的篩選標籤會改搜尋。",
   "catalog.plinth.page.lead": "搜尋匿名訪客可瀏覽的 Plinth 市集商品鏡像。",
   "catalog.plinth.results.title": "Plinth 商品",
   "catalog.plinth.search.placeholder": "925、銀線、鍛造…",

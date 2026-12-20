@@ -4,6 +4,7 @@ import { buildLuiResponse } from "./lui-mock.js";
 import type { LocalDoc } from "./rag/local-store.js";
 
 const PACK_ID = "metalcraft-studio";
+const DAILY_ORDERS_SUMMARY_PATH = "/metadata/agg-daily-orders-summary";
 
 describe("buildLuiResponse source citation (T-2026-071)", () => {
   it("propagates a glossary hit's `source` onto the matching LuiSource", () => {
@@ -150,13 +151,13 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.answer).toMatch(/即時訂單筆數/);
     expect(response.answer).not.toMatch(/GET \/api\/v2\/orders/);
     expect(response.sources[0]?.url).toContain(
-      "/metadata/agg-daily-orders-summary"
+      DAILY_ORDERS_SUMMARY_PATH
     );
     expect(response.sources[0]?.url).toContain(
       `catQ=${encodeURIComponent("我要做每日訂單報表")}`
     );
     expect(response.nextActions?.[0]?.href).toContain(
-      "/metadata/agg-daily-orders-summary"
+      DAILY_ORDERS_SUMMARY_PATH
     );
   });
 
@@ -165,17 +166,29 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
       packId: PACK_ID,
       locale: "zh-TW",
     });
-    expect(response.answer).toMatch(/資料倉|指標/);
-    expect(response.answer).toMatch(/訂單/);
+    expect(response.answer).toMatch(/每日訂單摘要/);
+    expect(response.answer).toMatch(/即時筆數/);
+    expect(response.answer).toMatch(/逐筆/);
     expect(response.answer).not.toMatch(/does not query live warehouse/i);
-    expect(response.nextActions?.[0]?.label).toMatch(/每日訂單/);
+    expect(response.answer).not.toMatch(/fact_orders/);
+    expect(response.sources[0]?.url).toContain(
+      DAILY_ORDERS_SUMMARY_PATH
+    );
+    expect(response.nextActions?.[0]?.label).toMatch(/每日訂單摘要/);
+    expect(response.nextActions?.[0]?.href).toContain(
+      DAILY_ORDERS_SUMMARY_PATH
+    );
   });
 
   it("keeps the English daily-orders fixture when locale is omitted", () => {
     const response = buildLuiResponse("how many orders yesterday", {
       packId: PACK_ID,
     });
-    expect(response.answer).toMatch(/does not query|orders yesterday/i);
+    expect(response.answer).toMatch(/Daily Orders Summary/);
+    expect(response.answer).toMatch(/live total/i);
+    expect(response.sources[0]?.url).toContain(
+      DAILY_ORDERS_SUMMARY_PATH
+    );
   });
 
   it("answers PII sample with assets and required access in English", () => {

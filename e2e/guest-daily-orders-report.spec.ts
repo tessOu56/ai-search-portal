@@ -52,7 +52,9 @@ test.describe("guest daily-orders report journey", () => {
       "catalog-result-name-agg-daily-orders-summary"
     );
     await expect(aggregate).toBeVisible({ timeout: 60_000 });
-    await aggregate.click();
+    await page
+      .getByTestId("catalog-result-description-agg-daily-orders-summary")
+      .click();
     await expect(page).toHaveURL(/agg-daily-orders-summary/);
     expectSearchParam(page, "catQ", REPORT_QUESTION);
     const profile = page.getByTestId("aggregate-catalog-profile");
@@ -102,6 +104,35 @@ test.describe("guest daily-orders report journey", () => {
     ).toBeVisible({ timeout: 60_000 });
   });
 
+  test("yesterday order count answers in Traditional Chinese with the aggregate first", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ locale: "en-US" });
+    const page = await context.newPage();
+    const question = "昨天有幾筆訂單？";
+    await page.goto(
+      `/?q=${encodeURIComponent(question)}&${PACK}&task=daily-orders`,
+      { waitUntil: WAIT }
+    );
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-TW");
+    await expect(page.getByTestId("chat-login-required")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByText("連線中斷")).toHaveCount(0);
+    await page.getByTestId("demo-login-chat-cta").click();
+    await page.getByTestId("demo-login-requester").click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("q"))
+      .toBe(question);
+    const answer = page.getByTestId("assistant-turn");
+    await expect(answer).toBeVisible({ timeout: 45_000 });
+    await expect(answer).toContainText("每日訂單摘要");
+    await expect(answer).toContainText(/即時/);
+    await expect(answer).not.toContainText("does not query");
+    await expect(answer).not.toContainText("fact_orders");
+    await context.close();
+  });
+
   test("demo login returns to the same report question", async ({ page }) => {
     await page.goto(
       `/?q=${encodeURIComponent(REPORT_QUESTION)}&${PACK}&task=daily-orders`,
@@ -142,6 +173,13 @@ test.describe("guest daily-orders report journey", () => {
       waitUntil: WAIT,
     });
     await expectOnlyVerdict(page, "catalog-verdict-empty");
+
+    await page.goto(
+      `/catalog-search?q=lunar_invoice_shadow_742&${PACK}&task=daily-orders`,
+      { waitUntil: WAIT }
+    );
+    await expectOnlyVerdict(page, "catalog-verdict-empty");
+    await expect(page.getByTestId("catalog-recommended-result")).toHaveCount(0);
   });
 
   test("requester can open an application path and reviewer can open the queue", async ({

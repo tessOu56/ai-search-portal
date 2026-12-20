@@ -130,7 +130,7 @@ export function ChatInterface({
   onPendingQueryConsumed,
   onAgentModeChange,
 }: ChatInterfaceProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const root = useRouteLoaderData("root") as RootChatAuth | undefined;
   const signedIn = Boolean(root?.sessionAuthRole);
   const demoLoginEnabled = Boolean(root?.demoLoginEnabled);
@@ -266,6 +266,7 @@ export function ChatInterface({
           requestId: chatRequestId,
           pack: chatPack,
           task: chatTask,
+          locale,
         })
       );
       streamRef.current = stream;

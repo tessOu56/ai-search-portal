@@ -18,7 +18,25 @@ import {
   requirePrincipal,
 } from "~/services/route-guard.server";
 import { resolveScopeClassificationsFromRequest } from "~/services/scope-param.server";
-import { getLocale } from "~/shared/i18n";
+import { getLocale, type Locale } from "~/shared/i18n";
+import { localeForMarketingPath } from "~/shared/locale-path";
+
+async function resolveChatLocale(
+  request: Request,
+  explicit: Locale | undefined
+): Promise<Locale> {
+  if (explicit) return explicit;
+  const referer = request.headers.get("Referer");
+  if (referer) {
+    try {
+      const fromPath = localeForMarketingPath(new URL(referer).pathname);
+      if (fromPath) return fromPath;
+    } catch {
+      // Ignore a malformed Referer and keep the request locale.
+    }
+  }
+  return getLocale(request);
+}
 
 const STABLE_FAILURE = {
   message: "Chat temporarily unavailable. Please try again.",
@@ -57,6 +75,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     q: url.searchParams.get("q") ?? "",
     sessionId: url.searchParams.get("sessionId") ?? undefined,
     requestId: url.searchParams.get("requestId") ?? undefined,
+    locale: url.searchParams.get("locale") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -69,7 +88,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     query: parsed.success ? parsed.data.requestId : undefined,
   });
   const agentBaseUrl = resolveAgentRuntimeUrl();
-  const locale = await getLocale(request);
+  const locale = await resolveChatLocale(request, parsed.data.locale);
   const journeyTask = url.searchParams.get("task")?.trim() || undefined;
   const packId = resolveChatPackId(request, url, parsed.data.q, journeyTask);
   const scopeClassifications = resolveScopeClassificationsFromRequest(
@@ -100,6 +119,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
               sessionId: parsed.data.sessionId,
               traceId,
               requestId,
+              locale,
               traceparent: request.headers.get("traceparent") ?? undefined,
               signal: request.signal,
               send: stableSend,

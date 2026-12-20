@@ -533,66 +533,55 @@ function buildQueryAwareFixture(
   }
 
   if (isDataValueQuestion(query)) {
+    const href = dailyOrdersAggregateHref(packId, query);
     return {
       summary: fixtureText(
         locale,
-        "This tool searches the Metalcraft catalog and policies — it does not query live warehouse row counts.",
-        "這個工具搜尋 Metalcraft 目錄與政策，不會查詢資料倉的即時筆數。"
+        "This tool does not query live order counts. Start with the public aggregate Daily Orders Summary.",
+        "這個工具不會查詢即時訂單筆數。先看公開彙總「每日訂單摘要」。"
       ),
       answer: fixtureText(
         locale,
         [
-          "For operational counts such as “orders yesterday”, open the metric definition (sample synthetic values) or request access to fact_orders / the operations dashboard. ",
-          "Label: sample workspace — numbers in metrics.json are illustrative only.",
+          "Daily Orders Summary is the public aggregate source for a daily order count. ",
+          "It does not return yesterday’s live total. ",
+          "The asset page shows the Asia/Taipei timezone, the T+1 refresh, cancel and refund rules, and synthetic examples. ",
+          "Ask for row-level order detail only when you need each order; that path is an access request, not the first step.",
         ].join(""),
         [
-          "若要看「昨天訂單」這類營運筆數，請開啟指標定義（示範合成數值），或申請 fact_orders／營運儀表板的存取。",
-          "標示為示範工作區：metrics.json 裡的數字只供說明。",
+          "每日訂單摘要是查看每日訂單數的公開彙總來源。",
+          "這裡不會回傳昨天的即時筆數。",
+          "資產頁提供 Asia/Taipei 時區、T+1 更新、取消與退款口徑，以及合成範例。",
+          "只有真的需要逐筆訂單明細時，才申請訂單明細的存取；那不是第一步。",
         ].join("")
       ),
-      confidence: 0.9,
-      sources: uniqueByUrl([
+      confidence: 0.92,
+      sources: [
         {
-          title: fixtureText(
-            locale,
-            "metric: daily orders (sample)",
-            "指標：每日訂單（示範）"
-          ),
-          url: `/api/context/metrics/met-daily-orders?pack=${encodeURIComponent(packId)}`,
+          title: fixtureText(locale, "Daily Orders Summary", "每日訂單摘要"),
+          url: href,
         },
-        {
-          title: fixtureText(locale, "fact_orders table", "fact_orders 資料表"),
-          url: `/metadata/tbl-orders?pack=${encodeURIComponent(packId)}`,
-        },
-        {
-          title: fixtureText(
-            locale,
-            "operations_control_tower dashboard",
-            "operations_control_tower 儀表板"
-          ),
-          url: `/metadata/dash-operations?pack=${encodeURIComponent(packId)}`,
-        },
-      ]),
+      ],
       nextSteps: [
         fixtureText(
           locale,
-          "Read met-daily-orders definition and owner",
-          "閱讀 met-daily-orders 的定義與擁有者"
+          "Open Daily Orders Summary for timezone, refresh, cancel rules, and synthetic examples",
+          "開啟每日訂單摘要，查看時區、更新頻率、取消單口徑與合成範例"
         ),
         fixtureText(
           locale,
-          "Request access to fact_orders if you need row-level previews",
-          "若需要列級預覽，請申請 fact_orders 的存取"
+          "Request row-level order detail only if you need each order",
+          "只有需要逐筆訂單明細時，再申請明細存取"
         ),
       ],
       nextActions: [
         {
           label: fixtureText(
             locale,
-            "Open daily orders metric",
-            "開啟每日訂單指標"
+            "Open Daily Orders Summary",
+            "開啟每日訂單摘要"
           ),
-          href: `/metadata?pack=${encodeURIComponent(packId)}&q=daily+orders`,
+          href,
         },
       ],
     };

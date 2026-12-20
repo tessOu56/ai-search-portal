@@ -242,7 +242,7 @@
   "catalog.results.prev": "Previous",
   "catalog.results.next": "Next",
   "catalog.results.empty": "No asset or catalog rows match your query.",
-  "catalog.results.rowHint": "Select the name to open the detail. Filter chips on the same row change the search. Other cells do not open the detail.",
+  "catalog.results.rowHint": "Select the name or description to open the detail. Filter chips on the same row change the search.",
   "catalog.plinth.page.lead": "Search Plinth storefront products mirrored for anonymous visitors.",
   "catalog.plinth.results.title": "Plinth products",
   "catalog.plinth.search.placeholder": "925, silver wire, forging…",

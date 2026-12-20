@@ -5,7 +5,7 @@
 ## HTTP
 
 - **路徑**：`GET /api/chat`
-- **Query**：`q`（必填）；`sessionId`（選填，Phase 4 記憶用保留）
+- **Query**：`q`（必填）；`sessionId`（選填，Phase 4 記憶用保留）；`locale`（選填，`zh-TW` 或 `en`，對齊發問頁面的介面語言）
 
 Zod：`chatQueryParamsSchema` — [`packages/shared-contracts/src/chat.contract.ts`](../../../packages/shared-contracts/src/chat.contract.ts)。
 

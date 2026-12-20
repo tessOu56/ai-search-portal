@@ -24,11 +24,7 @@ const METALCRAFT_PACK = "metalcraft-studio";
 const TOUR_STEPS = [
   {
     key: "home.tour.step1",
-    href: buildCatalogSearchUrl({
-      q: "每日訂單",
-      pack: METALCRAFT_PACK,
-      task: "daily-orders",
-    }),
+    href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
   },
   {
     key: "home.tour.step2",
@@ -69,7 +65,14 @@ export function HomeWorkbench({
     >
       <div className="mb-space-16 flex flex-wrap gap-space-8">
         <Button asChild size="sm">
-          <Link to={TOUR_STEPS[0].href} data-testid="home-cta-tour">
+          <Link
+            to={buildCatalogSearchUrl({
+              q: "每日訂單",
+              pack: METALCRAFT_PACK,
+              task: "daily-orders",
+            })}
+            data-testid="home-cta-tour"
+          >
             {t("home.cta.tour")}
           </Link>
         </Button>

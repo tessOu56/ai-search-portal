@@ -14,6 +14,8 @@ export const chatQueryParamsSchema = z.object({
   sessionId: z.string().min(1).optional(),
   /** Correlates SSE + logs when the browser cannot send X-Request-Id (EventSource). */
   requestId: z.string().uuid().optional(),
+  /** UI locale of the page that asked. Omitted keeps request locale resolution. */
+  locale: z.enum(["zh-TW", "en"]).optional(),
 });
 
 export type ChatQueryParams = z.infer<typeof chatQueryParamsSchema>;

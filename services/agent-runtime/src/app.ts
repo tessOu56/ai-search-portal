@@ -57,6 +57,7 @@ app.get("/v1/chat/stream", (c) => {
     q: c.req.query("q") ?? "",
     sessionId: c.req.query("sessionId"),
     requestId: c.req.query("requestId"),
+    locale: c.req.query("locale"),
   };
   const parsed = chatQueryParamsSchema.safeParse(raw);
   if (!parsed.success) {
@@ -83,6 +84,7 @@ app.get("/v1/chat/stream", (c) => {
       query: parsed.data.q,
       traceId,
       requestId,
+      locale: parsed.data.locale,
       emitMockToolStatus: true,
       includeRagSteps: true,
     })) {

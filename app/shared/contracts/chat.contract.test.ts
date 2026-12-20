@@ -26,6 +26,15 @@ describe("chatQueryParamsSchema", () => {
     );
     expect(chatQueryParamsSchema.safeParse({ q: "   " }).success).toBe(false);
   });
+
+  it("accepts the page locale and rejects an unknown locale", () => {
+    expect(
+      chatQueryParamsSchema.safeParse({ q: "orders", locale: "zh-TW" }).success
+    ).toBe(true);
+    expect(
+      chatQueryParamsSchema.safeParse({ q: "orders", locale: "fr" }).success
+    ).toBe(false);
+  });
 });
 
 describe("stableChatMetaSchema", () => {

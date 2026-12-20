@@ -44,6 +44,7 @@ export async function pipeAgentHttpToStableSse(args: {
   traceparent?: string;
   traceId?: string;
   requestId?: string;
+  locale?: Locale;
   signal: AbortSignal;
   send: ChatGatewaySend;
 }): Promise<void> {
@@ -51,6 +52,7 @@ export async function pipeAgentHttpToStableSse(args: {
   url.searchParams.set("q", args.query);
   if (args.sessionId) url.searchParams.set("sessionId", args.sessionId);
   if (args.requestId) url.searchParams.set("requestId", args.requestId);
+  if (args.locale) url.searchParams.set("locale", args.locale);
 
   const headers = new Headers();
   if (args.requestId) headers.set(CHAT_REQUEST_ID_HEADER, args.requestId);

@@ -43,6 +43,21 @@ describe("api.chat loader — query contract", () => {
     expect(response.headers.get("Content-Type")).toContain("text/event-stream");
   });
 
+  it("answers in the page locale even when the browser prefers English", async () => {
+    const response = await call(
+      "http://localhost/api/chat?q=%E6%98%A8%E5%A4%A9%E6%9C%89%E5%B9%BE%E7%AD%86%E8%A8%82%E5%96%AE%EF%BC%9F&locale=zh-TW&pack=metalcraft-studio",
+      {
+        ...authHeaders(TEST_REQUESTER_TOKEN),
+        "Accept-Language": "en-US,en;q=0.9",
+      }
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain("每日訂單摘要");
+    expect(body).not.toContain("does not query live");
+    expect(body).not.toContain("fact_orders");
+  });
+
   it("echoes client requestId on the SSE response", async () => {
     const requestId = "00000000-0000-4000-8000-0000000000aa";
     const response = await call(

@@ -979,11 +979,22 @@ function PlinthPublicCatalogSearchPanel({
             {
               key: "description",
               header: t("catalog.col.description"),
-              accessor: (row) => (
-                <span className="line-clamp-2 text-muted-foreground">
-                  {row.description}
-                </span>
-              ),
+              accessor: (row) =>
+                row.shopHref ? (
+                  <a
+                    href={row.shopHref}
+                    className="line-clamp-2 text-muted-foreground underline-offset-4 hover:underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid={`catalog-plinth-description-${row.id}`}
+                  >
+                    {row.description}
+                  </a>
+                ) : (
+                  <span className="line-clamp-2 text-muted-foreground">
+                    {row.description}
+                  </span>
+                ),
             },
             {
               key: "type",
@@ -1008,18 +1019,6 @@ function shouldShowCatalogRecommendedResult(
   verdictKind: string | undefined
 ): boolean {
   return assetRowCount > 0 && !suppressEmptyTable && verdictKind !== "empty";
-}
-
-/** Empty search can still offer the pinned daily-orders demo, labelled as such. */
-function showFixedDailyOrdersDemo(
-  model: CatalogSearchViewModel,
-  assetRows: CatalogSearchViewModel["results"]
-): boolean {
-  return (
-    model.journeyTask === "daily-orders" &&
-    model.query.trim().length > 0 &&
-    assetRows.length === 0
-  );
 }
 
 function catalogSearchResultState(
@@ -1143,7 +1142,7 @@ function EnterpriseCatalogSearchPanel({
           execution={model.catalogExecution}
         />
       ) : null}
-      {recommendedVisible || showFixedDailyOrdersDemo(model, assetRows) ? (
+      {recommendedVisible ? (
         <CatalogRecommendedResult model={model} />
       ) : null}
       {assetRows.length > 0 ? (
@@ -1258,11 +1257,20 @@ function EnterpriseCatalogSearchPanel({
             {
               key: "description",
               header: t("catalog.col.description"),
-              accessor: (row) => (
-                <span className="line-clamp-2 text-muted-foreground">
-                  {row.description}
-                </span>
-              ),
+              accessor: (row) =>
+                row.detailHref ? (
+                  <Link
+                    to={row.detailHref}
+                    className="line-clamp-2 text-muted-foreground underline-offset-4 hover:underline"
+                    data-testid={`catalog-result-description-${row.id}`}
+                  >
+                    {row.description}
+                  </Link>
+                ) : (
+                  <span className="line-clamp-2 text-muted-foreground">
+                    {row.description}
+                  </span>
+                ),
             },
             {
               key: "owner",
