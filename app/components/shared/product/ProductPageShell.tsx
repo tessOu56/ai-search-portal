@@ -9,19 +9,32 @@ import {
   backFallbackHref,
   canGoBackFromHistory,
   OVERVIEW_HOME,
+  OVERVIEW_HOME_EN,
+  overviewHomeHref,
 } from "~/lib/workspace-mode";
 import { useI18n } from "~/shared/i18n/context";
 
 export type ProductCrumb = { to: string; label: string };
 
+function isOverviewHomeCrumb(to: string): boolean {
+  return (
+    to === "/" ||
+    to === "" ||
+    to === "/en" ||
+    to === OVERVIEW_HOME ||
+    to === OVERVIEW_HOME_EN
+  );
+}
+
 function normalizeCrumbs(
   crumbs: ProductCrumb[] | undefined,
-  homeLabel: string
+  homeLabel: string,
+  overviewHref: string
 ): ProductCrumb[] {
-  const trail = crumbs ?? [{ to: OVERVIEW_HOME, label: homeLabel }];
+  const trail = crumbs ?? [{ to: overviewHref, label: homeLabel }];
   return trail.map((crumb, index) => {
-    if (index === 0 && (crumb.to === "/" || crumb.to === "")) {
-      return { ...crumb, to: OVERVIEW_HOME };
+    if (index === 0 && isOverviewHomeCrumb(crumb.to)) {
+      return { ...crumb, to: overviewHref };
     }
     return crumb;
   });
@@ -36,10 +49,15 @@ export function ProductPageShell({
   current: string;
   children: ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const navigate = useNavigate();
-  const trail = normalizeCrumbs(crumbs, t("app.title"));
+  const overviewHref = overviewHomeHref(locale);
+  const trail = normalizeCrumbs(crumbs, t("app.title"), overviewHref);
   const fallback = backFallbackHref(trail);
+  const localizedFallback =
+    fallback === OVERVIEW_HOME || fallback === OVERVIEW_HOME_EN
+      ? overviewHref
+      : fallback;
 
   return (
     <div className="bg-background">
@@ -59,7 +77,7 @@ export function ProductPageShell({
                   void navigate(-1);
                   return;
                 }
-                void navigate(fallback);
+                void navigate(localizedFallback);
               }}
             >
               <ArrowLeft className="size-4" aria-hidden />

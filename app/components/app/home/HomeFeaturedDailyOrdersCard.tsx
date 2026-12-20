@@ -2,16 +2,23 @@ import { Link } from "react-router";
 
 import { StatusChip } from "~/components/ui/StatusChip";
 import { useI18n } from "~/shared/i18n/context";
-
-const FEATURED_HREF =
-  "/metadata/agg-daily-orders-summary?pack=metalcraft-studio&catQ=%E6%AF%8F%E6%97%A5%E8%A8%82%E5%96%AE&catPack=metalcraft-studio&catTask=daily-orders";
+import { buildMetadataDetailHrefFromCatalog } from "~/shared/navigation";
+import { dailyOrdersSearchQuery } from "~/shared/utils/daily-orders-query";
 
 /**
  * Clickable catalog plate for the daily-orders aggregate.
  * Surface: marketing.
  */
 export function HomeFeaturedDailyOrdersCard() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const featuredHref = buildMetadataDetailHrefFromCatalog(
+    "agg-daily-orders-summary",
+    {
+      q: dailyOrdersSearchQuery(locale),
+      pack: "metalcraft-studio",
+      task: "daily-orders",
+    }
+  );
   return (
     <article
       className="flex flex-col rounded-[var(--radius)] border border-border bg-card p-space-32"
@@ -39,7 +46,7 @@ export function HomeFeaturedDailyOrdersCard() {
         </ul>
       </div>
       <Link
-        to={FEATURED_HREF}
+        to={featuredHref}
         data-testid="home-featured-daily-orders-link"
         className="mt-space-32 inline-flex min-h-11 items-center text-type-14 font-medium text-foreground underline underline-offset-4"
       >

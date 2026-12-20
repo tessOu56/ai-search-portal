@@ -39,6 +39,7 @@ vi.mock("react-router", () => ({
 
 vi.mock("~/shared/i18n/context", () => ({
   useI18n: () => ({
+    locale: "zh-TW",
     t: (key: string) => {
       const labels = new Map([
         ["home.nav.ask", ASK_LABEL],

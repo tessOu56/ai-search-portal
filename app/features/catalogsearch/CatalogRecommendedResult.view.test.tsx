@@ -31,6 +31,7 @@ const API_NAME = "GET /api/v2/orders/status";
 const API_HREF = "/metadata/api-orders-status?pack=metalcraft-studio";
 const PLATE = "catalog-recommended-result";
 const AGGREGATE_ID = "agg-daily-orders-summary";
+const DAILY_ORDERS_TASK = "daily-orders";
 const AGGREGATE_NAME = "每日訂單摘要";
 const AGGREGATE_HREF =
   "/metadata/agg-daily-orders-summary?pack=metalcraft-studio";
@@ -89,7 +90,7 @@ describe("CatalogRecommendedResult", () => {
     render(
       <CatalogRecommendedResult
         model={model({
-          journeyTask: "daily-orders",
+          journeyTask: DAILY_ORDERS_TASK,
           query: "每日訂單",
           results: [
             {
@@ -116,7 +117,7 @@ describe("CatalogRecommendedResult", () => {
     render(
       <CatalogRecommendedResult
         model={model({
-          journeyTask: "daily-orders",
+          journeyTask: DAILY_ORDERS_TASK,
           query: "zzzz-not-a-hit",
           results: [
             {
@@ -134,9 +135,31 @@ describe("CatalogRecommendedResult", () => {
     );
 
     const plate = screen.getByTestId(PLATE);
-    expect(plate).toHaveAttribute("data-demo-task", "daily-orders");
+    expect(plate).toHaveAttribute("data-demo-task", DAILY_ORDERS_TASK);
     expect(plate).toHaveTextContent("catalog.recommend.kicker.fixedDemo");
+    expect(plate).toHaveTextContent("catalog.recommend.fixedDemoHint");
     expect(screen.queryByTestId("catalog-recommended-sample")).toBeNull();
+  });
+
+  it("still labels the pinned daily-orders plate when the search returned no rows", () => {
+    render(
+      <CatalogRecommendedResult
+        model={model({
+          journeyTask: DAILY_ORDERS_TASK,
+          query: "lunar_invoice_shadow_742",
+          results: [],
+        })}
+      />
+    );
+
+    const plate = screen.getByTestId(PLATE);
+    expect(plate).toHaveAttribute("data-demo-task", DAILY_ORDERS_TASK);
+    expect(plate).toHaveTextContent("catalog.recommend.kicker.fixedDemo");
+    expect(plate).toHaveTextContent("catalog.recommend.fixedDemoHint");
+    expect(plate.closest("a")).toHaveAttribute(
+      "href",
+      `/metadata/agg-daily-orders-summary?pack=metalcraft-studio&catQ=lunar_invoice_shadow_742&catPack=metalcraft-studio&catTask=${DAILY_ORDERS_TASK}`
+    );
   });
 
   it("skips knowledge rows when picking the recommended plate", () => {

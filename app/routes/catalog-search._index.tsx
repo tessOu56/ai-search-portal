@@ -110,6 +110,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
           nxOfficialUrl,
           portalAudience,
           journeyTask,
+          locale,
         }),
         {
           packId,

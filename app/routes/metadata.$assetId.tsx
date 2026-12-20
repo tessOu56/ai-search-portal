@@ -48,6 +48,7 @@ import {
   metadataAccessRequestSchema,
 } from "~/shared/contracts";
 import type { ClassificationTier } from "~/shared/governance/query-scope";
+import { getLocale } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { resolveHttpRequestId } from "~/shared/observability/request-id.server";
 import {
@@ -59,6 +60,7 @@ import {
   getSeoFromLoader,
 } from "~/shared/seo";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
+import { localizedAssetName } from "~/shared/utils/localized-asset-name";
 
 const aiAccessRequestPayloadSchema = z.object({
   request: metadataAccessRequestSchema,
@@ -150,12 +152,20 @@ export async function loader({ params, request, context }: LoaderFunctionArgs) {
   );
 }
 
-function loadMetadataAsset(assetId: string | undefined, request: Request) {
+async function loadMetadataAsset(
+  assetId: string | undefined,
+  request: Request
+) {
   if (!assetId) throw new Response("Missing assetId", { status: 400 });
 
   const packId = parsePackIdFromRequest(request);
-  const asset = getMetadataAsset(assetId, packId);
-  if (!asset) throw new Response("Asset not found", { status: 404 });
+  const stored = getMetadataAsset(assetId, packId);
+  if (!stored) throw new Response("Asset not found", { status: 404 });
+  const locale = await getLocale(request);
+  const asset = {
+    ...stored,
+    name: localizedAssetName(stored, locale),
+  };
   const scopeClassifications = resolveScopeClassificationsFromRequest(request);
   if (!scopeClassifications.includes(asset.classification)) {
     const summary: MetadataAssetSummaryContract = {
@@ -191,7 +201,24 @@ function loadMetadataAsset(assetId: string | undefined, request: Request) {
       ? ("marketing" as const)
       : purpose;
 
-  const lineage = resolveMetadataLineage(assetId, packId);
+  const lineageResult = resolveMetadataLineage(assetId, packId);
+  const lineage = lineageResult
+    ? {
+        ...lineageResult,
+        nodes: lineageResult.nodes.map((node) => {
+          const linked = getMetadataAsset(node.id, packId);
+          return linked
+            ? { ...node, label: localizedAssetName(linked, locale) }
+            : node;
+        }),
+        dependencyOrder: lineageResult.dependencyOrder.map((node) => {
+          const linked = getMetadataAsset(node.id, packId);
+          return linked
+            ? { ...node, label: localizedAssetName(linked, locale) }
+            : node;
+        }),
+      }
+    : null;
   const policyDecision = evaluateMetadataAccess({
     assetId,
     purpose: effectivePurpose,

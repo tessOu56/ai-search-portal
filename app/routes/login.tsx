@@ -146,7 +146,7 @@ export async function action({ request }: ActionFunctionArgs) {
 const ROLE_ORDER: DemoLoginRole[] = ["requester", "reviewer", "admin"];
 
 export default function DemoLoginPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { availableRoles, loginAvailable, currentRole, next } =
     useLoaderData<typeof loader>();
   const catalogHref = "/catalog-search?scope=public";
@@ -236,7 +236,10 @@ export default function DemoLoginPage() {
           ) : null}
 
           <p>
-            <Link to="/" className="text-primary hover:underline">
+            <Link
+              to={locale === "en" ? "/en" : "/"}
+              className="text-primary hover:underline"
+            >
               {t("login.continue")}
             </Link>
           </p>

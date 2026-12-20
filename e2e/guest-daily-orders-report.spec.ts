@@ -192,7 +192,10 @@ test.describe("guest daily-orders report journey", () => {
       { waitUntil: WAIT }
     );
     await expectOnlyVerdict(page, "catalog-verdict-empty");
-    await expect(page.getByTestId("catalog-recommended-result")).toHaveCount(0);
+    const pinned = page.getByTestId("catalog-recommended-result");
+    await expect(pinned).toBeVisible();
+    await expect(pinned).toHaveAttribute("data-demo-task", "daily-orders");
+    await expect(pinned).toContainText("這不是這次搜尋的命中");
   });
 
   test("requester can open an application path and reviewer can open the queue", async ({

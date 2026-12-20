@@ -14,6 +14,7 @@ import {
   getMetadataAsset,
   listMetadataAssets,
 } from "~/services/metadata.server";
+import type { Locale } from "~/shared/i18n";
 import {
   buildMetadataDetailHrefFromCatalog,
   type CatalogSearchUrlParams,
@@ -25,6 +26,7 @@ import {
 import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
 import { resolvePlinthStorefrontWorksUrl } from "~/shared/services/plinth-storefront-url.server";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
+import { localizedAssetName } from "~/shared/utils/localized-asset-name";
 
 import { resolveCatalogAssetMatch } from "./catalog-asset-match";
 import { resolvePortalAudienceHighlights } from "./catalog-portal-audience.server";
@@ -91,6 +93,7 @@ export type CatalogSearchParams = {
   nxOfficialUrl?: string;
   portalAudience?: PortalAudience;
   journeyTask?: string;
+  locale?: Locale;
 };
 
 function filterPlaceholderRows(
@@ -186,11 +189,19 @@ function samplePreviewForAsset(
 function mapMetadataAssetsToCatalogRows(
   assets: ReturnType<typeof listMetadataAssets>["data"],
   catalogLink: CatalogSearchUrlParams,
-  packId: string | undefined
+  packId: string | undefined,
+  locale: Locale
 ): CatalogApiRow[] {
   return assets.map((asset) => ({
     id: asset.id,
-    name: asset.name,
+    name: localizedAssetName(
+      {
+        name: asset.name,
+        aggregateCatalogProfile: getMetadataAsset(asset.id, packId ?? undefined)
+          ?.aggregateCatalogProfile,
+      },
+      locale
+    ),
     description: asset.description,
     itemType: asset.assetType,
     source: "metadata" as const,
@@ -407,7 +418,8 @@ function buildEnterpriseHybridCatalogViewModel(
   const metadataRows = mapMetadataAssetsToCatalogRows(
     metadataResult.data,
     catalogLinkBase,
-    packId
+    packId,
+    params.locale ?? "zh-TW"
   );
 
   // When industry/commerce facets are active, prefer knowledge + matching metadata only.

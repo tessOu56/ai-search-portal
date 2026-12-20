@@ -119,11 +119,11 @@ describe("HomeLanding", () => {
     expect(screen.queryByTestId("home-cta-demo")).not.toBeInTheDocument();
     expect(screen.getByTestId("home-cta-tour")).toHaveAttribute(
       "href",
-      "/catalog-search?q=%E6%AF%8F%E6%97%A5%E8%A8%82%E5%96%AE&pack=metalcraft-studio&task=daily-orders"
+      "/catalog-search?q=daily+orders&pack=metalcraft-studio&task=daily-orders"
     );
     expect(screen.getByTestId("home-tour-step-1")).toHaveAttribute(
       "href",
-      "/metadata/api-orders-status-public?pack=metalcraft-studio&catQ=%E6%AF%8F%E6%97%A5%E8%A8%82%E5%96%AE&catPack=metalcraft-studio&catTask=daily-orders"
+      "/metadata/api-orders-status-public?pack=metalcraft-studio&catQ=daily%20orders&catPack=metalcraft-studio&catTask=daily-orders"
     );
     expect(screen.getByTestId("home-cta-catalog")).toBeInTheDocument();
     expect(screen.getByTestId("home-workbench")).toBeInTheDocument();

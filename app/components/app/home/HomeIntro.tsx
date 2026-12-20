@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import { Button } from "~/components/ui/Button";
+import { overviewHomeHref } from "~/lib/workspace-mode";
 import { VUE_MOTION_LAB_LIVE } from "~/shared/ecosystem-live";
 import { useI18n } from "~/shared/i18n/context";
 
@@ -24,7 +25,7 @@ const STEPS = [
  * Surface: marketing.
  */
 export function HomeIntro() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return (
     <div className="border-t border-border">
@@ -106,7 +107,7 @@ export function HomeIntro() {
             </a>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link to="/?view=dashboard">{t("home.cta.dashboard")}</Link>
+            <Link to={overviewHomeHref(locale)}>{t("home.cta.dashboard")}</Link>
           </Button>
         </div>
         <p

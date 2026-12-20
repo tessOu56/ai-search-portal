@@ -67,7 +67,9 @@ export function ErrorBoundaryFallback({
               {t("error.reload", copy.reload)}
             </Button>
             <Button asChild variant="outline">
-              <Link to="/">{t("error.home", copy.home)}</Link>
+              <Link to={data?.locale === "en" ? "/en" : "/"}>
+                {t("error.home", copy.home)}
+              </Link>
             </Button>
           </div>
         )}

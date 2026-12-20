@@ -30,14 +30,14 @@ export function WorkspaceTopbar({
   onBrandClick,
   className,
 }: WorkspaceTopbarProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const root = useRouteLoaderData("root") as
     { sessionAuthRole?: "requester" | "reviewer" | "admin" | null } | undefined;
   const sessionAuthRole = root?.sessionAuthRole ?? null;
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const mode = workspaceModeFromLocation(pathname, searchParams);
-  const to = brandHref(mode);
+  const to = brandHref(mode, locale);
   const title = t("app.title");
   const headerRef = useRef<HTMLElement>(null);
 

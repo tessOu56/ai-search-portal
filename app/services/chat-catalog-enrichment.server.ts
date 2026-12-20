@@ -119,7 +119,7 @@ function relatedDocsOnlyResponse(
 
 export function resolveChatCatalogPrimaryVerdict(
   query: string,
-  ctx: Omit<ChatCatalogContext, "locale">
+  ctx: Omit<ChatCatalogContext, "locale"> & { locale?: Locale }
 ): {
   verdict: CatalogPrimaryVerdict | null;
   model: ReturnType<typeof getCatalogSearchViewModel>;
@@ -130,6 +130,7 @@ export function resolveChatCatalogPrimaryVerdict(
       packId: ctx.packId,
       journeyTask: ctx.task,
       intent: "manual",
+      locale: ctx.locale,
     }),
     {
       packId: ctx.packId,

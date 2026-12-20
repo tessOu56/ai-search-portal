@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { useI18n } from "~/shared/i18n/context";
 import { buildCatalogSearchUrl } from "~/shared/navigation";
+import { dailyOrdersSearchQuery } from "~/shared/utils/daily-orders-query";
 
 export type HomeWorkbenchAsset = {
   id: string;
@@ -21,20 +22,23 @@ export type HomeWorkbenchProps = {
 
 const METALCRAFT_PACK = "metalcraft-studio";
 
-const TOUR_STEPS = [
-  {
-    key: "home.tour.step1",
-    href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
-  },
-  {
-    key: "home.tour.step2",
-    href: `/metadata/agg-daily-orders-summary?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
-  },
-  {
-    key: "home.tour.step3",
-    href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${encodeURIComponent("每日訂單")}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
-  },
-] as const;
+function tourSteps(query: string) {
+  const catQ = encodeURIComponent(query);
+  return [
+    {
+      key: "home.tour.step1",
+      href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${catQ}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
+    },
+    {
+      key: "home.tour.step2",
+      href: `/metadata/agg-daily-orders-summary?pack=${METALCRAFT_PACK}&catQ=${catQ}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
+    },
+    {
+      key: "home.tour.step3",
+      href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${catQ}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
+    },
+  ] as const;
+}
 
 /**
  * Ask empty-state workbench: pending requests + suggested assets + 30-second tour.
@@ -45,7 +49,8 @@ export function HomeWorkbench({
   pendingKind = "none",
   suggestedAssets,
 }: HomeWorkbenchProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const dailyOrdersQuery = dailyOrdersSearchQuery(locale);
   const pendingLabel =
     pendingKind === "queue"
       ? t("home.workbench.reviewQueue", { count: String(pendingCount) })
@@ -67,7 +72,7 @@ export function HomeWorkbench({
         <Button asChild size="sm">
           <Link
             to={buildCatalogSearchUrl({
-              q: "每日訂單",
+              q: dailyOrdersQuery,
               pack: METALCRAFT_PACK,
               task: "daily-orders",
             })}
@@ -137,7 +142,7 @@ export function HomeWorkbench({
           {t("home.tour.desc")}
         </p>
         <ol className="space-y-space-8 text-type-12">
-          {TOUR_STEPS.map((step, index) => (
+          {tourSteps(dailyOrdersQuery).map((step, index) => (
             <li key={step.key} className="flex items-center gap-space-8">
               <span className="font-mono text-muted-foreground">
                 {index + 1}.

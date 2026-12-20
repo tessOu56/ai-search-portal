@@ -16,14 +16,19 @@ import { HOME_FONT_PRELOADS } from "~/lib/fonts";
 import { ASK_HOME_RESET_EVENT } from "~/lib/workspace-mode";
 import { listAccessApplicationsAsync } from "~/services/access-request-store.server";
 import { authenticateRequest } from "~/services/auth.server";
-import { listMetadataAssets } from "~/services/metadata.server";
+import {
+  getMetadataAsset,
+  listMetadataAssets,
+} from "~/services/metadata.server";
 import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
 import { getLocale } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { isEnglishMarketingPath } from "~/shared/locale-path";
+import { redirectChineseMarketingPathWhenEnglish } from "~/shared/locale-redirect.server";
 import { buildSeoMeta, getSeoFromLoader } from "~/shared/seo";
 import { SITE_NAME } from "~/shared/site-brand";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
+import { localizedAssetName } from "~/shared/utils/localized-asset-name";
 
 const DashboardView = lazy(async () => {
   const mod = await import("~/components/app/workspace/DashboardView");
@@ -50,6 +55,8 @@ export const loader = async ({ request, context }: LoaderFunctionArgs) => {
 };
 
 async function loadHome(request: Request, context: unknown) {
+  const englishRedirect = await redirectChineseMarketingPathWhenEnglish(request);
+  if (englishRedirect) return englishRedirect;
   const locale = await getLocale(request);
   const pathname = new URL(request.url).pathname;
   const marketingPath = isEnglishMarketingPath(pathname) ? "/en" : "/";
@@ -84,7 +91,16 @@ async function loadHome(request: Request, context: unknown) {
     .data.slice(0, 3)
     .map((asset) => ({
       id: asset.id,
-      name: asset.name,
+      name: localizedAssetName(
+        {
+          name: asset.name,
+          aggregateCatalogProfile: getMetadataAsset(
+            asset.id,
+            "metalcraft-studio"
+          )?.aggregateCatalogProfile,
+        },
+        locale
+      ),
       href: `/metadata/${asset.id}?pack=metalcraft-studio&purpose=analytics&role=analyst`,
       classification: asset.classification,
     }));

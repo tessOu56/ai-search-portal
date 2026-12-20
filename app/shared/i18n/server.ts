@@ -25,7 +25,7 @@ type RequestLike = {
   url?: string;
 };
 
-async function readLocaleCookie(
+export async function readLocaleCookie(
   cookieHeader: string | null
 ): Promise<Locale | null> {
   const cookie: unknown = await localeCookie.parse(cookieHeader);

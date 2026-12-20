@@ -3,14 +3,19 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { useI18n } from "~/shared/i18n/context";
 import { buildCatalogSearchUrl } from "~/shared/navigation";
+import { dailyOrdersSearchQuery } from "~/shared/utils/daily-orders-query";
 
 import { CATALOG_JOURNEY_TASK, METALCRAFT_PACK_ID } from "./catalog-journey";
 import type { CatalogSearchViewModel } from "./catalog-search.types";
 
-function taskHref(taskId: string, model: CatalogSearchViewModel): string {
+function taskHref(
+  taskId: string,
+  model: CatalogSearchViewModel,
+  dailyOrdersQuery: string
+): string {
   if (taskId === CATALOG_JOURNEY_TASK.dailyOrders) {
     return buildCatalogSearchUrl({
-      q: "每日訂單",
+      q: dailyOrdersQuery,
       pack: METALCRAFT_PACK_ID,
       task: CATALOG_JOURNEY_TASK.dailyOrders,
     });
@@ -53,7 +58,8 @@ export function CatalogMetalcraftTaskStrip({
 }: {
   model: CatalogSearchViewModel;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const dailyOrdersQuery = dailyOrdersSearchQuery(locale);
   const active = model.journeyTask ?? "";
   return (
     <nav
@@ -72,7 +78,7 @@ export function CatalogMetalcraftTaskStrip({
             className="min-h-9"
           >
             <Link
-              to={taskHref(task.id, model)}
+              to={taskHref(task.id, model, dailyOrdersQuery)}
               data-testid={task.testId}
               aria-current={isActive ? "page" : undefined}
             >

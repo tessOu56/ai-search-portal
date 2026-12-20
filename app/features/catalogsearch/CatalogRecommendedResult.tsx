@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import { useI18n } from "~/shared/i18n/context";
+import { buildMetadataDetailHrefFromCatalog } from "~/shared/navigation";
 
 import type {
   CatalogApiRow,
@@ -9,8 +10,14 @@ import type {
 
 const DAILY_ORDERS_TASK = "daily-orders";
 const DAILY_ORDERS_AGGREGATE_ID = "agg-daily-orders-summary";
-const DAILY_ORDERS_DEMO_HREF =
-  "/metadata/agg-daily-orders-summary?pack=metalcraft-studio&catQ=%E6%AF%8F%E6%97%A5%E8%A8%82%E5%96%AE&catPack=metalcraft-studio&catTask=daily-orders";
+
+function dailyOrdersDemoHref(model: CatalogSearchViewModel): string {
+  return buildMetadataDetailHrefFromCatalog(DAILY_ORDERS_AGGREGATE_ID, {
+    q: model.query,
+    pack: model.packId ?? "metalcraft-studio",
+    task: DAILY_ORDERS_TASK,
+  });
+}
 
 type Translate = (key: string) => string;
 
@@ -189,7 +196,7 @@ export function CatalogRecommendedResult({
   if (!row && !fixedDemo) return null;
 
   const href = fixedDemo
-    ? (row?.detailHref ?? DAILY_ORDERS_DEMO_HREF)
+    ? (row?.detailHref ?? dailyOrdersDemoHref(model))
     : (row?.detailHref ?? row?.shopHref);
   const body = (
     <RecommendedPlate
