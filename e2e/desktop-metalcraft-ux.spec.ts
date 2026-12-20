@@ -131,9 +131,11 @@ test.describe("desktop metalcraft UX fixes", () => {
     await expect(page).toHaveURL(/catalog-search/);
     await expect(page).toHaveURL(/pack=metalcraft-studio/);
     await expect(page).toHaveURL(/task=daily-orders/);
-    await expect(page).toHaveURL(/q=orders/);
+    expect(new URL(page.url()).searchParams.get("q")).toBe(orderQuestion);
     await expect(
-      page.getByRole("link", { name: /GET \/api\/v2\/orders\/status/i })
+      page.getByRole("link", {
+        name: /每日訂單摘要|Daily Orders Summary/i,
+      })
     ).toBeVisible({ timeout: 60_000 });
   });
 

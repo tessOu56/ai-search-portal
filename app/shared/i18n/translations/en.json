@@ -552,6 +552,7 @@
   "metadata.aggregate.sample.paidOrders": "Paid orders",
   "metadata.aggregate.syntheticBadge": "synthetic sample",
   "metadata.aggregate.missingAggregateFallback": "If no aggregate table exists for your question, ask the data-owning team for a rolled-up report first — missing aggregates never justify exposing personal-detail tables.",
+  "metadata.aggregate.liveQueryBoundary": "Public definitions and synthetic samples do not allow calling an API, querying live order counts, or reading live rows.",
   "home.task.sectionTitle": "Daily orders (metalcraft-studio)",
   "home.task.dailyCounts.title": "Check daily order counts",
   "home.task.dailyCounts.desc": "Start with the non-PII Daily Orders Summary aggregate",

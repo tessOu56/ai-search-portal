@@ -95,7 +95,9 @@ jobs:
           pnpm run lint:filenames
           pnpm run lint:handlers
           pnpm run lint:openapi
+          pnpm run lint:openapi-diff
           pnpm run verify:openapi-codegen
+          pnpm run build-storybook
           pnpm exec eslint --max-warnings=0 --cache --cache-location ./node_modules/.cache/eslint --report-unused-disable-directives . -f gha
           pnpm run typecheck
 

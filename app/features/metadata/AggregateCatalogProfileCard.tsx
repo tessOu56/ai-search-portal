@@ -82,7 +82,13 @@ export function AggregateCatalogProfileCard({
           </tbody>
         </table>
       </div>
-      <p className="mt-space-16 text-type-12 text-muted-foreground">
+      <p
+        className="mt-space-16 text-type-12 text-muted-foreground"
+        data-testid="aggregate-live-query-boundary"
+      >
+        {t("metadata.aggregate.liveQueryBoundary")}
+      </p>
+      <p className="mt-space-8 text-type-12 text-muted-foreground">
         {t("metadata.aggregate.missingAggregateFallback")}
       </p>
     </Panel>

@@ -87,14 +87,15 @@ describe("AiFallbackPanel (dual-path degradation)", () => {
     expect(takeover.getAttribute("href")).toBe(`/catalog-search?${INTENT_Q}`);
   });
 
-  it("order NL fallback uses keywords plus metalcraft pack and task", () => {
-    render(<AiFallbackPanel query="昨天的訂單有幾筆？昨天訂單數量是多少？" />);
+  it("order NL fallback keeps the original question plus metalcraft pack and task", () => {
+    const query = "昨天的訂單有幾筆？昨天訂單數量是多少？";
+    render(<AiFallbackPanel query={query} />);
     const href = screen.getByTestId(TAKEOVER).getAttribute("href") ?? "";
-    expect(href).toContain("q=orders");
+    expect(href).toContain(`q=${encodeURIComponent(query)}`);
     expect(href).toContain("pack=metalcraft-studio");
     expect(href).toContain("task=daily-orders");
     expect(href).toContain(INTENT_Q);
-    expect(href).not.toContain(encodeURIComponent("昨天的訂單"));
+    expect(href).not.toContain("q=orders");
   });
 
   it("infers industry facets from hallmark queries into takeover URLs", () => {

@@ -198,7 +198,10 @@ function MetadataKnowledgeHits({
                 <ul className="mt-space-4 flex flex-wrap gap-x-4 gap-y-2">
                   {hit.relatedAssets.map((asset) => (
                     <li key={asset.id}>
-                      <Link to={asset.href} className={PRODUCT_TABLE_LINK_CLASS}>
+                      <Link
+                        to={asset.href}
+                        className={PRODUCT_TABLE_LINK_CLASS}
+                      >
                         {asset.name}
                       </Link>
                     </li>

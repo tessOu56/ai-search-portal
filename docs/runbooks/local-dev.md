@@ -51,7 +51,7 @@
 | ------------- | -------------------------------------------------------------------------------- |
 | **E2E 測試**  | 若需端對端測試，可引入 **Playwright** 或 **Cypress**，並在 CI 中跑 E2E。         |
 | **Main 建置** | 已併入 `ci.yml`（push `main` 時與 PR 同一套檢查）；不再維護獨立的 `deploy.yml`。 |
-| **可控部署**  | 測試用 Vercel preview；正式用 `main` 的 Cloudflare Workers 部署。         |
+| **可控部署**  | 測試用 Vercel preview；正式用 `main` 的 Cloudflare Workers 部署。                |
 | **可控發版**  | 使用 `.github/workflows/release.yml` 手動建立 tag 與 GitHub Release。            |
 
 ## Agent Runtime（可選）

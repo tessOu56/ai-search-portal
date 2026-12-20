@@ -10,6 +10,7 @@ import {
   resetContextPackCache,
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
+import { matchPublicAssets } from "~/shared/utils/public-asset-search";
 
 const PAGE_SIZE = 5;
 
@@ -95,11 +96,7 @@ export function searchMetadataAssetsUnscoped(
 
   let rows = loadAssetsForPack(packId);
   if (q.length > 0) {
-    rows = rows.filter((row) => {
-      const hay =
-        `${row.id} ${row.name} ${row.description} ${row.fqn ?? ""} ${row.tags.join(" ")}`.toLowerCase();
-      return hay.includes(q);
-    });
+    rows = matchPublicAssets(rows, q, { includeId: true });
   }
   if (typeFilter) {
     rows = rows.filter(
@@ -124,11 +121,7 @@ export function listMetadataAssets(
     rows = rows.filter((row) => allowed.has(row.classification));
   }
   if (q.length > 0) {
-    rows = rows.filter((row) => {
-      const hay =
-        `${row.name} ${row.description} ${row.fqn} ${row.tags.join(" ")}`.toLowerCase();
-      return hay.includes(q);
-    });
+    rows = matchPublicAssets(rows, q, { includeId: false });
   }
   if (typeFilter) {
     rows = rows.filter(

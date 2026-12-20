@@ -8,12 +8,12 @@
 
 ## Pipeline 五階段
 
-| 階段                 | 說明                                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------- |
-| **Design Source**    | Figma（設計單一來源或與 DESIGN_SYSTEM.md 雙向對齊，見 [figma-mcp](../architecture/figma-mcp.md)） |
-| **Token Extraction** | MCP（read-only）：透過 Figma MCP server 讀取檔案、variables、component spec                       |
-| **Code Update**      | Cursor Agent：依 mapping 更新 token、docs；新增 component 須人工確認                              |
-| **Validation**       | CI：`pnpm run build`、`pnpm run test`、`pnpm run lint:ci`（見 [local-dev](local-dev.md)）         |
+| 階段                 | 說明                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Design Source**    | Figma（設計單一來源或與 DESIGN_SYSTEM.md 雙向對齊，見 [figma-mcp](../architecture/figma-mcp.md)）                        |
+| **Token Extraction** | MCP（read-only）：透過 Figma MCP server 讀取檔案、variables、component spec                                              |
+| **Code Update**      | Cursor Agent：依 mapping 更新 token、docs；新增 component 須人工確認                                                     |
+| **Validation**       | CI：`pnpm run build`、`pnpm run test`、`pnpm run lint:ci`（見 [local-dev](local-dev.md)）                                |
 | **Deployment**       | 所有變動先上該分支的 Vercel preview；檢驗通過後才更新 `main`，再部署 Cloudflare 正式站（見 [deployment](deployment.md)） |
 
 ---

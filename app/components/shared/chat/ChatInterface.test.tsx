@@ -262,7 +262,9 @@ describe("ChatInterface SSE lifecycle", () => {
   it("asks a guest to sign in before opening a stream", () => {
     routeLoaderData.sessionAuthRole = null;
     render(<ChatInterface pendingQuery="昨天有幾筆訂單？" />);
-    expect(screen.getByTestId("user-turn")).toHaveTextContent("昨天有幾筆訂單？");
+    expect(screen.getByTestId("user-turn")).toHaveTextContent(
+      "昨天有幾筆訂單？"
+    );
     expect(screen.getByTestId("chat-login-required")).toBeInTheDocument();
     expect(screen.queryByText("chat.error.connection")).toBeNull();
     expect(FakeEventSource.instances).toHaveLength(0);

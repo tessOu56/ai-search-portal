@@ -30,10 +30,7 @@ export function MetadataAssetAccessRestrictedView({
   const catalogHref = buildReturnToCatalogHref(searchParams, packId);
 
   return (
-    <div
-      className="space-y-space-32"
-      data-testid="metadata-access-restricted"
-    >
+    <div className="space-y-space-32" data-testid="metadata-access-restricted">
       <Callout tone="warning" role="status">
         <p className="font-medium text-foreground">
           {t("metadata.asset.accessRestricted.title")}

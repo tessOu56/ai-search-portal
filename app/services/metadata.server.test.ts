@@ -39,6 +39,19 @@ describe("listMetadataAssets", () => {
     expect(empty.data).toEqual([]);
     expect(empty.pagination.total).toBe(0);
   });
+
+  it("finds the public daily-orders aggregate from the report question", () => {
+    const result = listMetadataAssets({
+      packId: PACK,
+      q: "我要做每日訂單報表",
+      scopeClassifications: ["public"],
+      pageSize: 20,
+    });
+    expect(result.data[0]?.id).toBe("agg-daily-orders-summary");
+    expect(result.data.every((row) => row.classification === "public")).toBe(
+      true
+    );
+  });
 });
 
 describe("getMetadataAsset", () => {

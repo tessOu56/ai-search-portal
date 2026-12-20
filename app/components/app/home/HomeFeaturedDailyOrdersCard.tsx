@@ -32,7 +32,9 @@ export function HomeFeaturedDailyOrdersCard() {
             <StatusChip status="neutral">{t("home.featured.noPii")}</StatusChip>
           </li>
           <li>
-            <StatusChip status="info">{t("home.featured.synthetic")}</StatusChip>
+            <StatusChip status="info">
+              {t("home.featured.synthetic")}
+            </StatusChip>
           </li>
         </ul>
       </div>

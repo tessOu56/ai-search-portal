@@ -164,7 +164,9 @@ export function ErrorBoundary() {
       <h1 className="text-type-18 font-medium text-destructive">
         {t("catalog.error.title")}
       </h1>
-      <p className="text-type-14 text-muted-foreground">{t("catalog.error.body")}</p>
+      <p className="text-type-14 text-muted-foreground">
+        {t("catalog.error.body")}
+      </p>
       <Button asChild>
         <Link to="/catalog-search">{t("catalog.error.retry")}</Link>
       </Button>

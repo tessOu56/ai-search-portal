@@ -8,6 +8,7 @@ import {
   type PortalAudience,
 } from "@ai-search-portal/contracts";
 
+import { traceCatalogStage } from "~/services/catalog-query-trace.server";
 import { searchKnowledge } from "~/services/knowledge-search.server";
 import {
   getMetadataAsset,
@@ -318,15 +319,21 @@ function buildEnterpriseHybridCatalogViewModel(
   const productType = blankToUndefined(params.productType);
   const auctionEligible = params.auctionEligible === true ? true : undefined;
 
-  const knowledgeResult = searchKnowledge({
-    q: trimmedQuery,
-    packId,
-    material: material as KnowledgeMaterial | undefined,
-    standard,
-    productType: productType as KnowledgeProductType | undefined,
-    auctionEligible,
-    limit: 20,
-  });
+  const traceBase = { packId, queryLength: trimmedQuery.length };
+  const knowledgeResult = traceCatalogStage(
+    "catalog.knowledge",
+    traceBase,
+    () =>
+      searchKnowledge({
+        q: trimmedQuery,
+        packId,
+        material: material as KnowledgeMaterial | undefined,
+        standard,
+        productType: productType as KnowledgeProductType | undefined,
+        auctionEligible,
+        limit: 20,
+      })
+  );
 
   const knowledgeRows = mapKnowledgeChunksToCatalogRows(
     knowledgeResult.data,
@@ -337,14 +344,16 @@ function buildEnterpriseHybridCatalogViewModel(
   // Fetch the full in-scope match set before audience filtering. Paginating
   // first drops partner APIs (and previously mixed signed-in internal rows)
   // when the first metadata page is filled with non-partner assets.
-  const metadataAll = listMetadataAssets({
-    q: trimmedQuery,
-    type: typeFilter,
-    page: 1,
-    pageSize: 200,
-    packId,
-    scopeClassifications: params.scopeClassifications,
-  });
+  const metadataAll = traceCatalogStage("catalog.index", traceBase, () =>
+    listMetadataAssets({
+      q: trimmedQuery,
+      type: typeFilter,
+      page: 1,
+      pageSize: 200,
+      packId,
+      scopeClassifications: params.scopeClassifications,
+    })
+  );
   const partnerOnly = suppressNonPartnerCatalogRows(params.portalAudience);
   const metadataResult = {
     ...metadataAll,
@@ -359,12 +368,14 @@ function buildEnterpriseHybridCatalogViewModel(
     metadataResult.data
   );
 
-  const plinthMatches = partnerOnly
-    ? []
-    : searchPackPlinthProducts(packId, trimmedQuery, {
-        limit: 20,
-        browseAllWhenEmpty: params.plinthPublicBrowse === true,
-      });
+  const plinthMatches = traceCatalogStage("catalog.external", traceBase, () =>
+    partnerOnly
+      ? []
+      : searchPackPlinthProducts(packId, trimmedQuery, {
+          limit: 20,
+          browseAllWhenEmpty: params.plinthPublicBrowse === true,
+        })
+  );
   const plinthRows: CatalogApiRow[] = plinthMatches.map((product) => ({
     id: `plinth-${product.id}`,
     name: product.titleZh,
@@ -510,11 +521,11 @@ export function getCatalogSearchViewModel(
     });
   }
 
-  return buildEnterpriseHybridCatalogViewModel(
-    trimmedQuery,
-    params,
-    page,
-    packId
+  return traceCatalogStage(
+    "catalog.search",
+    { packId, queryLength: trimmedQuery.length },
+    () =>
+      buildEnterpriseHybridCatalogViewModel(trimmedQuery, params, page, packId)
   );
 }
 

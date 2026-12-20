@@ -31,6 +31,8 @@ export default defineConfig(
     "**/*.mjs",
     "tools/**",
     "docs/.vitepress/**",
+    "storybook-static/**",
+    ".storybook/**",
     ".lintstagedrc.cjs",
     "packages/shared-contracts/src/generated/**",
     ".agents/**",

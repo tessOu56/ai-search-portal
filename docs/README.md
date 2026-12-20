@@ -12,7 +12,7 @@
 | ----------------- | ------------------------------------------------------------------------------ |
 | **architecture/** | 架構說明、五層分層、資料流、Design System、資料治理                            |
 | **conventions/**  | 編碼慣例、資料測試制度、Git 版本控制、套件 React 支援度、Mock dataset 版本化   |
-| **runbooks/**     | 本地開發、分支/PR/CI、部署（preview 測試、`main` 上 Cloudflare 正式）           |
+| **runbooks/**     | 本地開發、分支/PR/CI、部署（preview 測試、`main` 上 Cloudflare 正式）          |
 | **product/**      | 產品／需求脈絡（功能一覽、領域模型、LUI、Items API、Release Notes、Mock 策略） |
 | **adr/**          | 可選，架構決策紀錄、升級與技術選型討論                                         |
 

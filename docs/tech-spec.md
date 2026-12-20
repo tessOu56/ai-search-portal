@@ -21,13 +21,13 @@
 
 ### 1.2 執行拓撲（as-built）
 
-| Plane                                            | 技術                                                                             | 進入點 / 設定                                                                                  |
-| ------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Primary BFF + UI**                             | React Router 7 Framework Mode、Vite 8、React 19                                  | `pnpm run dev` → `http://localhost:5173/`；路由 `app/routes/*`                                 |
+| Plane                                        | 技術                                                                             | 進入點 / 設定                                                                                                                                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Primary BFF + UI**                         | React Router 7 Framework Mode、Vite 8、React 19                                  | `pnpm run dev` → `http://localhost:5173/`；路由 `app/routes/*`                                                                                                                                                   |
 | **Cloudflare Workers（production，`main`）** | `wrangler.jsonc`、`workers/app.ts`、D1 binding `PORTAL_DB`                       | 正式網址 `https://ai.tess-portfolio.workers.dev`；`pnpm run preview` / `pnpm run deploy`；`isWorkersRuntime()`（`app/shared/runtime.server.ts`）。所有變動先上該分支的 Vercel preview，檢驗通過後才更新 `main`。 |
-| **Agent runtime（選用）**                        | `services/agent-runtime` Hono SSE                                                | `pnpm run dev:agent`（port 3002）；`AGENT_RUNTIME_URL` 設定時 BFF chat 轉發                    |
-| **Hono API（選用 / OpenAPI 參考）**              | `services/ai-search-api`                                                         | `pnpm run dev:api`（port 3001）；路徑集見 `specs/api/live-surface.yaml` `honoPaths`            |
-| **Workspace packages**                           | `packages/shared-contracts`、`packages/agent-core`、`packages/governance-domain` | `pnpm run build:contracts` 等；契約 Zod SoT                                                    |
+| **Agent runtime（選用）**                    | `services/agent-runtime` Hono SSE                                                | `pnpm run dev:agent`（port 3002）；`AGENT_RUNTIME_URL` 設定時 BFF chat 轉發                                                                                                                                      |
+| **Hono API（選用 / OpenAPI 參考）**          | `services/ai-search-api`                                                         | `pnpm run dev:api`（port 3001）；路徑集見 `specs/api/live-surface.yaml` `honoPaths`                                                                                                                              |
+| **Workspace packages**                       | `packages/shared-contracts`、`packages/agent-core`、`packages/governance-domain` | `pnpm run build:contracts` 等；契約 Zod SoT                                                                                                                                                                      |
 
 ```mermaid
 flowchart LR

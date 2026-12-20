@@ -39,10 +39,9 @@ export function resolveCatalogFallbackFromQuery(args: {
   journeyTask?: string;
 }): CatalogFallbackContext {
   const trimmed = args.query.trim();
-  const q = extractCatalogKeywords(trimmed);
   const ordersIntent = /\borders\b|訂單/.test(trimmed.toLowerCase());
   return {
-    q,
+    q: trimmed,
     pack: args.packId ?? (ordersIntent ? DEFAULT_CONTEXT_PACK_ID : undefined),
     task:
       args.journeyTask ??

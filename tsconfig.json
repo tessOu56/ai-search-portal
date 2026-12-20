@@ -12,7 +12,8 @@
     "backend",
     "packages",
     "workers",
-    "worker-configuration.d.ts"
+    "worker-configuration.d.ts",
+    ".storybook"
   ],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],

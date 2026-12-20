@@ -995,6 +995,109 @@ components:
                       items: { type: string }
                     requestPath: { type: string }
                     approvalQueueLabel: { type: string }
+            columns:
+              type: array
+              items:
+                $ref: "#/components/schemas/MetadataColumn"
+            aggregateCatalogProfile:
+              $ref: "#/components/schemas/AggregateCatalogProfile"
+            publicPartnerApiProfile:
+              $ref: "#/components/schemas/PublicPartnerApiProfile"
+
+    MetadataColumn:
+      type: object
+      required: [name, dataType]
+      properties:
+        name:
+          type: string
+        dataType:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        sensitive:
+          type: boolean
+        unit:
+          type: string
+
+    AggregateSyntheticSample:
+      type: object
+      required: [label, paidOrderCount, isSynthetic]
+      properties:
+        label:
+          type: string
+        paidOrderCount:
+          type: integer
+          minimum: 0
+        isSynthetic:
+          type: boolean
+          enum: [true]
+
+    AggregateCatalogProfile:
+      type: object
+      required:
+        [
+          displayNameZh,
+          displayNameEn,
+          responsibleTeam,
+          updateFrequency,
+          timezone,
+          countingUnit,
+          cancelRefundRules,
+          syntheticSamples,
+        ]
+      properties:
+        displayNameZh:
+          type: string
+        displayNameEn:
+          type: string
+        responsibleTeam:
+          type: string
+        updateFrequency:
+          type: string
+        timezone:
+          type: string
+        countingUnit:
+          type: string
+        cancelRefundRules:
+          type: string
+        syntheticSamples:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/AggregateSyntheticSample"
+
+    PublicPartnerApiProfile:
+      type: object
+      required:
+        [
+          apiVersion,
+          httpMethod,
+          path,
+          authModel,
+          onboardingNextSteps,
+          syntheticSampleJson,
+        ]
+      properties:
+        apiVersion:
+          type: string
+        httpMethod:
+          type: string
+        path:
+          type: string
+        authModel:
+          type: string
+        onboardingNextSteps:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        syntheticSampleJson:
+          type: object
+          additionalProperties: true
 
     GetMetadataAssetResponse:
       type: object
@@ -1138,6 +1241,9 @@ components:
           type: array
           items:
             type: string
+        accessExpiresAt:
+          type: string
+          format: date-time
 
     ListAccessApplicationsResponse:
       type: object

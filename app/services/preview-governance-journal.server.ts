@@ -52,8 +52,7 @@ function previewJournalEnabled(context: unknown): boolean {
   if (getD1FromContext(context)) return false;
   if (!sessionSigningSecret()) return false;
   return (
-    process.env.VERCEL === "1" ||
-    process.env.PREVIEW_GOVERNANCE_JOURNAL === "1"
+    process.env.VERCEL === "1" || process.env.PREVIEW_GOVERNANCE_JOURNAL === "1"
   );
 }
 
@@ -64,9 +63,9 @@ function signBody(body: string, secret: string): string {
 function encodeJournal(journal: GovernanceJournal): string | null {
   const secret = sessionSigningSecret();
   if (!secret) return null;
-  const packed = gzipSync(Buffer.from(JSON.stringify(journal), "utf8")).toString(
-    "base64url"
-  );
+  const packed = gzipSync(
+    Buffer.from(JSON.stringify(journal), "utf8")
+  ).toString("base64url");
   return `${packed}.${signBody(packed, secret)}`;
 }
 

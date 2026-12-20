@@ -552,6 +552,7 @@
   "metadata.aggregate.sample.paidOrders": "已付款訂單數",
   "metadata.aggregate.syntheticBadge": "合成範例",
   "metadata.aggregate.missingAggregateFallback": "若沒有符合問題的彙總表，請先向資料負責團隊申請彙總報表 — 缺少彙總不足以成為開放個資明細的理由。",
+  "metadata.aggregate.liveQueryBoundary": "公開定義與合成範例不代表可以呼叫 API，也不能直接查即時訂單筆數或讀取實際資料。",
   "home.task.sectionTitle": "每日訂單（metalcraft-studio）",
   "home.task.dailyCounts.title": "我要看每日訂單數",
   "home.task.dailyCounts.desc": "優先查看非 PII 彙總「每日訂單摘要」",

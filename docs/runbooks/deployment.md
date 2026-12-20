@@ -4,10 +4,10 @@
 
 測試與正式用分支區隔，不用同一個公開網址兼兩種角色。
 
-| 角色 | 分支 | 網址 | 怎麼更新 |
-| ---- | ---- | ---- | -------- |
-| 測試 | 功能分支 / PR | Vercel **preview** URL | 推分支後由 Vercel Git 連線產生預覽 |
-| 正式 | `main` | [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev) | push `main` 後由 **Deploy Cloudflare Workers** 部署 |
+| 角色 | 分支          | 網址                                                                           | 怎麼更新                                            |
+| ---- | ------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| 測試 | 功能分支 / PR | Vercel **preview** URL                                                         | 推分支後由 Vercel Git 連線產生預覽                  |
+| 正式 | `main`        | [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev) | push `main` 後由 **Deploy Cloudflare Workers** 部署 |
 
 [README](../../README.md) 的 Live demo / Production URL 就是這個 Cloudflare 網址。
 
@@ -24,14 +24,14 @@
 
 ## Workflow 一覽
 
-| Workflow         | 檔案                                  | 觸發                                                                | 用途                                                     |
-| ---------------- | ------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------- |
-| CI               | `.github/workflows/ci.yml`            | PR、push `main` 或 `cursor/**`                                      | 品質閘門（build / test / lint / typecheck）              |
-| Release          | `.github/workflows/release.yml`       | `workflow_dispatch`                                                 | 建立 tag + GitHub Release（可 prerelease）               |
-| Deploy Cloudflare Workers | `.github/workflows/deploy-cloudflare.yml` | push `main`；`workflow_dispatch` 僅限 `main` | 正式站部署到 Cloudflare Workers，並嚴格 smoke 正式網址 |
-| Deploy to Vercel | `.github/workflows/deploy-vercel.yml` | `workflow_dispatch`；`main` CI 成功後的 `workflow_run` 目前會 skipped | Vercel preview，或僅從 `main` 更新 Vercel alias |
-| Vercel smoke     | `.github/workflows/vercel-smoke.yml`  | `deployment_status`、每日、手動                                     | preview 必須實際看到 App；全部 SKIP 則失敗。正式網址嚴格檢查 Cloudflare |
-| deploy-docs      | `.github/workflows/deploy-docs.yml`   | push **`docs/**`**（或本 workflow）；`workflow_dispatch`            | VitePress → `gh-pages`（與 Vercel／`package.json` 無關） |
+| Workflow                  | 檔案                                      | 觸發                                                                  | 用途                                                                    |
+| ------------------------- | ----------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| CI                        | `.github/workflows/ci.yml`                | PR、push `main` 或 `cursor/**`                                        | 品質閘門（build / test / lint / typecheck）                             |
+| Release                   | `.github/workflows/release.yml`           | `workflow_dispatch`                                                   | 建立 tag + GitHub Release（可 prerelease）                              |
+| Deploy Cloudflare Workers | `.github/workflows/deploy-cloudflare.yml` | push `main`；`workflow_dispatch` 僅限 `main`                          | 正式站部署到 Cloudflare Workers，並嚴格 smoke 正式網址                  |
+| Deploy to Vercel          | `.github/workflows/deploy-vercel.yml`     | `workflow_dispatch`；`main` CI 成功後的 `workflow_run` 目前會 skipped | Vercel preview，或僅從 `main` 更新 Vercel alias                         |
+| Vercel smoke              | `.github/workflows/vercel-smoke.yml`      | `deployment_status`、每日、手動                                       | preview 必須實際看到 App；全部 SKIP 則失敗。正式網址嚴格檢查 Cloudflare |
+| deploy-docs               | `.github/workflows/deploy-docs.yml`       | push **`docs/**`**（或本 workflow）；`workflow_dispatch`              | VitePress → `gh-pages`（與 Vercel／`package.json` 無關）                |
 
 > **獨立通道**：App 正式站在 Cloudflare，測試在 Vercel preview，文件走 Pages。改 `package.json`／lockfile **不會**再觸發 `deploy-docs`。依賴變更若需重建文件站：Actions → deploy-docs → Run workflow。
 

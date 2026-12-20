@@ -51,6 +51,7 @@ import {
   resolveActivePackId,
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
+import { matchPublicAssets } from "~/shared/utils/public-asset-search";
 
 const ERROR_INVALID_BODY = "Invalid request body";
 const ERROR_ASSET_NOT_FOUND = "Asset not found";
@@ -187,13 +188,9 @@ function assetsForPack(packId: string) {
 
 function listAssets(packId: string, q: string, type?: string, page = 1) {
   let rows = assetsForPack(packId);
-  const query = q.trim().toLowerCase();
+  const query = q.trim();
   if (query) {
-    rows = rows.filter((row) => {
-      const hay =
-        `${row.name} ${row.description} ${row.fqn} ${row.tags.join(" ")}`.toLowerCase();
-      return hay.includes(query);
-    });
+    rows = matchPublicAssets(rows, query, { includeId: false });
   }
   if (type) {
     rows = rows.filter((r) => r.assetType.toLowerCase() === type.toLowerCase());

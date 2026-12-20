@@ -394,6 +394,43 @@ export interface components {
                     approvalQueueLabel: string;
                 };
             };
+            columns?: components["schemas"]["MetadataColumn"][];
+            aggregateCatalogProfile?: components["schemas"]["AggregateCatalogProfile"];
+            publicPartnerApiProfile?: components["schemas"]["PublicPartnerApiProfile"];
+        };
+        MetadataColumn: {
+            name: string;
+            dataType: string;
+            description?: string;
+            tags?: string[];
+            sensitive?: boolean;
+            unit?: string;
+        };
+        AggregateSyntheticSample: {
+            label: string;
+            paidOrderCount: number;
+            /** @enum {boolean} */
+            isSynthetic: true;
+        };
+        AggregateCatalogProfile: {
+            displayNameZh: string;
+            displayNameEn: string;
+            responsibleTeam: string;
+            updateFrequency: string;
+            timezone: string;
+            countingUnit: string;
+            cancelRefundRules: string;
+            syntheticSamples: components["schemas"]["AggregateSyntheticSample"][];
+        };
+        PublicPartnerApiProfile: {
+            apiVersion: string;
+            httpMethod: string;
+            path: string;
+            authModel: string;
+            onboardingNextSteps: string[];
+            syntheticSampleJson: {
+                [key: string]: unknown;
+            };
         };
         GetMetadataAssetResponse: {
             data: components["schemas"]["MetadataAssetDetail"];
@@ -447,6 +484,8 @@ export interface components {
             updatedAt: string;
             decision?: components["schemas"]["PolicyDecision"];
             termsAccepted?: string[];
+            /** Format: date-time */
+            accessExpiresAt?: string;
         };
         ListAccessApplicationsResponse: {
             data: components["schemas"]["AccessApplication"][];

@@ -32,6 +32,8 @@ node_modules/
 .wrangler/
 worker-configuration.d.ts
 
+storybook-static/
+
 # CI reports (generated in CI, do not commit)
 reports/
 /coverage/

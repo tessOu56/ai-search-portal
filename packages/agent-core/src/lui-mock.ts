@@ -440,7 +440,11 @@ function buildQueryAwareFixture(
       ],
       nextActions: [
         {
-          label: fixtureText(locale, "Catalog search (scoped)", "目錄搜尋（限定範圍）"),
+          label: fixtureText(
+            locale,
+            "Catalog search (scoped)",
+            "目錄搜尋（限定範圍）"
+          ),
           href: `/catalog-search?q=${encodeURIComponent(query)}&pack=${encodeURIComponent(packId)}`,
         },
         {

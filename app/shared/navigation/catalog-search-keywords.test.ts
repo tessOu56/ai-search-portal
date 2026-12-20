@@ -15,11 +15,20 @@ describe("catalog-search-keywords", () => {
     );
   });
 
-  it("preserves metalcraft pack and daily-orders task for guest fallback", () => {
+  it("preserves the original question, metalcraft pack, and daily-orders task", () => {
     const ctx = resolveCatalogFallbackFromQuery({
       query: "昨天的訂單有幾筆？",
     });
-    expect(ctx.q).toBe("orders");
+    expect(ctx.q).toBe("昨天的訂單有幾筆？");
+    expect(ctx.pack).toBe("metalcraft-studio");
+    expect(ctx.task).toBe("daily-orders");
+  });
+
+  it("keeps the daily-orders report sentence for catalog takeover", () => {
+    const ctx = resolveCatalogFallbackFromQuery({
+      query: "我要做每日訂單報表",
+    });
+    expect(ctx.q).toBe("我要做每日訂單報表");
     expect(ctx.pack).toBe("metalcraft-studio");
     expect(ctx.task).toBe("daily-orders");
   });
