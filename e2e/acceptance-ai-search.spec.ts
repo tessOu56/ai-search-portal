@@ -45,10 +45,10 @@ test.describe("AI search acceptance", () => {
     const turn = page.getByTestId(ASSISTANT_TURN);
     await expect(turn).toBeVisible({ timeout: ASSISTANT_TIMEOUT_MS });
     await expect(turn).toHaveAttribute("data-chat-outcome", "no_result");
-    await expect(turn).toContainText(/No direct catalog match/i);
+    await expect(turn).toContainText(/尚無直接命中|No direct catalog match/i);
     const catalog = page
       .getByTestId("chat-next-action")
-      .filter({ hasText: /catalog/i })
+      .filter({ hasText: /目錄|catalog/i })
       .first();
     await expect(catalog).toHaveAttribute("href", new RegExp(`q=${q}`));
     await expect(catalog).toHaveAttribute("href", /intent=manual/);

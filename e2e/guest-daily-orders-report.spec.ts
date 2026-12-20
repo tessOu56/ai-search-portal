@@ -130,6 +130,19 @@ test.describe("guest daily-orders report journey", () => {
     await expect(answer).toContainText(/即時/);
     await expect(answer).not.toContainText("does not query");
     await expect(answer).not.toContainText("fact_orders");
+    const primary = page.getByTestId("chat-next-action").first();
+    await expect(primary).toHaveText(/開啟每日訂單摘要/);
+    await expect(primary).toHaveAttribute(
+      "href",
+      /\/metadata\/agg-daily-orders-summary/
+    );
+    await expect(primary).not.toHaveAttribute("href", /q=daily(\+|%20)orders/i);
+    await primary.click();
+    await expect(page).toHaveURL(/\/metadata\/agg-daily-orders-summary/);
+    await expect(
+      page.getByRole("heading", { name: "每日訂單摘要" })
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/0 筆|查無符合/)).toHaveCount(0);
     await context.close();
   });
 
