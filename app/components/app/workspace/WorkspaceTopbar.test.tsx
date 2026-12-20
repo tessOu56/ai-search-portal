@@ -41,6 +41,7 @@ vi.mock("~/shared/i18n/context", () => ({
         ["home.nav.overview", "Overview"],
         ["home.nav.switcher", "Workspace view"],
         ["nav.audit-trail", "Audit trail"],
+        ["chrome.search", "Search datasets, APIs, and terms"],
       ]);
       return labels.get(key) ?? key;
     },
@@ -87,6 +88,17 @@ describe("WorkspaceTopbar", () => {
       </WorkspaceSessionProvider>
     );
     expect(screen.queryByTestId("topnav-admin-audit")).toBeNull();
+  });
+
+  it("opens catalog search from the chrome search link", () => {
+    render(
+      <WorkspaceSessionProvider>
+        <WorkspaceTopbar />
+      </WorkspaceSessionProvider>
+    );
+    expect(
+      screen.getByRole("link", { name: "Search datasets, APIs, and terms" })
+    ).toHaveAttribute("href", "/catalog-search");
   });
 
   it("keeps brand on Ask home while asking", () => {

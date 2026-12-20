@@ -38,6 +38,25 @@ test.describe("catalog search journey", () => {
     await expect(page.getByText("need_approval: true")).toBeVisible();
   });
 
+  test("recommended plate keeps a long API name readable at 390px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(
+      `${CATALOG}?q=orders&type=API&pack=metalcraft-studio&task=orders-integrate&audience=external-partners`,
+      { waitUntil: WAIT_DOM }
+    );
+    const plate = page.getByTestId("catalog-recommended-result");
+    await expect(plate).toBeVisible({ timeout: 60_000 });
+    await expect(plate).toContainText(/GET \/api\/v2\/orders\/status/i);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
   test("type=Table is preserved on the URL and filters asset rows", async ({
     page,
   }) => {

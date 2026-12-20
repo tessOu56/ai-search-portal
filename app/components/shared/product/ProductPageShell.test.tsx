@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OVERVIEW_HOME } from "~/lib/workspace-mode";
 
-import { ProductPageShell } from "./ProductPageShell";
+import { ProductPageHeader, ProductPageShell } from "./ProductPageShell";
 
 const APP_TITLE = "AI Search Portal";
 
@@ -63,5 +63,20 @@ describe("ProductPageShell", () => {
     );
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(navigate).toHaveBeenCalledWith(OVERVIEW_HOME);
+  });
+
+  it("renders the page eyebrow above the title", () => {
+    render(
+      <ProductPageHeader
+        eyebrow="Catalog and policy"
+        title="Data assets"
+        description="Policy-driven asset detail."
+      />
+    );
+    const eyebrow = screen.getByText("Catalog and policy");
+    const title = screen.getByRole("heading", { name: "Data assets" });
+    expect(
+      eyebrow.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 });

@@ -73,7 +73,12 @@ for (const vp of VIEWPORTS) {
     test("sidebar toggle when present", async ({ page }) => {
       await prepEn(page);
       await page.goto("/catalog-search");
-      const toggle = page.getByRole("button", { name: /Directory/i });
+      await expect(page.locator("html[data-hydrated='true']")).toBeAttached({
+        timeout: 30_000,
+      });
+      const toggle = page
+        .getByTestId("workspace-topbar")
+        .getByRole("button", { name: "Directory" });
       if ((await toggle.count()) === 0) {
         test.skip(true, "nav toggle not shown at this breakpoint");
       }

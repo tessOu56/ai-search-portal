@@ -78,7 +78,7 @@ export function CatalogPortalAudienceEntry({
           <p className="text-type-14 text-muted-foreground">
             {t("catalog.audience.internalOps.lead")}
           </p>
-          <ul className="pl-space-20 list-disc space-y-space-8 text-type-14">
+          <ul className="list-disc space-y-space-8 pl-space-16 text-type-14">
             <li>
               <Link
                 to={highlights.aggregateHref}
@@ -174,7 +174,7 @@ export function CatalogPortalAudienceEntry({
               )}
             </pre>
           </div>
-          <ol className="pl-space-20 list-decimal space-y-space-4 text-type-14">
+          <ol className="list-decimal space-y-space-4 pl-space-16 text-type-14">
             {(highlights.publicApiProfile?.onboardingNextSteps ?? []).map(
               (step) => (
                 <li key={step}>{step}</li>

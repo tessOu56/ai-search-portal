@@ -23,7 +23,8 @@ vi.mock("~/shared/i18n/context", () => ({
   useI18n: () => ({
     t: (key: string, vars?: Record<string, string>) => {
       const labels = new Map<string, string>([
-        ["overview.title", "What you can look up"],
+        ["overview.eyebrow", "Workspace overview"],
+        ["overview.title", "What data do you need today?"],
         ["overview.desc", "Ask one of these questions."],
         ["overview.ask", "Ask this"],
         ["overview.browse", "Look it up yourself"],
@@ -89,8 +90,9 @@ describe("DashboardView", () => {
         <DashboardView />
       </WorkspaceSessionProvider>
     );
+    expect(screen.getByText("Workspace overview")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "What you can look up" })
+      screen.getByRole("heading", { name: "What data do you need today?" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Personal data and access" })
@@ -122,8 +124,18 @@ describe("DashboardView", () => {
       "/catalog-search?q=orders&pack=metalcraft-studio"
     );
     expect(
+      screen.getByRole("heading", { name: "Browse without asking" })
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("link", { name: "Catalog search" })
     ).toHaveAttribute("href", "/catalog-search");
+    expect(screen.getByRole("link", { name: "Data assets" })).toHaveAttribute(
+      "href",
+      "/metadata"
+    );
+    expect(
+      screen.getByRole("link", { name: "Demo catalog: dishes" })
+    ).toHaveAttribute("href", "/dishes");
     expect(
       screen.getByRole("heading", { name: "Open LIVE demos in this ecosystem" })
     ).toBeInTheDocument();

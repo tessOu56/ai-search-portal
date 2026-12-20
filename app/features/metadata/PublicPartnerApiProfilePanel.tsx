@@ -63,7 +63,7 @@ export function PublicPartnerApiProfilePanel({
           {JSON.stringify(profile.syntheticSampleJson ?? {}, null, 2)}
         </pre>
       </div>
-      <ol className="pl-space-20 list-decimal space-y-space-4 text-type-14">
+      <ol className="list-decimal space-y-space-4 pl-space-16 text-type-14">
         {profile.onboardingNextSteps.map((step) => (
           <li key={step}>{step}</li>
         ))}

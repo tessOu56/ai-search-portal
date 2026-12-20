@@ -101,6 +101,19 @@ test.describe("surface smoke", () => {
     await expect(page.getByRole("link", { name: /^Site map/ })).toHaveCount(0);
   });
 
+  test("desktop chrome search opens catalog search", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/", { waitUntil: WAIT });
+    await page
+      .getByTestId("workspace-topbar")
+      .getByRole("link", {
+        name: /Search datasets, APIs, and terms|搜尋資料集/,
+      })
+      .click();
+    await expect(page).toHaveURL(/\/catalog-search/);
+    await assertHealthy(page);
+  });
+
   test("375 topbar stays one row of icons", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/dishes", { waitUntil: WAIT });

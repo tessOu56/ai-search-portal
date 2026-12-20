@@ -25,10 +25,6 @@ vi.mock("react-router", () => ({
   ),
 }));
 
-vi.mock("~/components/ui/BrandMark", () => ({
-  BrandMark: () => <div>Brand</div>,
-}));
-
 vi.mock("motion/react", () => ({
   motion: {
     div: ({
@@ -65,7 +61,8 @@ vi.mock("~/shared/i18n/context", () => ({
     t: (key: string, vars?: Record<string, string>) => {
       const labels = new Map<string, string>([
         ["app.title", "AI Search Portal"],
-        ["home.title", "Find data you can trust"],
+        ["home.eyebrow", "AI Search Portal"],
+        ["home.title", "Find data you can use with one question."],
         ["home.tagline", "Ask, then act with sources."],
         ["home.composer.label", "Ask a question"],
         ["chat.submit", "Send"],
@@ -111,6 +108,12 @@ describe("HomeLanding", () => {
   it("shows one composer and golden questions without empty evidence cards", () => {
     render(<HomeLanding onAsk={vi.fn()} />);
     expect(screen.getByLabelText("Ask a question")).toBeInTheDocument();
+    expect(screen.getByText("AI Search Portal")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Find data you can use with one question.",
+      })
+    ).toBeInTheDocument();
     expect(screen.getAllByTestId("golden-question")).toHaveLength(3);
     expect(screen.queryByTestId("home-start-demo")).not.toBeInTheDocument();
     expect(screen.queryByTestId("home-cta-demo")).not.toBeInTheDocument();

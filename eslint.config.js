@@ -263,6 +263,7 @@ export default defineConfig(
   {
     files: [
       "app/test/live-surface-drift.test.ts",
+      "app/test/tailwind-space-scale.test.ts",
       "app/components/shared/chat/AiFallbackPanel.tsx",
     ],
     rules: {

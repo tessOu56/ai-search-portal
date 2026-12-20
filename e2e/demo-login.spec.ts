@@ -55,6 +55,10 @@ test.describe("demo login", () => {
     await waitForHydration(page);
     await expect(page.getByTestId("demo-login-page")).toBeVisible();
     await expect(page.getByTestId("demo-login-banner")).toBeVisible();
+    await expect(page.getByTestId("demo-login-requester")).toBeVisible();
+    await expect(page.getByTestId("demo-login-reviewer")).toBeVisible();
+    await expect(page.getByTestId("demo-login-admin")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
     await page.getByTestId("demo-login-requester").click();
     await expect(page).toHaveURL(/\/$/);
     await expect(footerDemoLogout(page)).toBeVisible();
