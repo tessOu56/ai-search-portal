@@ -72,5 +72,26 @@ test.describe("P2 AI verdict and catalog resilience", () => {
     await expect(panel).toBeVisible({ timeout: 30_000 });
     await expect(panel).toHaveAttribute("data-pack", "metalcraft-studio");
     await expect(panel).toHaveAttribute("data-result-state", "timeout");
+    await expect(panel).toBeInViewport();
+  });
+
+  test("catalogExec=error stays distinct from timeout and empty", async ({
+    page,
+  }) => {
+    const q = encodeURIComponent("我要做每日訂單報表");
+    await page.goto(
+      `/catalog-search?q=${q}&${PACK}&task=daily-orders&catalogExec=error`,
+      { waitUntil: WAIT }
+    );
+    const panel = page.getByTestId("catalog-search-resilience-panel");
+    await expect(panel).toBeVisible({ timeout: 30_000 });
+    await expect(panel).toHaveAttribute("data-pack", "metalcraft-studio");
+    await expect(panel).toHaveAttribute("data-result-state", "error");
+    await expect(panel).toContainText(
+      /目錄搜尋暫時無法完成|Catalog search could not finish/
+    );
+    await expect(page.getByTestId("catalog-verdict-empty")).toHaveCount(0);
+    await expect(page.getByTestId("catalog-search-retry")).toBeVisible();
+    await expect(panel).toBeInViewport();
   });
 });

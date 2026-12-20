@@ -216,6 +216,20 @@ function isDataValueQuestion(query: string): boolean {
   );
 }
 
+function isDailyOrdersReportQuestion(query: string): boolean {
+  return /每日訂單報表|daily orders? report/i.test(query);
+}
+
+function dailyOrdersAggregateHref(packId: string, query: string): string {
+  const sp = new URLSearchParams({
+    pack: packId,
+    catQ: query,
+    catPack: packId,
+    catTask: "daily-orders",
+  });
+  return `/metadata/agg-daily-orders-summary?${sp.toString()}`;
+}
+
 function isFictionalAssetId(query: string): boolean {
   return /lunar_invoice_shadow_742/i.test(query.trim());
 }
@@ -454,6 +468,65 @@ function buildQueryAwareFixture(
             "每日訂單指標定義"
           ),
           href: `/metadata/met-daily-orders?pack=${encodeURIComponent(packId)}`,
+        },
+      ],
+    };
+  }
+
+  if (isDailyOrdersReportQuestion(query)) {
+    const href = dailyOrdersAggregateHref(packId, query);
+    return {
+      summary: fixtureText(
+        locale,
+        "For a daily orders report, open the public aggregate Daily Orders Summary.",
+        "要做每日訂單報表，先看公開彙總「每日訂單摘要」。"
+      ),
+      answer: fixtureText(
+        locale,
+        [
+          "Daily Orders Summary is the public aggregate source. ",
+          "Timezone is Asia/Taipei (UTC+8). ",
+          "It refreshes as a daily batch after order_fact_ingest completes (T+1). ",
+          "Cancelled before payment orders are excluded; a same-day full refund in Asia/Taipei nets to zero for that day; a partial refund still counts the order once on the payment day. ",
+          "The asset page shows synthetic examples only. ",
+          "Public definitions and synthetic examples do not allow calling the API, querying live order counts, or reading actual data.",
+        ].join(""),
+        [
+          "每日訂單摘要是公開的彙總來源。",
+          "時區是 Asia/Taipei（UTC+8）。",
+          "更新頻率是 order_fact_ingest 完成後的每日批次（T+1）。",
+          "取消單口徑：付款前取消不計入；Asia/Taipei 同一曆日全額退款當日淨額為零；部分退款仍在付款日計一次。",
+          "資產頁只提供合成範例。",
+          "公開定義與合成範例不代表可以呼叫 API，也不能直接查即時訂單筆數或讀取實際資料。",
+        ].join("")
+      ),
+      confidence: 0.92,
+      sources: [
+        {
+          title: fixtureText(locale, "Daily Orders Summary", "每日訂單摘要"),
+          url: href,
+        },
+      ],
+      nextSteps: [
+        fixtureText(
+          locale,
+          "Open Daily Orders Summary for timezone, refresh, cancel rules, and synthetic examples",
+          "開啟每日訂單摘要，查看時區、更新頻率、取消單口徑與合成範例"
+        ),
+        fixtureText(
+          locale,
+          "Do not treat the public definition as permission to query live order counts",
+          "不要把公開定義當成可以查即時訂單筆數"
+        ),
+      ],
+      nextActions: [
+        {
+          label: fixtureText(
+            locale,
+            "Open Daily Orders Summary",
+            "開啟每日訂單摘要"
+          ),
+          href,
         },
       ],
     };

@@ -44,6 +44,7 @@ import { CatalogEnterpriseSurfaceHeader } from "./CatalogEnterpriseSurfaceHeader
 import { CatalogMetalcraftTaskStrip } from "./CatalogMetalcraftTaskStrip";
 import { CatalogPortalAudienceEntry } from "./CatalogPortalAudienceEntry";
 import { CatalogRecommendedResult } from "./CatalogRecommendedResult";
+import { CatalogSearchResiliencePanel } from "./CatalogSearchResiliencePanel";
 import { CatalogSearchVerdictStack } from "./CatalogSearchVerdictStack";
 import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
 import { EnterpriseCatalogStatePanel } from "./EnterpriseCatalogStatePanel";
@@ -1135,6 +1136,12 @@ function EnterpriseCatalogSearchPanel({
         <Callout tone="warning" role="status">
           {model.facetWarning}
         </Callout>
+      ) : null}
+      {model.catalogExecution && model.catalogExecution.kind !== "ready" ? (
+        <CatalogSearchResiliencePanel
+          model={model}
+          execution={model.catalogExecution}
+        />
       ) : null}
       {recommendedVisible || showFixedDailyOrdersDemo(model, assetRows) ? (
         <CatalogRecommendedResult model={model} />

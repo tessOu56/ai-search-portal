@@ -48,9 +48,9 @@ test.describe("guest daily-orders report journey", () => {
       page.getByTestId("guest-catalog-ai-boundary-hint")
     ).toBeVisible({ timeout: 15_000 });
     await expectOnlyVerdict(page, ACCESSIBLE_VERDICT);
-    const aggregate = page.getByRole("link", {
-      name: /每日訂單摘要|Daily Orders Summary/i,
-    });
+    const aggregate = page.getByTestId(
+      "catalog-result-name-agg-daily-orders-summary"
+    );
     await expect(aggregate).toBeVisible({ timeout: 60_000 });
     await aggregate.click();
     await expect(page).toHaveURL(/agg-daily-orders-summary/);
@@ -98,7 +98,7 @@ test.describe("guest daily-orders report journey", () => {
     await takeover.click();
     await expect(page).toHaveURL(/catalog-search/);
     await expect(
-      page.getByRole("link", { name: /每日訂單摘要|Daily Orders Summary/i })
+      page.getByTestId("catalog-result-name-agg-daily-orders-summary")
     ).toBeVisible({ timeout: 60_000 });
   });
 
@@ -112,9 +112,13 @@ test.describe("guest daily-orders report journey", () => {
     await expect
       .poll(() => new URL(page.url()).searchParams.get("q"))
       .toBe(REPORT_QUESTION);
-    await expect(page.getByTestId("assistant-turn")).toBeVisible({
-      timeout: 45_000,
-    });
+    const answer = page.getByTestId("assistant-turn");
+    await expect(answer).toBeVisible({ timeout: 45_000 });
+    await expect(answer).toContainText(/每日訂單摘要|Daily Orders Summary/);
+    await expect(answer).toContainText(/Asia\/Taipei|UTC\+8/);
+    await expect(answer).toContainText(/T\+1/);
+    await expect(answer).toContainText(/即時訂單筆數|live order counts/i);
+    await expect(answer).not.toContainText("GET /api/v2/orders");
   });
 
   test("four catalog verdicts stay mutually exclusive", async ({ page }) => {
@@ -169,7 +173,7 @@ test.describe("guest daily-orders report journey", () => {
       await page.setViewportSize(viewport);
       await page.goto(catalog, { waitUntil: WAIT });
       await expect(
-        page.getByRole("link", { name: /每日訂單摘要|Daily Orders Summary/i })
+        page.getByTestId("catalog-result-name-agg-daily-orders-summary")
       ).toBeVisible({ timeout: 60_000 });
       const overflow = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
@@ -198,7 +202,7 @@ test.describe("guest daily-orders report journey", () => {
       document.documentElement.style.zoom = "200%";
     });
     await expect(
-      page.getByRole("link", { name: /每日訂單摘要|Daily Orders Summary/i })
+      page.getByTestId("catalog-result-name-agg-daily-orders-summary")
     ).toBeVisible();
   });
 });

@@ -137,6 +137,29 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     ).toBe(true);
   });
 
+  it("answers the daily-orders report question with the public aggregate and live-query boundary", () => {
+    const response = buildLuiResponse("我要做每日訂單報表", {
+      packId: PACK_ID,
+      locale: "zh-TW",
+    });
+    expect(response.answer).toMatch(/每日訂單摘要/);
+    expect(response.answer).toMatch(/Asia\/Taipei/);
+    expect(response.answer).toMatch(/T\+1/);
+    expect(response.answer).toMatch(/取消/);
+    expect(response.answer).toMatch(/合成範例/);
+    expect(response.answer).toMatch(/即時訂單筆數/);
+    expect(response.answer).not.toMatch(/GET \/api\/v2\/orders/);
+    expect(response.sources[0]?.url).toContain(
+      "/metadata/agg-daily-orders-summary"
+    );
+    expect(response.sources[0]?.url).toContain(
+      `catQ=${encodeURIComponent("我要做每日訂單報表")}`
+    );
+    expect(response.nextActions?.[0]?.href).toContain(
+      "/metadata/agg-daily-orders-summary"
+    );
+  });
+
   it("answers the daily-orders question in Traditional Chinese when locale is zh-TW", () => {
     const response = buildLuiResponse("昨天有幾筆訂單？", {
       packId: PACK_ID,
