@@ -11,6 +11,14 @@ import {
 const CATALOG_PATH = "/catalog-search";
 const RETURN_TEST_ID = "overview-return";
 const nav = vi.hoisted(() => ({ pathname: "/", search: "" }));
+const i18n = vi.hoisted(() => ({ locale: "zh-TW" as "zh-TW" | "en" }));
+
+vi.mock("~/shared/i18n/context", () => ({
+  useI18n: () => ({
+    locale: i18n.locale,
+    t: (key: string) => key,
+  }),
+}));
 
 vi.mock("react-router", () => ({
   useLocation: () => ({ pathname: nav.pathname, search: nav.search }),
@@ -38,6 +46,7 @@ function sessionTree() {
 afterEach(() => {
   nav.pathname = "/";
   nav.search = "";
+  i18n.locale = "zh-TW";
   sessionStorage.removeItem(LAST_OVERVIEW_STORAGE_KEY);
 });
 
@@ -56,5 +65,14 @@ describe("WorkspaceSessionProvider", () => {
     nav.search = "?q=Which%20datasets%20contain%20PII";
     rerender(sessionTree());
     expect(screen.getByTestId(RETURN_TEST_ID)).toHaveTextContent(CATALOG_PATH);
+  });
+
+  it("returns English Ask to the English overview home", () => {
+    i18n.locale = "en";
+    nav.pathname = "/en";
+    render(sessionTree());
+    expect(screen.getByTestId(RETURN_TEST_ID)).toHaveTextContent(
+      "/en?view=dashboard"
+    );
   });
 });

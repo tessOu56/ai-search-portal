@@ -59,6 +59,18 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
     expect(model.results[0]?.samplePreview?.length).toBeGreaterThan(0);
   });
 
+  it("shows the English aggregate title when the page locale is English", () => {
+    const model = getCatalogSearchViewModel("daily orders", {
+      packId: METALCRAFT_PACK,
+      journeyTask: "daily-orders",
+      locale: "en",
+    });
+    const aggregate = model.results.find(
+      (row) => row.id === "agg-daily-orders-summary"
+    );
+    expect(aggregate?.name).toBe("Daily Orders Summary");
+  });
+
   it("does not treat a gibberish daily-orders query as an aggregate hit", () => {
     const model = getCatalogSearchViewModel("zzzz-not-a-hit", {
       packId: METALCRAFT_PACK,

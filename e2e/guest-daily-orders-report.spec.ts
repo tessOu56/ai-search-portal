@@ -139,11 +139,31 @@ test.describe("guest daily-orders report journey", () => {
     await expect(primary).not.toHaveAttribute("href", /q=daily(\+|%20)orders/i);
     await primary.click();
     await expect(page).toHaveURL(/\/metadata\/agg-daily-orders-summary/);
+    // `/` stays zh-TW, but `/metadata` follows Accept-Language when no locale
+    // cookie is set. This context is en-US, so the English title is correct.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(
-      page.getByRole("heading", { name: "每日訂單摘要" })
+      page.getByRole("heading", { name: "Daily Orders Summary" })
     ).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText(/0 筆|查無符合/)).toHaveCount(0);
+    await expect(page.getByText(/0 筆|查無符合|No matching/i)).toHaveCount(0);
     await context.close();
+
+    const zhContext = await browser.newContext({
+      locale: "zh-TW",
+      extraHTTPHeaders: {
+        "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+      },
+    });
+    const zhPage = await zhContext.newPage();
+    await zhPage.goto(
+      `/metadata/agg-daily-orders-summary?${PACK}&task=daily-orders`,
+      { waitUntil: WAIT }
+    );
+    await expect(zhPage.locator("html")).toHaveAttribute("lang", "zh-TW");
+    await expect(
+      zhPage.getByRole("heading", { name: "每日訂單摘要" })
+    ).toBeVisible({ timeout: 30_000 });
+    await zhContext.close();
   });
 
   test("demo login returns to the same report question", async ({ page }) => {
@@ -165,7 +185,10 @@ test.describe("guest daily-orders report journey", () => {
     await expect(answer).not.toContainText("GET /api/v2/orders");
   });
 
-  test("four catalog verdicts stay mutually exclusive", async ({ page }) => {
+  test("four catalog verdicts stay mutually exclusive", async ({
+    page,
+    browser,
+  }) => {
     await page.goto(
       `/catalog-search?q=${encodeURIComponent("每日訂單")}&${PACK}`,
       { waitUntil: WAIT }
@@ -192,7 +215,35 @@ test.describe("guest daily-orders report journey", () => {
       { waitUntil: WAIT }
     );
     await expectOnlyVerdict(page, "catalog-verdict-empty");
-    await expect(page.getByTestId("catalog-recommended-result")).toHaveCount(0);
+    const pinned = page.getByTestId("catalog-recommended-result");
+    await expect(pinned).toBeVisible();
+    await expect(pinned).toHaveAttribute("data-demo-task", "daily-orders");
+    // Default Playwright locale is en-US; catalog-search follows Accept-Language.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(pinned).toContainText(
+      "This is not a hit for the current search."
+    );
+    await expect(pinned).toContainText("Daily Orders Summary");
+
+    const zhContext = await browser.newContext({
+      locale: "zh-TW",
+      extraHTTPHeaders: {
+        "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+      },
+    });
+    const zhPage = await zhContext.newPage();
+    await zhPage.goto(
+      `/catalog-search?q=lunar_invoice_shadow_742&${PACK}&task=daily-orders`,
+      { waitUntil: WAIT }
+    );
+    await expectOnlyVerdict(zhPage, "catalog-verdict-empty");
+    const zhPinned = zhPage.getByTestId("catalog-recommended-result");
+    await expect(zhPinned).toBeVisible();
+    await expect(zhPinned).toHaveAttribute("data-demo-task", "daily-orders");
+    await expect(zhPage.locator("html")).toHaveAttribute("lang", "zh-TW");
+    await expect(zhPinned).toContainText("這不是這次搜尋的命中");
+    await expect(zhPinned).toContainText("每日訂單摘要");
+    await zhContext.close();
   });
 
   test("requester can open an application path and reviewer can open the queue", async ({

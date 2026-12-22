@@ -20,7 +20,7 @@ const COLLAPSIBLE_SECTIONS = new Set<ExperienceNavSectionId>([
 ]);
 
 function DirectorySections({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const root = useRouteLoaderData("root") as
@@ -62,7 +62,14 @@ function DirectorySections({ onNavigate }: { onNavigate?: () => void }) {
               );
               return (
                 <SideNavItem key={entry.href} asChild current={active}>
-                  <Link to={entry.href} onClick={onNavigate}>
+                  <Link
+                    to={
+                      entry.href === "/?view=dashboard" && locale === "en"
+                        ? "/en?view=dashboard"
+                        : entry.href
+                    }
+                    onClick={onNavigate}
+                  >
                     {t(entry.labelKey)}
                   </Link>
                 </SideNavItem>

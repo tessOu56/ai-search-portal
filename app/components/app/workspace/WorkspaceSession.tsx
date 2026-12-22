@@ -10,14 +10,16 @@ import {
 import { useLocation, useSearchParams } from "react-router";
 
 import {
+  localizeOverviewReturnHref,
   nextLastOverviewHref,
-  OVERVIEW_HOME,
+  overviewHomeHref,
   readLastOverviewPath,
   serializeOverviewHref,
   type WorkspaceMode,
   workspaceModeFromLocation,
   writeLastOverviewPath,
 } from "~/lib/workspace-mode";
+import { useI18n } from "~/shared/i18n/context";
 
 type WorkspaceSessionValue = {
   mode: WorkspaceMode;
@@ -41,8 +43,11 @@ export function WorkspaceSessionProvider({
 }) {
   const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
+  const { locale } = useI18n();
   const mode = workspaceModeFromLocation(pathname, searchParams);
-  const [lastOverviewHref, setLastOverviewHref] = useState(OVERVIEW_HOME);
+  const [lastOverviewHref, setLastOverviewHref] = useState(() =>
+    overviewHomeHref(locale)
+  );
 
   const persistOverview = useCallback(
     (nextPathname: string, nextSearch: string) => {
@@ -54,8 +59,10 @@ export function WorkspaceSessionProvider({
   );
 
   useEffect(() => {
-    setLastOverviewHref(readLastOverviewPath());
-  }, []);
+    setLastOverviewHref(
+      localizeOverviewReturnHref(readLastOverviewPath(), locale)
+    );
+  }, [locale]);
 
   useEffect(() => {
     if (mode !== "overview") return;
@@ -67,11 +74,9 @@ export function WorkspaceSessionProvider({
     persistOverview(pathname, search);
   }, [mode, pathname, persistOverview, search]);
 
-  const overviewReturnHref = nextLastOverviewHref(
-    mode,
-    pathname,
-    search,
-    lastOverviewHref
+  const overviewReturnHref = localizeOverviewReturnHref(
+    nextLastOverviewHref(mode, pathname, search, lastOverviewHref),
+    locale
   );
 
   const value = useMemo(

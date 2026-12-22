@@ -43,7 +43,11 @@ import { CatalogCompactStatusBar } from "./CatalogCompactStatusBar";
 import { CatalogEnterpriseSurfaceHeader } from "./CatalogEnterpriseSurfaceHeader";
 import { CatalogMetalcraftTaskStrip } from "./CatalogMetalcraftTaskStrip";
 import { CatalogPortalAudienceEntry } from "./CatalogPortalAudienceEntry";
-import { CatalogRecommendedResult } from "./CatalogRecommendedResult";
+import {
+  CatalogRecommendedResult,
+  isFixedDailyOrdersDemo,
+  pickCatalogRecommendedRow,
+} from "./CatalogRecommendedResult";
 import { CatalogSearchResiliencePanel } from "./CatalogSearchResiliencePanel";
 import { CatalogSearchVerdictStack } from "./CatalogSearchVerdictStack";
 import { DailyOrdersJourneyBoundary } from "./DailyOrdersJourneyBoundary";
@@ -1014,10 +1018,13 @@ function PlinthPublicCatalogSearchPanel({
 }
 
 function shouldShowCatalogRecommendedResult(
+  model: CatalogSearchViewModel,
   assetRowCount: number,
   suppressEmptyTable: boolean,
   verdictKind: string | undefined
 ): boolean {
+  const pinned = pickCatalogRecommendedRow(model);
+  if (isFixedDailyOrdersDemo(model, pinned)) return true;
   return assetRowCount > 0 && !suppressEmptyTable && verdictKind !== "empty";
 }
 
@@ -1100,6 +1107,7 @@ function EnterpriseCatalogSearchPanel({
   ) : null;
 
   const recommendedVisible = shouldShowCatalogRecommendedResult(
+    model,
     assetRows.length,
     suppressEmptyTable,
     primaryVerdict?.kind
@@ -1142,9 +1150,7 @@ function EnterpriseCatalogSearchPanel({
           execution={model.catalogExecution}
         />
       ) : null}
-      {recommendedVisible ? (
-        <CatalogRecommendedResult model={model} />
-      ) : null}
+      {recommendedVisible ? <CatalogRecommendedResult model={model} /> : null}
       {assetRows.length > 0 ? (
         <p
           className="text-type-14 text-muted-foreground"

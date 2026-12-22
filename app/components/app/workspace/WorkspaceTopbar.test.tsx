@@ -34,6 +34,7 @@ vi.mock("~/components/ui/BrandMark", () => ({
 
 vi.mock("~/shared/i18n/context", () => ({
   useI18n: () => ({
+    locale: "zh-TW",
     t: (key: string) => {
       const labels = new Map([
         ["app.title", APP_TITLE],

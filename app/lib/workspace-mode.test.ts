@@ -5,6 +5,7 @@ import {
   backFallbackHref,
   brandHref,
   LAST_OVERVIEW_STORAGE_KEY,
+  localizeOverviewReturnHref,
   nextLastOverviewHref,
   OVERVIEW_HOME,
   overviewSwitchHref,
@@ -16,6 +17,7 @@ import {
 } from "./workspace-mode";
 
 const CATALOG_PATH = "/catalog-search";
+const OVERVIEW_HOME_EN = "/en?view=dashboard";
 
 afterEach(() => {
   sessionStorage.removeItem(LAST_OVERVIEW_STORAGE_KEY);
@@ -27,6 +29,7 @@ describe("workspaceModeFromLocation", () => {
     expect(workspaceModeFromLocation("/", new URLSearchParams("q=pii"))).toBe(
       "ask"
     );
+    expect(workspaceModeFromLocation("/en", new URLSearchParams())).toBe("ask");
   });
 
   it("treats dashboard view and every other path as Overview", () => {
@@ -52,6 +55,8 @@ describe("brand and switch hrefs", () => {
   it("sends brand to overview home while browsing", () => {
     expect(brandHref("overview")).toBe(OVERVIEW_HOME);
     expect(brandHref("ask")).toBe(ASK_HOME);
+    expect(brandHref("ask", "en")).toBe("/en");
+    expect(brandHref("overview", "en")).toBe(OVERVIEW_HOME_EN);
   });
 
   it("keeps Overview switch on the current deep path", () => {
@@ -91,6 +96,10 @@ describe("parseStoredOverviewPath", () => {
     expect(parseStoredOverviewPath("/")).toBe(OVERVIEW_HOME);
     expect(parseStoredOverviewPath("/?q=hi")).toBe(OVERVIEW_HOME);
     expect(serializeOverviewHref("/", "?view=dashboard")).toBe(OVERVIEW_HOME);
+    expect(serializeOverviewHref("/en", "?view=dashboard")).toBe(
+      OVERVIEW_HOME_EN
+    );
+    expect(parseStoredOverviewPath("/en")).toBe(OVERVIEW_HOME_EN);
   });
 });
 
@@ -100,6 +109,24 @@ describe("rememberOverviewLocation", () => {
     expect(sessionStorage.getItem(LAST_OVERVIEW_STORAGE_KEY)).toBe("/dishes");
     rememberOverviewLocation("/", "?q=pii", new URLSearchParams("q=pii"));
     expect(sessionStorage.getItem(LAST_OVERVIEW_STORAGE_KEY)).toBe("/dishes");
+  });
+});
+
+describe("localizeOverviewReturnHref", () => {
+  it("keeps overview home on the English Ask path", () => {
+    expect(localizeOverviewReturnHref(OVERVIEW_HOME, "en")).toBe(
+      OVERVIEW_HOME_EN
+    );
+    expect(localizeOverviewReturnHref("/", "en")).toBe(OVERVIEW_HOME_EN);
+    expect(localizeOverviewReturnHref("/catalog-search?q=orders", "en")).toBe(
+      "/catalog-search?q=orders"
+    );
+  });
+
+  it("keeps overview home on the Chinese Ask path", () => {
+    expect(localizeOverviewReturnHref(OVERVIEW_HOME_EN, "zh-TW")).toBe(
+      OVERVIEW_HOME
+    );
   });
 });
 

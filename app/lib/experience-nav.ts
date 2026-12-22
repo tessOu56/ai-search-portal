@@ -80,7 +80,10 @@ export function experienceNavIsActive(
 
   if (url.pathname === "/" && url.searchParams.get("view")) {
     const view = searchParams.get("view");
-    return pathname === "/" && (view === "dashboard" || view === "saas");
+    return (
+      (pathname === "/" || pathname === "/en") &&
+      (view === "dashboard" || view === "saas")
+    );
   }
 
   const matching = EXPERIENCE_NAV.filter((candidate) => {

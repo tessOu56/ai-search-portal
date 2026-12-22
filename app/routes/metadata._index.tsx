@@ -14,7 +14,10 @@ import {
   parsePackIdFromRequest,
   resolveContentRoot,
 } from "~/services/context-pack.server";
-import { listMetadataAssets } from "~/services/metadata.server";
+import {
+  getMetadataAsset,
+  listMetadataAssets,
+} from "~/services/metadata.server";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
@@ -27,6 +30,7 @@ import {
   getSeoFromLoader,
 } from "~/shared/seo";
 import { parseIndustryFacetsFromSearchParams } from "~/shared/utils/industry-facets-url.server";
+import { localizedAssetName } from "~/shared/utils/localized-asset-name";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
@@ -89,8 +93,31 @@ export async function loader({ request }: LoaderFunctionArgs) {
       activeAuctionEligible: auctionEligible,
       facetWarning,
       packs: listContextPacks(resolveContentRoot()),
-      results: result.data,
-      knowledgeHits,
+      results: result.data.map((asset) => ({
+        ...asset,
+        name: localizedAssetName(
+          {
+            name: asset.name,
+            aggregateCatalogProfile: getMetadataAsset(asset.id, packId)
+              ?.aggregateCatalogProfile,
+          },
+          locale
+        ),
+      })),
+      knowledgeHits: knowledgeHits.map((hit) => ({
+        ...hit,
+        relatedAssets: hit.relatedAssets.map((asset) => ({
+          ...asset,
+          name: localizedAssetName(
+            {
+              name: asset.name,
+              aggregateCatalogProfile: getMetadataAsset(asset.id, packId)
+                ?.aggregateCatalogProfile,
+            },
+            locale
+          ),
+        })),
+      })),
       pagination: result.pagination,
     },
   };
