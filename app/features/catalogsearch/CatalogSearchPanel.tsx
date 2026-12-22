@@ -1150,9 +1150,7 @@ function EnterpriseCatalogSearchPanel({
           execution={model.catalogExecution}
         />
       ) : null}
-      {recommendedVisible ? (
-        <CatalogRecommendedResult model={model} />
-      ) : null}
+      {recommendedVisible ? <CatalogRecommendedResult model={model} /> : null}
       {assetRows.length > 0 ? (
         <p
           className="text-type-14 text-muted-foreground"

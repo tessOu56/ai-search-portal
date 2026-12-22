@@ -8,7 +8,8 @@ import { buildSeoMeta, getSeoFromLoader } from "~/shared/seo";
 import { SITE_NAME } from "~/shared/site-brand";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const englishRedirect = await redirectChineseMarketingPathWhenEnglish(request);
+  const englishRedirect =
+    await redirectChineseMarketingPathWhenEnglish(request);
   if (englishRedirect) return englishRedirect;
   const locale = await getLocale(request);
   const pathname = new URL(request.url).pathname.replace(/\/$/, "") || "/";

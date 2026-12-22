@@ -150,9 +150,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.answer).toMatch(/合成範例/);
     expect(response.answer).toMatch(/即時訂單筆數/);
     expect(response.answer).not.toMatch(/GET \/api\/v2\/orders/);
-    expect(response.sources[0]?.url).toContain(
-      DAILY_ORDERS_SUMMARY_PATH
-    );
+    expect(response.sources[0]?.url).toContain(DAILY_ORDERS_SUMMARY_PATH);
     expect(response.sources[0]?.url).toContain(
       `catQ=${encodeURIComponent("我要做每日訂單報表")}`
     );
@@ -171,9 +169,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     expect(response.answer).toMatch(/逐筆/);
     expect(response.answer).not.toMatch(/does not query live warehouse/i);
     expect(response.answer).not.toMatch(/fact_orders/);
-    expect(response.sources[0]?.url).toContain(
-      DAILY_ORDERS_SUMMARY_PATH
-    );
+    expect(response.sources[0]?.url).toContain(DAILY_ORDERS_SUMMARY_PATH);
     expect(response.nextActions?.[0]?.label).toMatch(/每日訂單摘要/);
     expect(response.nextActions?.[0]?.href).toContain(
       DAILY_ORDERS_SUMMARY_PATH
@@ -186,9 +182,7 @@ describe("buildLuiResponse source citation (T-2026-071)", () => {
     });
     expect(response.answer).toMatch(/Daily Orders Summary/);
     expect(response.answer).toMatch(/live total/i);
-    expect(response.sources[0]?.url).toContain(
-      DAILY_ORDERS_SUMMARY_PATH
-    );
+    expect(response.sources[0]?.url).toContain(DAILY_ORDERS_SUMMARY_PATH);
   });
 
   it("answers PII sample with assets and required access in English", () => {

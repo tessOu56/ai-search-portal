@@ -55,7 +55,8 @@ export const loader = async ({ request, context }: LoaderFunctionArgs) => {
 };
 
 async function loadHome(request: Request, context: unknown) {
-  const englishRedirect = await redirectChineseMarketingPathWhenEnglish(request);
+  const englishRedirect =
+    await redirectChineseMarketingPathWhenEnglish(request);
   if (englishRedirect) return englishRedirect;
   const locale = await getLocale(request);
   const pathname = new URL(request.url).pathname;
