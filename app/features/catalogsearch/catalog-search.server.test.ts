@@ -10,6 +10,8 @@ import {
 } from "./catalog-search.server";
 
 const METALCRAFT_PACK = "metalcraft-studio";
+const ORDERS_TABLE_ID = "tbl-orders";
+const FACT_ORDERS_QUERY = "fact_orders";
 const METALCRAFT_PLINTH_COUNT = loadPackPlinthProducts(
   METALCRAFT_PACK,
   process.cwd()
@@ -129,12 +131,53 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
         scopeClassifications: ["public"],
       }
     );
-    expect(loggedOut.results.map((row) => row.id)).toEqual([
-      "api-customer-export",
-    ]);
+    expect(loggedOut.results).toEqual([]);
     expect(loggedOut.results.some((row) => row.name.startsWith("GET "))).toBe(
       false
     );
+    expect(loggedOut.enterpriseCatalogState).toMatchObject({
+      kind: "access_restricted",
+      asset: { id: "api-customer-export" },
+    });
+  });
+
+  it("keeps exact fact_orders out of anonymous results so the restricted verdict can show", () => {
+    const loggedOut = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(FACT_ORDERS_QUERY, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }
+    );
+    expect(loggedOut.results.map((row) => row.id)).not.toContain(
+      ORDERS_TABLE_ID
+    );
+    expect(loggedOut.enterpriseCatalogState).toMatchObject({
+      kind: "access_restricted",
+      asset: { id: ORDERS_TABLE_ID },
+    });
+
+    const publicScope = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(FACT_ORDERS_QUERY, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+        scopePublic: true,
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }
+    );
+    expect(publicScope.results.map((row) => row.id)).not.toContain(
+      ORDERS_TABLE_ID
+    );
+    expect(publicScope.enterpriseCatalogState).toMatchObject({
+      kind: "product_scope_no_live_warehouse",
+      catalogAssetId: ORDERS_TABLE_ID,
+    });
   });
 
   it("does not treat a gibberish daily-orders query as an aggregate hit", () => {
@@ -268,7 +311,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
           row.detailHref?.includes("api-orders-status-public")
       )
     ).toBe(true);
-    expect(model.results.some((row) => row.id === "tbl-orders")).toBe(false);
+    expect(model.results.some((row) => row.id === ORDERS_TABLE_ID)).toBe(false);
   });
 
   it("pages hybrid results past page 1", () => {
