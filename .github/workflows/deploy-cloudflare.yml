@@ -42,6 +42,8 @@ jobs:
 
       - name: Build Workers bundle
         run: pnpm run build
+        env:
+          COMMIT_SHA: ${{ github.sha }}
 
       # Token needs D1 Edit for this step. Code 7403 means the Actions token
       # lacks D1 Write — do not block Workers deploy (schema may already be applied).

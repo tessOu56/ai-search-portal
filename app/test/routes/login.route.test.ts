@@ -10,9 +10,15 @@ import {
   TEST_REVIEWER_TOKEN,
 } from "~/test/auth-fixtures";
 
+const LOGIN_URL = "http://localhost/login";
+
 function args(request: Request): ActionFunctionArgs & LoaderFunctionArgs {
   return { request, params: {}, context: {} } as ActionFunctionArgs &
     LoaderFunctionArgs;
+}
+
+function loginGetRequest(): Request {
+  return new Request(LOGIN_URL);
 }
 
 async function postLogin(body: Record<string, string>) {
@@ -20,7 +26,7 @@ async function postLogin(body: Record<string, string>) {
   for (const [key, value] of Object.entries(body)) form.set(key, value);
   return await action(
     args(
-      new Request("http://localhost/login", {
+      new Request(LOGIN_URL, {
         method: "POST",
         body: form,
       })
@@ -37,6 +43,7 @@ describe("/login demo route", () => {
   });
 
   afterEach(() => {
+    delete process.env.VERCEL;
     delete process.env.VERCEL_ENV;
     applyTestAuthEnv();
     if (previous === undefined) delete process.env.DEMO_LOGIN_ENABLED;
@@ -45,26 +52,38 @@ describe("/login demo route", () => {
 
   it("returns 404 from the loader when demo login is disabled", async () => {
     delete process.env.DEMO_LOGIN_ENABLED;
-    await expect(
-      loader(args(new Request("http://localhost/login")))
-    ).rejects.toMatchObject({ status: 404 });
+    await expect(loader(args(loginGetRequest()))).rejects.toMatchObject({
+      status: 404,
+    });
   });
 
   it("keeps the login page reachable when demo roles are not configured", async () => {
     delete process.env.ADMIN_API_TOKEN;
     delete process.env.REVIEWER_API_TOKEN;
     delete process.env.REQUESTER_API_TOKEN;
-    const data = await loader(args(new Request("http://localhost/login")));
+    const data = await loader(args(loginGetRequest()));
     expect(data.loginAvailable).toBe(false);
     expect(data.availableRoles).toEqual([]);
   });
 
   it("opens demo roles on a Vercel preview that has no role tokens", async () => {
+    process.env.VERCEL = "1";
     process.env.VERCEL_ENV = "preview";
     delete process.env.ADMIN_API_TOKEN;
     delete process.env.REVIEWER_API_TOKEN;
     delete process.env.REQUESTER_API_TOKEN;
-    const data = await loader(args(new Request("http://localhost/login")));
+    const data = await loader(args(loginGetRequest()));
+    expect(data.loginAvailable).toBe(true);
+    expect(data.availableRoles).toEqual(["requester", "reviewer", "admin"]);
+  });
+
+  it("opens demo roles on the Vercel Production alias used as the test site", async () => {
+    process.env.VERCEL = "1";
+    process.env.VERCEL_ENV = "production";
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    const data = await loader(args(loginGetRequest()));
     expect(data.loginAvailable).toBe(true);
     expect(data.availableRoles).toEqual(["requester", "reviewer", "admin"]);
   });

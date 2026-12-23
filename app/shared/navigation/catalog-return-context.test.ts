@@ -33,4 +33,21 @@ describe("catalog return context", () => {
     expect(readCatalogReturnContext(sp)?.q).toBe("每日訂單");
     expect(readCatalogReturnContext(sp)?.task).toBe("daily-orders");
   });
+
+  it("preserves AI fallback intent when returning from a detail page", () => {
+    const href = buildMetadataDetailHrefFromCatalog(
+      "agg-daily-orders-summary",
+      {
+        q: "Which datasets contain PII?",
+        pack: "metalcraft-studio",
+        intent: "ai-fallback",
+      }
+    );
+    expect(href).toContain("catIntent=ai-fallback");
+    const sp = new URLSearchParams(href.split("?")[1]);
+    expect(readCatalogReturnContext(sp)?.intent).toBe("ai-fallback");
+    const back = buildReturnToCatalogHref(sp, "metalcraft-studio");
+    expect(back).toContain("intent=ai-fallback");
+    expect(back).toContain("q=");
+  });
 });

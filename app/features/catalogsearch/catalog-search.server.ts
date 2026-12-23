@@ -23,7 +23,10 @@ import {
   loadPackPlinthMirrorProvenance,
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
-import { searchPackPlinthProducts } from "~/shared/services/plinth-products.server";
+import {
+  getPlinthProductById,
+  searchPackPlinthProducts,
+} from "~/shared/services/plinth-products.server";
 import { resolvePlinthStorefrontWorksUrl } from "~/shared/services/plinth-storefront-url.server";
 import { buildKnowledgeChunkHref } from "~/shared/utils/knowledge-deeplink";
 import { localizedAssetName } from "~/shared/utils/localized-asset-name";
@@ -41,6 +44,7 @@ import type {
 } from "./catalog-search.types";
 import { buildNxPlaygroundEventSourceViewModel } from "./catalog-search-nx-playground.server";
 import {
+  localizedPlinthCopy,
   mapPlinthProductToCatalogRow,
   resolvePlinthProductDeepLink,
 } from "./catalog-search-plinth-product.server";
@@ -122,37 +126,89 @@ function filterPlaceholderRows(
   return rows;
 }
 
+function mapSearchPlinthProductsToRows(
+  products: ReturnType<typeof searchPackPlinthProducts>,
+  packId: string,
+  locale: Locale
+): CatalogApiRow[] {
+  return products.map((product) => {
+    const copy = localizedPlinthCopy(product, locale);
+    return {
+      id: `plinth-${product.id}`,
+      name: copy.title,
+      description: `${copy.summary} · ${product.price} ${product.currency} · mirrored from Plinth storefront`,
+      itemType: "product",
+      source: "plinth" as const,
+      shopHref: resolvePlinthStorefrontWorksUrl(product),
+      detailHref: `/metadata/ds-plinth-products-public?pack=${encodeURIComponent(packId)}`,
+      facets: {
+        materials: product.materials,
+        techniques: [],
+        standards: product.standards,
+        productTypes: [product.productType],
+        auctionEligible: product.auctionEligible,
+        classification: product.auctionEligible ? "auction" : "commerce",
+      },
+      classification: "public",
+    };
+  });
+}
+
+function localizedKnowledgeCopy(
+  chunk: ReturnType<typeof searchKnowledge>["data"][number],
+  packId: string,
+  locale: Locale
+): { title: string; text: string } {
+  if (!chunk.id.startsWith("plinth-")) {
+    return { title: chunk.title, text: chunk.text };
+  }
+  const product = getPlinthProductById(
+    packId,
+    chunk.id.slice("plinth-".length)
+  );
+  if (!product) return { title: chunk.title, text: chunk.text };
+  const copy = localizedPlinthCopy(product, locale);
+  return {
+    title: copy.title,
+    text: `${copy.summary} (${copy.title}; ${product.price} ${product.currency}). Mirrored from Plinth storefront — ${product.storefrontUrlEn}`,
+  };
+}
+
 function mapKnowledgeChunksToCatalogRows(
   chunks: ReturnType<typeof searchKnowledge>["data"],
   packId: string,
-  intent: CatalogSearchIntent | undefined
+  intent: CatalogSearchIntent | undefined,
+  locale: Locale
 ): CatalogApiRow[] {
-  return chunks.map((chunk) => ({
-    id: chunk.id,
-    name: chunk.title,
-    description: chunk.text,
-    itemType: chunk.kind,
-    source: "knowledge" as const,
-    detailHref: buildKnowledgeChunkHref(
-      {
-        id: chunk.id,
-        title: chunk.title,
-        kind: chunk.kind,
-        refs: chunk.refs,
-        facets: chunk.facets,
+  return chunks.map((chunk) => {
+    const copy = localizedKnowledgeCopy(chunk, packId, locale);
+    return {
+      id: chunk.id,
+      name: copy.title,
+      description: copy.text,
+      itemType: chunk.kind,
+      source: "knowledge" as const,
+      detailHref: buildKnowledgeChunkHref(
+        {
+          id: chunk.id,
+          title: chunk.title,
+          kind: chunk.kind,
+          refs: chunk.refs,
+          facets: chunk.facets,
+        },
+        packId,
+        intent
+      ),
+      facets: {
+        materials: chunk.facets.materials,
+        techniques: chunk.facets.techniques,
+        standards: chunk.facets.standards,
+        productTypes: chunk.facets.productTypes,
+        auctionEligible: chunk.facets.auctionEligible,
+        classification: chunk.facets.classification,
       },
-      packId,
-      intent
-    ),
-    facets: {
-      materials: chunk.facets.materials,
-      techniques: chunk.facets.techniques,
-      standards: chunk.facets.standards,
-      productTypes: chunk.facets.productTypes,
-      auctionEligible: chunk.facets.auctionEligible,
-      classification: chunk.facets.classification,
-    },
-  }));
+    };
+  });
 }
 
 const DAILY_ORDERS_AGGREGATE_ID = "agg-daily-orders-summary";
@@ -318,6 +374,41 @@ export function getCatalogSearchPlaceholder(
   };
 }
 
+function loadPackPlinthMatches(
+  partnerOnly: boolean,
+  packId: string,
+  trimmedQuery: string,
+  browseAllWhenEmpty: boolean
+): ReturnType<typeof searchPackPlinthProducts> {
+  if (partnerOnly) return [];
+  return searchPackPlinthProducts(packId, trimmedQuery, {
+    limit: 20,
+    browseAllWhenEmpty,
+  });
+}
+
+function catalogHybridPhase(
+  knowledgeCount: number,
+  metadataCount: number,
+  plinthCount: number
+): CatalogSearchViewModel["phase"] {
+  return knowledgeCount + metadataCount + plinthCount > 0
+    ? "hybrid"
+    : "placeholder";
+}
+
+function catalogRelatedSuggestions(
+  assetMatchStatus: string,
+  plinthCount: number,
+  metadataCount: number,
+  knowledgeRows: CatalogApiRow[]
+): CatalogApiRow[] {
+  if (assetMatchStatus === "none" && plinthCount === 0 && metadataCount === 0) {
+    return knowledgeRows.slice(0, 5);
+  }
+  return [];
+}
+
 function buildEnterpriseHybridCatalogViewModel(
   trimmedQuery: string,
   params: CatalogSearchParams,
@@ -349,7 +440,8 @@ function buildEnterpriseHybridCatalogViewModel(
   const knowledgeRows = mapKnowledgeChunksToCatalogRows(
     knowledgeResult.data,
     packId,
-    params.intent
+    params.intent,
+    params.locale ?? "zh-TW"
   );
 
   // Fetch the full in-scope match set before audience filtering. Paginating
@@ -380,31 +472,18 @@ function buildEnterpriseHybridCatalogViewModel(
   );
 
   const plinthMatches = traceCatalogStage("catalog.external", traceBase, () =>
-    partnerOnly
-      ? []
-      : searchPackPlinthProducts(packId, trimmedQuery, {
-          limit: 20,
-          browseAllWhenEmpty: params.plinthPublicBrowse === true,
-        })
+    loadPackPlinthMatches(
+      partnerOnly,
+      packId,
+      trimmedQuery,
+      params.plinthPublicBrowse === true
+    )
   );
-  const plinthRows: CatalogApiRow[] = plinthMatches.map((product) => ({
-    id: `plinth-${product.id}`,
-    name: product.titleZh,
-    description: `${product.summaryZh} · ${product.price} ${product.currency} · mirrored from Plinth storefront`,
-    itemType: "product",
-    source: "plinth" as const,
-    shopHref: resolvePlinthStorefrontWorksUrl(product),
-    detailHref: `/metadata/ds-plinth-products-public?pack=${encodeURIComponent(packId)}`,
-    facets: {
-      materials: product.materials,
-      techniques: [],
-      standards: product.standards,
-      productTypes: [product.productType],
-      auctionEligible: product.auctionEligible,
-      classification: product.auctionEligible ? "auction" : "commerce",
-    },
-    classification: "public",
-  }));
+  const plinthRows = mapSearchPlinthProductsToRows(
+    plinthMatches,
+    packId,
+    params.locale ?? "zh-TW"
+  );
 
   const catalogLinkBase: CatalogSearchUrlParams = {
     q: trimmedQuery,
@@ -414,6 +493,7 @@ function buildEnterpriseHybridCatalogViewModel(
     page,
     task: params.journeyTask,
     audience: params.portalAudience,
+    intent: params.intent,
   };
   const metadataRows = mapMetadataAssetsToCatalogRows(
     metadataResult.data,
@@ -437,17 +517,18 @@ function buildEnterpriseHybridCatalogViewModel(
     params.journeyTask,
     params.portalAudience
   );
-  const relatedSuggestions =
-    assetMatch.status === "none" &&
-    plinthRows.length === 0 &&
-    metadataRows.length === 0
-      ? knowledgeRows.slice(0, 5)
-      : [];
+  const relatedSuggestions = catalogRelatedSuggestions(
+    assetMatch.status,
+    plinthRows.length,
+    metadataRows.length,
+    knowledgeRows
+  );
   const { results, pagination } = paginateRows(combined, page);
-  const phase =
-    knowledgeRows.length > 0 || metadataRows.length > 0 || plinthRows.length > 0
-      ? "hybrid"
-      : "placeholder";
+  const phase = catalogHybridPhase(
+    knowledgeRows.length,
+    metadataRows.length,
+    plinthRows.length
+  );
 
   return {
     phase,
@@ -568,7 +649,7 @@ function mapPlinthProductsToRows(
     browseAllWhenEmpty: params.plinthPublicBrowse === true,
   });
   return plinthMatches.map((product) =>
-    mapPlinthProductToCatalogRow(packId, product)
+    mapPlinthProductToCatalogRow(packId, product, params.locale ?? "zh-TW")
   );
 }
 
@@ -586,7 +667,11 @@ function getPlinthPublicCatalogSearchViewModel(
     });
     if (deepLink.status === "resolved") {
       plinthRows = [
-        mapPlinthProductToCatalogRow(params.packId, deepLink.product),
+        mapPlinthProductToCatalogRow(
+          params.packId,
+          deepLink.product,
+          params.locale ?? "zh-TW"
+        ),
       ];
       plinthProductDeepLink = {
         productId: deepLink.productId,

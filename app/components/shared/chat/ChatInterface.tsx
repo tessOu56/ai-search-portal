@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouteLoaderData, useSearchParams } from "react-router";
+import { Link, useRouteLoaderData, useSearchParams } from "react-router";
 
 import { GuestCatalogAiBoundaryHint } from "~/components/shared/auth/GuestCatalogAiBoundaryHint";
 import { AssistantTurn } from "~/components/shared/chat/AssistantTurn";
@@ -17,6 +17,7 @@ import {
   stableChatMetaSchema,
 } from "~/shared/contracts";
 import { useI18n } from "~/shared/i18n/context";
+import { buildCatalogSearchUrl } from "~/shared/navigation";
 
 type AssistantEvidence = {
   summary?: string;
@@ -111,8 +112,35 @@ type RootChatAuth = {
   sessionAuthRole?: "requester" | "reviewer" | "admin" | null;
 };
 
-function ChatComposerBoundaryHint({ t }: { t: (key: string) => string }) {
+function ChatComposerBoundaryHint({
+  t,
+  aiUnavailableQuery,
+}: {
+  t: (key: string) => string;
+  aiUnavailableQuery?: string;
+}) {
   const root = useRouteLoaderData("root") as RootChatAuth | undefined;
+  if (aiUnavailableQuery !== undefined) {
+    return (
+      <p
+        id="chat-composer-hint"
+        className="text-type-12 text-muted-foreground"
+        data-testid="chat-composer-ai-unavailable"
+      >
+        {t("chat.fallback.reason.unavailable")}{" "}
+        <Link
+          to={buildCatalogSearchUrl({
+            q: aiUnavailableQuery,
+            intent: "ai-fallback",
+          })}
+          className="font-medium text-primary underline-offset-2 hover:underline"
+          data-testid="chat-composer-catalog-search"
+        >
+          {t("guest.boundary.manualSearch")}
+        </Link>
+      </p>
+    );
+  }
   if (!root?.sessionAuthRole) {
     return (
       <GuestCatalogAiBoundaryHint className="text-type-12 text-muted-foreground" />
@@ -418,6 +446,12 @@ export function ChatInterface({
   })();
 
   const lastAssistantIdValue = lastAssistantId.current;
+  const lastMessage = messages[messages.length - 1];
+  const aiUnavailableQuery =
+    lastMessage?.role === "assistant" &&
+    lastMessage.fallbackReason === "unavailable"
+      ? (lastMessage.query ?? lastMessage.content)
+      : undefined;
 
   return (
     <div
@@ -491,7 +525,10 @@ export function ChatInterface({
       </div>
       <div className="bg-background/80 border-t border-border p-space-16 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-space-8">
-          <ChatComposerBoundaryHint t={t} />
+          <ChatComposerBoundaryHint
+            t={t}
+            aiUnavailableQuery={aiUnavailableQuery}
+          />
           <Composer
             onSubmit={submitQuery}
             disabled={isStreaming}

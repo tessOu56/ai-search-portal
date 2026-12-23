@@ -12,6 +12,7 @@ import {
   assertCanReview,
   authenticateRequest,
   issueHitlConfirmToken,
+  isVercelRuntime,
   SESSION_COOKIE_NAME,
   sessionCookieValue,
   verifyHitlConfirmToken,
@@ -24,8 +25,32 @@ function requestWith(headers: HeadersInit): Request {
   return new Request("http://localhost/api/audit", { headers });
 }
 
+describe("isVercelRuntime", () => {
+  afterEach(() => {
+    delete process.env.VERCEL;
+    delete process.env.VERCEL_ENV;
+  });
+
+  it("treats VERCEL=1 as the explicit Vercel test-runtime signal", () => {
+    process.env.VERCEL = "1";
+    delete process.env.VERCEL_ENV;
+    expect(isVercelRuntime()).toBe(true);
+    process.env.VERCEL_ENV = "production";
+    expect(isVercelRuntime()).toBe(true);
+    process.env.VERCEL_ENV = "preview";
+    expect(isVercelRuntime()).toBe(true);
+  });
+
+  it("is false on Cloudflare / local where Vercel env is absent", () => {
+    delete process.env.VERCEL;
+    delete process.env.VERCEL_ENV;
+    expect(isVercelRuntime()).toBe(false);
+  });
+});
+
 describe("authenticateRequest", () => {
   afterEach(() => {
+    delete process.env.VERCEL;
     delete process.env.VERCEL_ENV;
     delete process.env.DEMO_LOGIN_ENABLED;
     applyTestAuthEnv();
@@ -47,6 +72,7 @@ describe("authenticateRequest", () => {
     delete process.env.REVIEWER_API_TOKEN;
     delete process.env.REQUESTER_API_TOKEN;
     process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL = "1";
     process.env.VERCEL_ENV = "preview";
     const result = authenticateRequest(
       requestWith({ Authorization: bearer("preview-demo-requester") })
@@ -56,10 +82,26 @@ describe("authenticateRequest", () => {
     expect(result.user.authRole).toBe("requester");
   });
 
-  it("does not accept preview demo principals on Vercel production", () => {
+  it("accepts demo principals on the Vercel stable test alias (Production env, no tokens)", () => {
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL = "1";
+    process.env.VERCEL_ENV = "production";
+    const result = authenticateRequest(
+      requestWith({ Authorization: bearer("preview-demo-admin") })
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.user.authRole).toBe("admin");
+  });
+
+  it("does not accept preview demo principals off Vercel (Cloudflare / local)", () => {
     delete process.env.ADMIN_API_TOKEN;
     process.env.DEMO_LOGIN_ENABLED = "true";
-    process.env.VERCEL_ENV = "production";
+    delete process.env.VERCEL;
+    delete process.env.VERCEL_ENV;
     const result = authenticateRequest(
       requestWith({ Authorization: bearer("preview-demo-admin") })
     );
