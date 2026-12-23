@@ -13,10 +13,23 @@ export type BuildIdentityEnv = {
   commitSha?: string;
 };
 
+export type CommitShaEnv = {
+  vercelGitCommitSha?: string;
+  commitSha?: string;
+  githubSha?: string;
+};
+
+export function resolveCommitShaFromEnv(env: CommitShaEnv): string {
+  const sha =
+    env.vercelGitCommitSha?.trim() ||
+    env.commitSha?.trim() ||
+    env.githubSha?.trim();
+  return sha && sha.length > 0 ? sha : "dev";
+}
+
 /** Resolve SHA + test/production surface from build-time env. No URLs. */
 export function resolveBuildIdentity(env: BuildIdentityEnv): BuildIdentity {
-  const raw = env.commitSha?.trim();
-  const commitSha = raw && raw.length > 0 ? raw : "dev";
+  const commitSha = resolveCommitShaFromEnv({ commitSha: env.commitSha });
   const onVercel = Boolean(env.vercel || env.vercelEnv);
   const surface: DeploySurface =
     onVercel || !(env.workersRuntime && env.ci === "true")
@@ -41,6 +54,20 @@ export function getBuildIdentity(): BuildIdentity {
     commitSha: readDefinedSha(),
     surface: readDefinedSurface(),
   };
+}
+
+/**
+ * Prefer the SHA baked at build. If that is `dev` (Git deploy missed
+ * VERCEL_GIT_COMMIT_SHA), fall back to runtime platform env.
+ */
+export function resolveRuntimeCommitSha(): string {
+  const baked = readDefinedSha();
+  if (baked !== "dev") return baked;
+  return resolveCommitShaFromEnv({
+    vercelGitCommitSha: process.env.VERCEL_GIT_COMMIT_SHA,
+    commitSha: process.env.COMMIT_SHA,
+    githubSha: process.env.GITHUB_SHA,
+  });
 }
 
 export function shortCommitSha(sha: string): string {

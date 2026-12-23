@@ -12,6 +12,7 @@ import { traceCatalogStage } from "~/services/catalog-query-trace.server";
 import { searchKnowledge } from "~/services/knowledge-search.server";
 import {
   getMetadataAsset,
+  listExactMetadataAssets,
   listMetadataAssets,
 } from "~/services/metadata.server";
 import type { Locale } from "~/shared/i18n";
@@ -577,6 +578,64 @@ function buildEnterpriseHybridCatalogViewModel(
   };
 }
 
+function buildExactMetadataCatalogViewModel(
+  trimmedQuery: string,
+  params: CatalogSearchParams,
+  page: number,
+  packId: string,
+  exactAssets: ReturnType<typeof listExactMetadataAssets>
+): CatalogSearchViewModel {
+  const typeFilter = params.type?.trim();
+  const assets = typeFilter
+    ? exactAssets.filter(
+        (row) => row.assetType.toLowerCase() === typeFilter.toLowerCase()
+      )
+    : exactAssets;
+  const catalogLinkBase: CatalogSearchUrlParams = {
+    q: trimmedQuery,
+    type: typeFilter,
+    pack: packId,
+    scope: params.scopePublic ? "public" : undefined,
+    page,
+    task: params.journeyTask,
+    audience: params.portalAudience,
+    intent: params.intent,
+  };
+  const metadataRows = mapMetadataAssetsToCatalogRows(
+    assets,
+    catalogLinkBase,
+    packId,
+    params.locale ?? "zh-TW"
+  );
+  const { results, pagination } = paginateRows(metadataRows, page);
+  return {
+    phase: metadataRows.length > 0 ? "hybrid" : "placeholder",
+    query: trimmedQuery,
+    intent: params.intent,
+    activeType: typeFilter,
+    filters: BASE_FILTERS,
+    results,
+    pagination,
+    sourceCounts: {
+      metadata: metadataRows.length,
+      catalog: 0,
+      knowledge: 0,
+    },
+    assetMatch: {
+      status: "exact",
+      exactAssetId: metadataRows[0]?.id ?? null,
+    },
+    relatedSuggestions: [],
+    knowledgeResults: [],
+    scopeClassifications: params.scopeClassifications
+      ? [...params.scopeClassifications]
+      : undefined,
+    packId,
+    scopePublic: params.scopePublic,
+    portalAudience: params.portalAudience,
+  };
+}
+
 /**
  * Hybrid catalog view — knowledge chunks + metadata assets + placeholder rows.
  */
@@ -604,6 +663,17 @@ export function getCatalogSearchViewModel(
       page,
       packId,
     });
+  }
+
+  const exactAssets = listExactMetadataAssets(trimmedQuery, packId);
+  if (exactAssets.length > 0) {
+    return buildExactMetadataCatalogViewModel(
+      trimmedQuery,
+      params,
+      page,
+      packId,
+      exactAssets
+    );
   }
 
   if (params.scopePublic) {

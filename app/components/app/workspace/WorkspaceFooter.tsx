@@ -22,11 +22,21 @@ type RootData = {
   version: string;
   demoLoginEnabled?: boolean;
   sessionAuthRole?: "requester" | "reviewer" | "admin" | null;
+  commitSha?: string;
+  deploySurface?: "test" | "production";
 };
 
 type WorkspaceFooterProps = {
   agentMode?: "live_llm" | "offline_fixture";
 };
+
+function footerBuildIdentity(root: RootData | undefined) {
+  const baked = getBuildIdentity();
+  return {
+    commitSha: root?.commitSha ?? baked.commitSha,
+    surface: root?.deploySurface ?? baked.surface,
+  };
+}
 
 export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
   const { t } = useI18n();
@@ -45,7 +55,7 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
       : agentMode
         ? t("chat.badge.offline_fixture")
         : null;
-  const buildIdentity = getBuildIdentity();
+  const buildIdentity = footerBuildIdentity(root);
   const surfaceLabel = t(`footer.surface.${buildIdentity.surface}`);
 
   return (

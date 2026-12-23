@@ -110,4 +110,19 @@ describe("AccessRequestReviewPanel", () => {
       )
     ).toBeTruthy();
   });
+
+  it("does not render a live queue or export for a signed-in non-reviewer", () => {
+    render(
+      <AccessRequestReviewPanel
+        pending={[DEMO_PENDING]}
+        publicDemoPending={[]}
+        sessionRole="owner"
+        canReviewAuth={false}
+        canExport={false}
+      />
+    );
+    expect(screen.queryByTestId("access-review-queue")).toBeNull();
+    expect(screen.queryByTestId("governance-export-access")).toBeNull();
+    expect(screen.getByTestId("access-review-denied")).toBeTruthy();
+  });
 });

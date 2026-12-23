@@ -170,6 +170,15 @@ function isExactPublicAssetMatch(
   );
 }
 
+export function findExactPublicAssetMatches<T extends PublicSearchAsset>(
+  rows: readonly T[],
+  query: string
+): T[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  return rows.filter((row) => isExactPublicAssetMatch(row, needle));
+}
+
 /**
  * Keep existing substring hits in file order, then append MiniSearch hits
  * that clear the score floor. Exact id/name/fqn matches short-circuit so

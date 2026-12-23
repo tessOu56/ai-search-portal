@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveBuildIdentity, shortCommitSha } from "./build-identity";
+import {
+  resolveBuildIdentity,
+  resolveCommitShaFromEnv,
+  shortCommitSha,
+} from "./build-identity";
 
 describe("resolveBuildIdentity", () => {
   it("labels any Vercel build as the test surface", () => {
@@ -42,6 +46,31 @@ describe("resolveBuildIdentity", () => {
         commitSha: "",
       })
     ).toEqual({ commitSha: "dev", surface: "test" });
+  });
+});
+
+describe("resolveCommitShaFromEnv", () => {
+  it("prefers VERCEL_GIT_COMMIT_SHA over COMMIT_SHA and GITHUB_SHA", () => {
+    expect(
+      resolveCommitShaFromEnv({
+        vercelGitCommitSha: "vercelsha1234567",
+        commitSha: "workflowsha1234567",
+        githubSha: "githubsha1234567",
+      })
+    ).toBe("vercelsha1234567");
+  });
+
+  it("falls back to COMMIT_SHA then GITHUB_SHA then dev", () => {
+    expect(
+      resolveCommitShaFromEnv({
+        commitSha: "workflowsha1234567",
+        githubSha: "githubsha1234567",
+      })
+    ).toBe("workflowsha1234567");
+    expect(resolveCommitShaFromEnv({ githubSha: "githubsha1234567" })).toBe(
+      "githubsha1234567"
+    );
+    expect(resolveCommitShaFromEnv({})).toBe("dev");
   });
 });
 

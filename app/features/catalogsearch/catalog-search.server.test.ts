@@ -6,6 +6,7 @@ import { searchPackPlinthProducts } from "~/shared/services/plinth-products.serv
 import {
   getCatalogSearchPlaceholder,
   getCatalogSearchViewModel,
+  withEnterpriseCatalogState,
 } from "./catalog-search.server";
 
 const METALCRAFT_PACK = "metalcraft-studio";
@@ -96,6 +97,44 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
       expect(row.name).not.toMatch(han);
       expect(row.description).not.toMatch(han);
     }
+  });
+
+  it("returns only the exact restricted export API on the catalog UI path", () => {
+    const query = "POST /api/v2/customers/export";
+    const signedIn = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(query, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public", "internal", "PII", "confidential"],
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public", "internal", "PII", "confidential"],
+      }
+    );
+    expect(signedIn.results.map((row) => row.id)).toEqual([
+      "api-customer-export",
+    ]);
+    expect(signedIn.results.some((row) => row.name.startsWith("GET "))).toBe(
+      false
+    );
+
+    const loggedOut = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(query, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+        scopePublic: true,
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }
+    );
+    expect(loggedOut.results.map((row) => row.id)).toEqual([
+      "api-customer-export",
+    ]);
+    expect(loggedOut.results.some((row) => row.name.startsWith("GET "))).toBe(
+      false
+    );
   });
 
   it("does not treat a gibberish daily-orders query as an aggregate hit", () => {

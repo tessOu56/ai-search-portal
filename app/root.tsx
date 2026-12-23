@@ -20,6 +20,10 @@ import { resolveAgentRuntimeUrl } from "~/services/chat-gateway.server";
 import { isDemoLoginAvailable } from "~/services/demo-login.server";
 import { getLocale, getTranslations, type Locale } from "~/shared/i18n";
 import { I18nProvider } from "~/shared/i18n/context";
+import {
+  getBuildIdentity,
+  resolveRuntimeCommitSha,
+} from "~/shared/runtime/build-identity";
 import { WEB_MANIFEST_PATH } from "~/shared/site-brand";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
 import fontFacesHref from "~/styles/fontfaces.css?url";
@@ -66,6 +70,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const agentDataPlane = resolveAgentRuntimeUrl()
     ? ("live_llm" as const)
     : ("offline_pack" as const);
+  const buildIdentity = getBuildIdentity();
 
   return {
     locale,
@@ -75,6 +80,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     sessionAuthRole,
     queryScope,
     agentDataPlane,
+    commitSha: resolveRuntimeCommitSha(),
+    deploySurface: buildIdentity.surface,
   };
 }
 
@@ -84,6 +91,8 @@ type RootData = {
   version: string;
   demoLoginEnabled: boolean;
   sessionAuthRole: "requester" | "reviewer" | "admin" | null;
+  commitSha?: string;
+  deploySurface?: "test" | "production";
 };
 
 export function Layout({ children }: { children: ReactNode }) {
