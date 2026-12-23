@@ -19,6 +19,7 @@ import {
 describe("demo login gate", () => {
   afterEach(() => {
     delete process.env.DEMO_LOGIN_ENABLED;
+    delete process.env.VERCEL;
     delete process.env.VERCEL_ENV;
     applyTestAuthEnv();
   });
@@ -80,6 +81,7 @@ describe("demo login gate", () => {
 
   it("is available on a Vercel preview that has demo login but no role tokens", () => {
     process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL = "1";
     process.env.VERCEL_ENV = "preview";
     delete process.env.ADMIN_API_TOKEN;
     delete process.env.REVIEWER_API_TOKEN;
@@ -90,6 +92,28 @@ describe("demo login gate", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.setCookie).not.toContain("preview-demo-reviewer");
+  });
+
+  it("is available on the Vercel Production test alias (preview branch) without role tokens", () => {
+    process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL = "1";
+    process.env.VERCEL_ENV = "production";
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    expect(isDemoLoginAvailable()).toBe(true);
+    expect(configuredDemoRoles()).toEqual(["requester", "reviewer", "admin"]);
+  });
+
+  it("is available when VERCEL=1 is set even without VERCEL_ENV", () => {
+    process.env.DEMO_LOGIN_ENABLED = "true";
+    process.env.VERCEL = "1";
+    delete process.env.VERCEL_ENV;
+    delete process.env.ADMIN_API_TOKEN;
+    delete process.env.REVIEWER_API_TOKEN;
+    delete process.env.REQUESTER_API_TOKEN;
+    expect(isDemoLoginAvailable()).toBe(true);
+    expect(configuredDemoRoles()).toEqual(["requester", "reviewer", "admin"]);
   });
 
   it("lists only roles whose tokens are configured", () => {

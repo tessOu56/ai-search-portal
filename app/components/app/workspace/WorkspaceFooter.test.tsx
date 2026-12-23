@@ -14,6 +14,8 @@ const rootData = vi.hoisted(() => ({
   version: "1.0.0",
   demoLoginEnabled: false as boolean,
   sessionAuthRole: null as "requester" | "reviewer" | "admin" | null,
+  commitSha: undefined as string | undefined,
+  deploySurface: undefined as "test" | "production" | undefined,
 }));
 
 vi.mock("react-router", () => ({
@@ -79,11 +81,20 @@ vi.mock("~/shared/i18n/context", () => ({
         ["theme.toLight", "Switch to light"],
         ["theme.toDark", "Switch to dark"],
         ["footer.demo_login", "Demo login"],
+        ["footer.build_identity", "{sha} · {surface}"],
+        ["footer.surface.test", "test"],
+        ["footer.surface.production", "production"],
         ["login.logout", "Log out"],
         ["login.current", "Current role: {role}"],
         ["login.role.requester", "Requester"],
       ]);
-      return labels.get(key) ?? key;
+      let value = labels.get(key) ?? key;
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          value = value.replaceAll(`{${k}}`, v);
+        }
+      }
+      return value;
     },
   }),
 }));
@@ -124,5 +135,25 @@ describe("WorkspaceFooter", () => {
     expect(screen.queryByTestId("demo-login-link")).toBeNull();
     rootData.demoLoginEnabled = false;
     rootData.sessionAuthRole = null;
+  });
+
+  it("shows the build SHA and test/production surface", () => {
+    render(<WorkspaceFooter />);
+    const identity = screen.getByTestId("build-identity");
+    // Local Vitest bakes `dev`; GitHub Actions bake GITHUB_SHA (short hex).
+    expect(identity.textContent).toMatch(
+      /^(dev|[0-9a-f]{7,40}) · (test|production)$/
+    );
+  });
+
+  it("uses the root loader SHA when Vite baked dev", () => {
+    rootData.commitSha = "abcdef1234567890";
+    rootData.deploySurface = "test";
+    render(<WorkspaceFooter />);
+    expect(screen.getByTestId("build-identity").textContent).toBe(
+      "abcdef1 · test"
+    );
+    rootData.commitSha = undefined;
+    rootData.deploySurface = undefined;
   });
 });

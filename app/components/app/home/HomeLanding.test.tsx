@@ -92,6 +92,12 @@ vi.mock("~/shared/i18n/context", () => ({
         ["composer.voice.denied", "Microphone permission denied"],
         ["composer.voice.error", "Voice recognition failed"],
         ["composer.voice.privacy", "Speech may be sent to the browser vendor"],
+        [
+          "guest.boundary.catalogAi",
+          "Guests can search the catalog; AI Q&A requires demo sign-in",
+        ],
+        ["guest.boundary.demoSignIn", "Demo sign-in"],
+        ["guest.boundary.manualSearch", "Open catalog search"],
       ]);
       let value = labels.get(key) ?? key;
       if (vars) {
@@ -125,7 +131,15 @@ describe("HomeLanding", () => {
       "href",
       "/metadata/api-orders-status-public?pack=metalcraft-studio&catQ=daily%20orders&catPack=metalcraft-studio&catTask=daily-orders"
     );
+    expect(screen.getByTestId("home-tour-step-3")).toHaveAttribute(
+      "href",
+      "/metadata/tbl-customer-profile?pack=metalcraft-studio&catQ=daily%20orders&catPack=metalcraft-studio&catTask=daily-orders"
+    );
     expect(screen.getByTestId("home-cta-catalog")).toBeInTheDocument();
+    expect(screen.getByTestId("guest-boundary-catalog-search")).toHaveAttribute(
+      "href",
+      "/catalog-search"
+    );
     expect(screen.getByTestId("home-workbench")).toBeInTheDocument();
     const featured = screen.getByTestId("home-featured-daily-orders");
     expect(featured).toBeInTheDocument();

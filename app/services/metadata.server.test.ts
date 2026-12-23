@@ -40,6 +40,32 @@ describe("listMetadataAssets", () => {
     expect(empty.pagination.total).toBe(0);
   });
 
+  it("returns only the exact restricted export API, including public scope", () => {
+    const query = "POST /api/v2/customers/export";
+    const unscoped = listMetadataAssets({
+      packId: PACK,
+      q: query,
+      pageSize: 20,
+    });
+    expect(unscoped.data.map((row) => row.id)).toEqual(["api-customer-export"]);
+    expect(unscoped.data.some((row) => row.name.startsWith("GET "))).toBe(
+      false
+    );
+
+    const loggedOut = listMetadataAssets({
+      packId: PACK,
+      q: query,
+      scopeClassifications: ["public"],
+      pageSize: 20,
+    });
+    expect(loggedOut.data.map((row) => row.id)).not.toContain(
+      "api-customer-export"
+    );
+    expect(loggedOut.data.some((row) => row.name.startsWith("GET "))).toBe(
+      false
+    );
+  });
+
   it("finds the public daily-orders aggregate from the report question", () => {
     const result = listMetadataAssets({
       packId: PACK,

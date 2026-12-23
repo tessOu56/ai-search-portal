@@ -19,12 +19,14 @@ import {
   expireStaleAccessApplicationsAsync,
   getAccessApplicationAsync,
   listAccessApplicationsAsync,
+  listGovernanceSeedPendingApplications,
   reviewAccessApplicationAsync,
 } from "~/services/access-request-store.server";
 import { appendAuditEventAsync } from "~/services/audit-log.server";
 import {
   assertCanApproveApplication,
   authenticateRequest,
+  type AuthResult,
   requireAuthRole,
 } from "~/services/auth.server";
 import { runWithPreviewGovernance } from "~/services/preview-governance-journal.server";
@@ -76,6 +78,15 @@ function auditActionFor(decision: "edited" | "approved" | "denied") {
     : ("access_request.deny" as const);
 }
 
+function canAccessLiveReviewQueue(
+  auth: AuthResult,
+  sessionRole: GovernanceSessionRole
+): boolean {
+  if (!auth.ok) return false;
+  if (!requireAuthRole(auth.user, ["reviewer", "admin"]).ok) return false;
+  return sessionRole === "owner" || sessionRole === "admin";
+}
+
 export async function loader({ request, context }: LoaderFunctionArgs) {
   return runWithPreviewGovernance(request, context, () =>
     loadReviewQueue(request, context)
@@ -83,24 +94,28 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
 }
 
 async function loadReviewQueue(request: Request, context: unknown) {
-  await expireStaleAccessApplicationsAsync(undefined, undefined, context);
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
   const auth = authenticateRequest(request);
-  const pending = await listAccessApplicationsAsync(
-    { pendingOnly: true },
-    context
-  );
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const canonical = getCanonicalUrl(request);
-  const canReview = auth.ok
-    ? requireAuthRole(auth.user, ["reviewer", "admin"]).ok
-    : false;
+  const canReview = canAccessLiveReviewQueue(auth, sessionRole);
+  if (canReview) {
+    await expireStaleAccessApplicationsAsync(undefined, undefined, context);
+  }
+  const pending = canReview
+    ? await listAccessApplicationsAsync({ pendingOnly: true }, context)
+    : [];
+  const publicDemoPending = auth.ok
+    ? []
+    : listGovernanceSeedPendingApplications();
   return data({
     sessionRole,
     pending,
+    publicDemoPending,
     canReview,
+    canExport: canReview,
     reviewerAuthRole: auth.ok ? auth.user.authRole : null,
     title: t(translations, ACCESS_REVIEW_TITLE_KEY),
     description: t(translations, ACCESS_REVIEW_DESCRIPTION_KEY),
@@ -215,8 +230,14 @@ async function reviewAccessRequest(request: Request, context: unknown) {
 
 export default function AccessRequestsReviewRoute() {
   const { t } = useI18n();
-  const { sessionRole, pending, canReview, reviewerAuthRole } =
-    useLoaderData<typeof loader>();
+  const {
+    sessionRole,
+    pending,
+    publicDemoPending,
+    canReview,
+    canExport,
+    reviewerAuthRole,
+  } = useLoaderData<typeof loader>();
   const actionMessage = useActionData<typeof action>();
   const navigation = useNavigation();
   const loading =
@@ -227,8 +248,10 @@ export default function AccessRequestsReviewRoute() {
     <ProductPageShell current={t(ACCESS_REVIEW_TITLE_KEY)}>
       <AccessRequestReviewPanel
         pending={pending}
+        publicDemoPending={publicDemoPending}
         sessionRole={sessionRole}
         canReviewAuth={canReview}
+        canExport={canExport}
         reviewerAuthRole={reviewerAuthRole}
         actionMessage={actionMessage}
         loading={loading}

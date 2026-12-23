@@ -49,6 +49,13 @@ const GOVERNANCE_SEED_APPLICATIONS: AccessApplicationContract[] =
 /** Exposed for tests asserting seed coverage of the required edge cases. */
 export { GOVERNANCE_SEED_APPLICATIONS };
 
+/** Built-in pending seed rows only — never D1 or journal overlays. */
+export function listGovernanceSeedPendingApplications(): AccessApplicationContract[] {
+  return GOVERNANCE_SEED_APPLICATIONS.filter(
+    (row) => row.status === "pending_approval"
+  );
+}
+
 const store = createAccessRequestStore({
   seed: GOVERNANCE_SEED_APPLICATIONS,
   lazySeed: true,

@@ -2,6 +2,7 @@ import { Link, useLocation, useRouteLoaderData } from "react-router";
 
 import { loginPath } from "~/shared/api/paths";
 import { useI18n } from "~/shared/i18n/context";
+import { buildCatalogSearchUrl } from "~/shared/navigation";
 
 type RootAuthSlice = {
   demoLoginEnabled?: boolean;
@@ -37,14 +38,24 @@ export function GuestCatalogAiBoundaryHint({
       {demoLoginEnabled
         ? t("guest.boundary.catalogAi")
         : t("guest.boundary.catalogOnly")}{" "}
+      <Link
+        to={buildCatalogSearchUrl()}
+        className="font-medium text-primary underline-offset-2 hover:underline"
+        data-testid="guest-boundary-catalog-search"
+      >
+        {t("guest.boundary.manualSearch")}
+      </Link>
       {loginHref ? (
-        <Link
-          to={loginHref}
-          className="font-medium text-primary underline-offset-2 hover:underline"
-          data-testid="guest-boundary-demo-login"
-        >
-          {t("guest.boundary.demoSignIn")}
-        </Link>
+        <>
+          {" · "}
+          <Link
+            to={loginHref}
+            className="font-medium text-primary underline-offset-2 hover:underline"
+            data-testid="guest-boundary-demo-login"
+          >
+            {t("guest.boundary.demoSignIn")}
+          </Link>
+        </>
       ) : null}
     </p>
   );

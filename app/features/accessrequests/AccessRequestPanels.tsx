@@ -524,29 +524,170 @@ function AccessReviewRequestCard({
   );
 }
 
+function AccessReviewActionBanner({
+  actionMessage,
+}: {
+  actionMessage?: ReviewActionData;
+}) {
+  const { t } = useI18n();
+  if (!actionMessage) return null;
+  const approvedRequestId =
+    actionMessage.ok && actionMessage.status === "approved"
+      ? actionMessage.requestId
+      : null;
+  return (
+    <div className="space-y-space-4">
+      <StatusMessage {...actionMessage} />
+      {approvedRequestId ? (
+        <p className="text-sm">
+          <Link
+            to={myApisHighlightHref(approvedRequestId)}
+            className={PRODUCT_TABLE_LINK_CLASS}
+          >
+            {t("nav.my-requests.view")}
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function AccessReviewPermissionNote({
+  canReviewAuth,
+  sandboxReview,
+}: {
+  canReviewAuth: boolean;
+  sandboxReview: boolean;
+}) {
+  const { t } = useI18n();
+  if (!canReviewAuth) {
+    return (
+      <Callout tone="warning" role="status" data-testid="access-review-denied">
+        {t("access-review.noPermission")}
+      </Callout>
+    );
+  }
+  if (sandboxReview) return null;
+  return (
+    <p className="text-sm text-muted-foreground" role="status">
+      {t("access-review.switch")}{" "}
+      <Link
+        to="/my-apis?sessionRole=requester"
+        className={PRODUCT_TABLE_LINK_CLASS}
+      >
+        {t("nav.my-requests")}
+      </Link>
+    </p>
+  );
+}
+
+function AccessReviewQueueBody({
+  loading,
+  pending,
+  canReview,
+  reviewerAuthRole,
+}: {
+  loading: boolean;
+  pending: AccessApplicationContract[];
+  canReview: boolean;
+  reviewerAuthRole: AuthRole | null;
+}) {
+  const { t } = useI18n();
+  const liveQueue = canReview ? pending : [];
+  if (loading) return <ApplicationCardSkeletonGrid rows={1} />;
+  if (liveQueue.length === 0) {
+    return (
+      <div data-testid="access-review-empty-state">
+        <EmptyState
+          title={t("access-review.empty.title")}
+          description={t("access-review.empty.desc")}
+          action={
+            <div className="flex flex-wrap justify-center gap-space-8">
+              <Button asChild>
+                <Link to="/metadata">{t("access-review.empty.action")}</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/my-apis?sessionRole=requester">
+                  {t("access-review.empty.track")}
+                </Link>
+              </Button>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
+  return (
+    <ul className="space-y-stack" data-testid="access-review-queue">
+      {liveQueue.map((app) => (
+        <li key={app.id}>
+          <AccessReviewRequestCard
+            app={app}
+            canReview={canReview}
+            reviewerAuthRole={reviewerAuthRole}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AccessReviewPublicDemoSection({
+  publicDemoPending,
+}: {
+  publicDemoPending: AccessApplicationContract[];
+}) {
+  const { t } = useI18n();
+  if (publicDemoPending.length === 0) return null;
+  return (
+    <section
+      className="space-y-stack"
+      data-testid="access-review-public-demo"
+      aria-label={t("access-review.demo.title")}
+    >
+      <Callout tone="info" role="note">
+        {t("access-review.demo.lead")}
+      </Callout>
+      <ul className="space-y-stack">
+        {publicDemoPending.map((app) => (
+          <li key={app.id}>
+            <AccessReviewRequestCard
+              app={app}
+              canReview={false}
+              reviewerAuthRole={null}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function AccessRequestReviewPanel({
   pending,
+  publicDemoPending = [],
   sessionRole,
   actionMessage,
   loading = false,
   canReviewAuth = true,
+  canExport,
   reviewerAuthRole = null,
 }: {
   pending: AccessApplicationContract[];
+  /** Logged-out public samples — never the live review queue. */
+  publicDemoPending?: AccessApplicationContract[];
   sessionRole: GovernanceSessionRole;
   actionMessage?: ReviewActionData;
   loading?: boolean;
   /** When false, signed-in principal lacks reviewer/admin auth (not sandbox persona). */
   canReviewAuth?: boolean;
+  canExport?: boolean;
   reviewerAuthRole?: AuthRole | null;
 }) {
   const { t } = useI18n();
   const sandboxReview = sessionRole === "owner" || sessionRole === "admin";
   const canReview = canReviewAuth && sandboxReview;
-  const approvedRequestId =
-    actionMessage?.ok && actionMessage.status === "approved"
-      ? actionMessage.requestId
-      : null;
+  const showExport = canExport ?? canReviewAuth;
 
   return (
     <div className="space-y-section-dense" data-surface="product">
@@ -560,81 +701,24 @@ export function AccessRequestReviewPanel({
           </p>
         </div>
         <div className="flex flex-col items-end gap-space-8">
-          <GovernanceExportActions kind="access" pendingOnly />
+          {showExport ? (
+            <GovernanceExportActions kind="access" pendingOnly />
+          ) : null}
           <SessionRoleSwitcher sessionRole={sessionRole} />
         </div>
       </div>
-
-      {actionMessage ? (
-        <div className="space-y-space-4">
-          <StatusMessage {...actionMessage} />
-          {approvedRequestId ? (
-            <p className="text-sm">
-              <Link
-                to={myApisHighlightHref(approvedRequestId)}
-                className={PRODUCT_TABLE_LINK_CLASS}
-              >
-                {t("nav.my-requests.view")}
-              </Link>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {!canReviewAuth ? (
-        <Callout
-          tone="warning"
-          role="status"
-          data-testid="access-review-denied"
-        >
-          {t("access-review.noPermission")}
-        </Callout>
-      ) : !sandboxReview ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("access-review.switch")}{" "}
-          <Link
-            to="/my-apis?sessionRole=requester"
-            className={PRODUCT_TABLE_LINK_CLASS}
-          >
-            {t("nav.my-requests")}
-          </Link>
-        </p>
-      ) : null}
-
-      {loading ? (
-        <ApplicationCardSkeletonGrid rows={1} />
-      ) : pending.length === 0 ? (
-        <div data-testid="access-review-empty-state">
-          <EmptyState
-            title={t("access-review.empty.title")}
-            description={t("access-review.empty.desc")}
-            action={
-              <div className="flex flex-wrap justify-center gap-space-8">
-                <Button asChild>
-                  <Link to="/metadata">{t("access-review.empty.action")}</Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link to="/my-apis?sessionRole=requester">
-                    {t("access-review.empty.track")}
-                  </Link>
-                </Button>
-              </div>
-            }
-          />
-        </div>
-      ) : (
-        <ul className="space-y-stack">
-          {pending.map((app) => (
-            <li key={app.id}>
-              <AccessReviewRequestCard
-                app={app}
-                canReview={canReview}
-                reviewerAuthRole={reviewerAuthRole}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      <AccessReviewActionBanner actionMessage={actionMessage} />
+      <AccessReviewPermissionNote
+        canReviewAuth={canReviewAuth}
+        sandboxReview={sandboxReview}
+      />
+      <AccessReviewQueueBody
+        loading={loading}
+        pending={pending}
+        canReview={canReview}
+        reviewerAuthRole={reviewerAuthRole}
+      />
+      <AccessReviewPublicDemoSection publicDemoPending={publicDemoPending} />
     </div>
   );
 }
