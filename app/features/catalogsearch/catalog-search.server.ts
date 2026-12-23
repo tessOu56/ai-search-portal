@@ -578,6 +578,15 @@ function buildEnterpriseHybridCatalogViewModel(
   };
 }
 
+function visibleExactMetadataAssets(
+  assets: ReturnType<typeof listExactMetadataAssets>,
+  scopeClassifications: readonly string[] | undefined
+) {
+  if (!scopeClassifications?.length) return assets;
+  const allowed = new Set(scopeClassifications);
+  return assets.filter((row) => allowed.has(row.classification));
+}
+
 function buildExactMetadataCatalogViewModel(
   trimmedQuery: string,
   params: CatalogSearchParams,
@@ -667,12 +676,15 @@ export function getCatalogSearchViewModel(
 
   const exactAssets = listExactMetadataAssets(trimmedQuery, packId);
   if (exactAssets.length > 0) {
+    // Out-of-scope exact hits must not fall through to MiniSearch (GET /api/v2
+    // token-OR extras). Empty structured results let enterprise state surface
+    // access_restricted / product_scope instead of leaking the live row.
     return buildExactMetadataCatalogViewModel(
       trimmedQuery,
       params,
       page,
       packId,
-      exactAssets
+      visibleExactMetadataAssets(exactAssets, params.scopeClassifications)
     );
   }
 

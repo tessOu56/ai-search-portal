@@ -142,7 +142,7 @@ export function listMetadataAssets(
     const exactHits = findExactPublicAssetMatches(rows, q);
     rows =
       exactHits.length > 0
-        ? exactHits
+        ? applyClassificationScope(exactHits, params.scopeClassifications)
         : matchPublicAssets(
             applyClassificationScope(rows, params.scopeClassifications),
             q,

@@ -58,9 +58,9 @@ describe("listMetadataAssets", () => {
       scopeClassifications: ["public"],
       pageSize: 20,
     });
-    expect(loggedOut.data.map((row) => row.id)).toEqual([
-      "api-customer-export",
-    ]);
+    expect(loggedOut.data.map((row) => row.id)).not.toContain(
+      "api-customer-export"
+    );
     expect(loggedOut.data.some((row) => row.name.startsWith("GET "))).toBe(
       false
     );

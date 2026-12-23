@@ -140,7 +140,10 @@ describe("WorkspaceFooter", () => {
   it("shows the build SHA and test/production surface", () => {
     render(<WorkspaceFooter />);
     const identity = screen.getByTestId("build-identity");
-    expect(identity.textContent).toMatch(/dev · test|production/);
+    // Local Vitest bakes `dev`; GitHub Actions bake GITHUB_SHA (short hex).
+    expect(identity.textContent).toMatch(
+      /^(dev|[0-9a-f]{7,40}) · (test|production)$/
+    );
   });
 
   it("uses the root loader SHA when Vite baked dev", () => {
