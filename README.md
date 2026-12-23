@@ -119,13 +119,13 @@ pnpm run smoke:workers  # after preview, optional HTTP smoke
 
 Optional secrets: `OPENAI_API_KEY`, `SENTRY_DSN`.
 
-GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) deploys `main` to `https://ai.tess-portfolio.workers.dev` on push, and on `workflow_dispatch` only when the selected ref is `main`. It uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Feature-branch testing uses the Vercel preview for that branch. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
+GitHub Actions: workflow [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) deploys `main` to `https://ai.tess-portfolio.workers.dev` on push, and on `workflow_dispatch` only when the selected ref is `main`. It uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. `features/*` uses a Vercel Preview URL; `preview` updates the stable Vercel test site. Pushing `main` does not update Vercel. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
 
 ### Docker (Node)
 
 `pnpm run build:node` then `react-router-serve ./build/server/index.js` (see `Dockerfile`).
 
-Every change goes to the Vercel preview for that branch first. `main` is updated from that preview only after the preview is inspected. `https://ai-search-portal.vercel.app` is the Vercel production alias for `main`, not the product Production URL. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
+Work happens on `features/*` (Vercel Preview), then merges to `preview` (Vercel Production alias `https://ai-search-portal.vercel.app`, the stable test site). Only after external testing does `preview` merge to `main`, which deploys Cloudflare Workers and must not update Vercel. See [docs/runbooks/deployment.md](docs/runbooks/deployment.md).
 
 ## License
 

@@ -87,20 +87,24 @@ async function loadReviewQueue(request: Request, context: unknown) {
   const url = new URL(request.url);
   const sessionRole = resolveSessionRole(url.searchParams.get("sessionRole"));
   const auth = authenticateRequest(request);
-  const pending = await listAccessApplicationsAsync(
-    { pendingOnly: true },
-    context
-  );
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const canonical = getCanonicalUrl(request);
   const canReview = auth.ok
     ? requireAuthRole(auth.user, ["reviewer", "admin"]).ok
     : false;
+  const queued = await listAccessApplicationsAsync(
+    { pendingOnly: true },
+    context
+  );
+  const pending = auth.ok ? queued : [];
+  const publicDemoPending = auth.ok ? [] : queued;
   return data({
     sessionRole,
     pending,
+    publicDemoPending,
     canReview,
+    canExport: canReview,
     reviewerAuthRole: auth.ok ? auth.user.authRole : null,
     title: t(translations, ACCESS_REVIEW_TITLE_KEY),
     description: t(translations, ACCESS_REVIEW_DESCRIPTION_KEY),
@@ -215,8 +219,14 @@ async function reviewAccessRequest(request: Request, context: unknown) {
 
 export default function AccessRequestsReviewRoute() {
   const { t } = useI18n();
-  const { sessionRole, pending, canReview, reviewerAuthRole } =
-    useLoaderData<typeof loader>();
+  const {
+    sessionRole,
+    pending,
+    publicDemoPending,
+    canReview,
+    canExport,
+    reviewerAuthRole,
+  } = useLoaderData<typeof loader>();
   const actionMessage = useActionData<typeof action>();
   const navigation = useNavigation();
   const loading =
@@ -227,8 +237,10 @@ export default function AccessRequestsReviewRoute() {
     <ProductPageShell current={t(ACCESS_REVIEW_TITLE_KEY)}>
       <AccessRequestReviewPanel
         pending={pending}
+        publicDemoPending={publicDemoPending}
         sessionRole={sessionRole}
         canReviewAuth={canReview}
+        canExport={canExport}
         reviewerAuthRole={reviewerAuthRole}
         actionMessage={actionMessage}
         loading={loading}

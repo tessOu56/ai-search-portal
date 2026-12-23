@@ -7,8 +7,29 @@ import { defineConfig } from "vitest/config";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+type UnitReporter =
+  | "default"
+  | ["json", { outputFile: string }]
+  | ["junit", { outputFile: string }];
+
+const ciUnitReporters: UnitReporter[] =
+  process.env.CI === "true"
+    ? [
+        "default",
+        ["json", { outputFile: "reports/vitest-results.json" }],
+        ["junit", { outputFile: "reports/junit.xml" }],
+      ]
+    : ["default"];
+
 export default defineConfig({
   test: {
+    // Vitest 4 omits `reporters` from ProjectConfig. Keep them on the root so
+    // `vitest run --project unit` still writes reports/junit.xml in CI.
+    reporters: [...ciUnitReporters],
+    outputFile: {
+      json: "reports/vitest-results.json",
+      junit: "reports/junit.xml",
+    },
     projects: [
       {
         extends: "./vite.config.ts",

@@ -19,7 +19,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "main": true,
+      "main": false,
+      "preview": true,
       "gh-pages": false
     }
   }

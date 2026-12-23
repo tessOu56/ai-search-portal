@@ -55,4 +55,14 @@ describe("public asset search comparison", () => {
     });
     expect(hits[0]?.id).toBe("agg-daily-orders-summary");
   });
+
+  it("returns only the exact restricted export API for its full path", () => {
+    const hits = matchPublicAssets(
+      PACK_ASSETS,
+      "POST /api/v2/customers/export",
+      { includeId: false }
+    );
+    expect(hits.map((row) => row.id)).toEqual(["api-customer-export"]);
+    expect(hits.some((row) => row.name.startsWith("GET "))).toBe(false);
+  });
 });

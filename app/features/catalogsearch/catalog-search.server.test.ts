@@ -38,6 +38,17 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
     expect(model.intent).toBe("ai-fallback");
   });
 
+  it("keeps AI fallback intent on metadata detail links", () => {
+    const model = getCatalogSearchViewModel("orders", {
+      intent: "ai-fallback",
+      packId: METALCRAFT_PACK,
+    });
+    const href = model.results.find((row) =>
+      row.detailHref?.includes("/metadata/")
+    )?.detailHref;
+    expect(href).toContain("catIntent=ai-fallback");
+  });
+
   it("attaches labelled synthetic samples to the daily-orders aggregate row", () => {
     const model = getCatalogSearchViewModel("每日訂單", {
       packId: METALCRAFT_PACK,
@@ -69,6 +80,22 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
       (row) => row.id === "agg-daily-orders-summary"
     );
     expect(aggregate?.name).toBe("Daily Orders Summary");
+  });
+
+  it("uses English Plinth titles and summaries on the English catalog", () => {
+    const model = getCatalogSearchViewModel("925", {
+      packId: METALCRAFT_PACK,
+      scopeClassifications: ["public"],
+      scopePublic: true,
+      locale: "en",
+    });
+    const plinth = model.results.filter((row) => row.source === "plinth");
+    expect(plinth.length).toBeGreaterThan(0);
+    const han = /\p{Script=Han}/u;
+    for (const row of plinth) {
+      expect(row.name).not.toMatch(han);
+      expect(row.description).not.toMatch(han);
+    }
   });
 
   it("does not treat a gibberish daily-orders query as an aggregate hit", () => {

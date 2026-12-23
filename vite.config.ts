@@ -4,11 +4,28 @@ import { defineConfig } from "vite";
 
 import { sentryUploadEnabled } from "./app/lib/monitoring/env.ts";
 
+function resolveBuildCommitSha(): string {
+  return (
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.COMMIT_SHA ||
+    process.env.GITHUB_SHA ||
+    "dev"
+  );
+}
+
+function resolveDeploySurface(useCloudflare: boolean): "test" | "production" {
+  if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) return "test";
+  if (useCloudflare && process.env.CI === "true") return "production";
+  return "test";
+}
+
 export default defineConfig((config) => {
   const isTest = config.mode === "test" || process.env.VITEST;
   const useNodeBuild = process.env.BUILD_TARGET === "node";
   const useCloudflare = !isTest && !useNodeBuild;
   const uploadSentry = !isTest && sentryUploadEnabled();
+  const commitSha = resolveBuildCommitSha();
+  const deploySurface = resolveDeploySurface(useCloudflare);
   const sentryConfig = {
     org: process.env.SENTRY_ORG,
     project: process.env.SENTRY_PROJECT,
@@ -21,6 +38,8 @@ export default defineConfig((config) => {
     ...(uploadSentry ? { sentryConfig } : {}),
     define: {
       __WORKERS_RUNTIME__: JSON.stringify(useCloudflare),
+      __BUILD_COMMIT_SHA__: JSON.stringify(commitSha),
+      __DEPLOY_SURFACE__: JSON.stringify(deploySurface),
     },
     resolve: {
       tsconfigPaths: true,

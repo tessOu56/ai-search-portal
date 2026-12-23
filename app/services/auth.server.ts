@@ -5,9 +5,9 @@
  * (same posture as a locked-down admin API: no anonymous writes).
  * Optional REVIEWER_API_TOKEN / REQUESTER_API_TOKEN map extra principals.
  *
- * Vercel preview only: when DEMO_LOGIN_ENABLED is on and ADMIN_API_TOKEN is
- * unset, built-in demo principals stand in so the test site can mint sessions.
- * Cloudflare production and the Vercel production alias never use that fallback.
+ * Vercel test surface: when DEMO_LOGIN_ENABLED is on and ADMIN_API_TOKEN is
+ * unset, built-in demo principals stand in so Vercel test deployments can
+ * mint sessions. Cloudflare production never uses that fallback (no VERCEL=1).
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -104,9 +104,10 @@ function envTrim(value: string | undefined): string | undefined {
 const DEMO_LOGIN_TRUTHY = new Set(["1", "true", "yes", "on"]);
 
 /**
- * Public demo principals for a Vercel preview that has demo login enabled
- * but no role tokens. These values are not production secrets and are ignored
- * unless VERCEL_ENV is preview and ADMIN_API_TOKEN is unset.
+ * Public demo principals for a Vercel test deployment that has demo login
+ * enabled but no role tokens. These values are not production secrets and
+ * are ignored unless this process is a Vercel runtime and ADMIN_API_TOKEN
+ * is unset.
  */
 const PREVIEW_DEMO_FALLBACK = {
   SESSION_SECRET: "preview-demo-session",
@@ -120,10 +121,27 @@ function demoLoginFlagOn(): boolean {
   return Boolean(raw && DEMO_LOGIN_TRUTHY.has(raw));
 }
 
-/** True only on a Vercel preview that opted into demo login without real tokens. */
+const VERCEL_ENV_VALUES = new Set(["preview", "production", "development"]);
+
+/**
+ * Explicit Vercel runtime signal. Vercel injects `VERCEL=1` on every Git
+ * deployment (features/* Preview and the `preview` branch Production alias).
+ * Cloudflare Workers production never sets this.
+ */
+export function isVercelRuntime(): boolean {
+  if (envTrim(process.env.VERCEL) === "1") return true;
+  const vercelEnv = envTrim(process.env.VERCEL_ENV);
+  return Boolean(vercelEnv && VERCEL_ENV_VALUES.has(vercelEnv));
+}
+
+/**
+ * True on Vercel test deployments (features/* Preview and the stable
+ * `preview`-branch Production alias) that opted into demo login without real
+ * tokens. Keyed off `isVercelRuntime()`, not `VERCEL_ENV === "preview"`.
+ */
 export function vercelPreviewDemoIdentityActive(): boolean {
   return (
-    process.env.VERCEL_ENV === "preview" &&
+    isVercelRuntime() &&
     demoLoginFlagOn() &&
     !envTrim(process.env.ADMIN_API_TOKEN)
   );
