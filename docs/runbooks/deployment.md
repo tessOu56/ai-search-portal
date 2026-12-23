@@ -74,6 +74,7 @@ Repo 只改 `vercel.json` 與 workflow。下列必須在 Vercel dashboard 手動
 4. **Framework Preset must be React Router** (Settings → General → Framework Settings). Remix leftover after the RR7 migration ships only `public/` and every SSR route is platform `NOT_FOUND` (`x-vercel-error: NOT_FOUND`). `vercel.json` already sets `"framework": "react-router"`; the dashboard value still wins for Git deploys.
 5. **Node.js Version must be 24.x** (same page). The repo `engines` / `check:node` require `>=24.22.1 <25`.
 6. Preview smoke against SSO-protected `*.vercel.app` URLs needs **Protection Bypass for Automation** copied to GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET`.
+7. **Automatically expose System Environment Variables** must stay **on** (Settings → Environment Variables). Git deployments do not run `deploy-vercel.yml`, so the footer SHA comes from **`VERCEL_GIT_COMMIT_SHA`** at build (and runtime fallback). Cloudflare Workers still bake `COMMIT_SHA: ${{ github.sha }}` from `deploy-cloudflare.yml`.
 
 ## 發版流程（版控）
 

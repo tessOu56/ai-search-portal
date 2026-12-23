@@ -14,6 +14,8 @@ const rootData = vi.hoisted(() => ({
   version: "1.0.0",
   demoLoginEnabled: false as boolean,
   sessionAuthRole: null as "requester" | "reviewer" | "admin" | null,
+  commitSha: undefined as string | undefined,
+  deploySurface: undefined as "test" | "production" | undefined,
 }));
 
 vi.mock("react-router", () => ({
@@ -139,5 +141,16 @@ describe("WorkspaceFooter", () => {
     render(<WorkspaceFooter />);
     const identity = screen.getByTestId("build-identity");
     expect(identity.textContent).toMatch(/dev · test|production/);
+  });
+
+  it("uses the root loader SHA when Vite baked dev", () => {
+    rootData.commitSha = "abcdef1234567890";
+    rootData.deploySurface = "test";
+    render(<WorkspaceFooter />);
+    expect(screen.getByTestId("build-identity").textContent).toBe(
+      "abcdef1 · test"
+    );
+    rootData.commitSha = undefined;
+    rootData.deploySurface = undefined;
   });
 });

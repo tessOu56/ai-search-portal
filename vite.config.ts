@@ -3,14 +3,14 @@ import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 
 import { sentryUploadEnabled } from "./app/lib/monitoring/env.ts";
+import { resolveCommitShaFromEnv } from "./app/shared/runtime/build-identity.ts";
 
 function resolveBuildCommitSha(): string {
-  return (
-    process.env.VERCEL_GIT_COMMIT_SHA ||
-    process.env.COMMIT_SHA ||
-    process.env.GITHUB_SHA ||
-    "dev"
-  );
+  return resolveCommitShaFromEnv({
+    vercelGitCommitSha: process.env.VERCEL_GIT_COMMIT_SHA,
+    commitSha: process.env.COMMIT_SHA,
+    githubSha: process.env.GITHUB_SHA,
+  });
 }
 
 function resolveDeploySurface(useCloudflare: boolean): "test" | "production" {

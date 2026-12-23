@@ -593,8 +593,9 @@ function AccessReviewQueueBody({
   reviewerAuthRole: AuthRole | null;
 }) {
   const { t } = useI18n();
+  const liveQueue = canReview ? pending : [];
   if (loading) return <ApplicationCardSkeletonGrid rows={1} />;
-  if (pending.length === 0) {
+  if (liveQueue.length === 0) {
     return (
       <div data-testid="access-review-empty-state">
         <EmptyState
@@ -618,7 +619,7 @@ function AccessReviewQueueBody({
   }
   return (
     <ul className="space-y-stack" data-testid="access-review-queue">
-      {pending.map((app) => (
+      {liveQueue.map((app) => (
         <li key={app.id}>
           <AccessReviewRequestCard
             app={app}
