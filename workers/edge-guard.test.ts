@@ -52,6 +52,21 @@ describe("edge-guard", () => {
     expect(decision).toEqual({ action: "pass" });
   });
 
+  it("exempts the Open Graph image so LinkedInBot can fetch it", () => {
+    expect(isEdgeExemptPath("/og-image.png")).toBe(true);
+    const decision = evaluateEdgeGuard(
+      req("/og-image.png", "LinkedInBot/1.0 (https://www.linkedin.com)")
+    );
+    expect(decision).toEqual({ action: "pass" });
+  });
+
+  it("allows LinkedInBot on the home document", () => {
+    const decision = evaluateEdgeGuard(
+      req("/", "LinkedInBot/1.0 (https://www.linkedin.com)")
+    );
+    expect(decision).toEqual({ action: "pass" });
+  });
+
   it("allows normal browser on faceted catalog-search", () => {
     const decision = evaluateEdgeGuard(
       req("/catalog-search?material=copper", BROWSER_UA)

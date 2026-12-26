@@ -1,4 +1,4 @@
-import type { MetaFunction } from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import {
@@ -10,19 +10,41 @@ import { Panel } from "~/components/ui/Panel";
 import { Stack } from "~/components/ui/Stack";
 import { StatusChip } from "~/components/ui/StatusChip";
 import { listDeveloperApis } from "~/features/developers/developer-apis.server";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
+import { SITE_NAME } from "~/shared/site-brand";
 
-export const meta: MetaFunction = () => [
-  { title: "Developer Hub · Portal" },
-  {
-    name: "description",
-    content:
-      "Read-only API explorer for the Portal demo. Try-it calls sandbox fixtures only.",
-  },
-];
+const DEVELOPERS_TITLE = "Developer Hub";
+const DEVELOPERS_DESCRIPTION =
+  "Read-only API explorer for the Portal demo. Try-it calls sandbox fixtures only.";
 
-export function loader() {
-  return { apis: listDeveloperApis() };
+export function loader({ request }: LoaderFunctionArgs) {
+  const canonical = getCanonicalUrl(request);
+  const title = `${DEVELOPERS_TITLE} · ${SITE_NAME}`;
+  return {
+    apis: listDeveloperApis(),
+    title,
+    description: DEVELOPERS_DESCRIPTION,
+    canonical,
+    locale: "en_US",
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description: DEVELOPERS_DESCRIPTION,
+      locale: "en",
+      breadcrumbs: [
+        { name: SITE_NAME, path: "/" },
+        { name: DEVELOPERS_TITLE, path: "/developers" },
+      ],
+    }),
+  };
 }
+
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website" });
 
 export default function DevelopersIndexRoute() {
   const { apis } = useLoaderData<typeof loader>();

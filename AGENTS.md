@@ -89,6 +89,7 @@
 - **治理與過渡期 SoT**：[specs/README.md](specs/README.md)、[docs/adr/spec-driven-contracts-and-sot.md](docs/adr/spec-driven-contracts-and-sot.md)。OpenAPI 見 [specs/openapi/openapi.yaml](specs/openapi/openapi.yaml)；產物 `pnpm run codegen:openapi`。
 - **細部**：[specs/api/contract-schema.md](specs/api/contract-schema.md)、[specs/api/handler-mapping.md](specs/api/handler-mapping.md)。
 - **制度**：[docs/conventions/data-test-driven.md](docs/conventions/data-test-driven.md)。
+- **SEO / AEO**：[docs/seo-aeo-standard.md](docs/seo-aeo-standard.md) — SSR meta、canonical origin、OG 1200×630、JSON-LD、robots/sitemap/`llms.txt`。
 
 ---
 

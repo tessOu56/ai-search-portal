@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import type { MetaFunction } from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 
 import {
@@ -8,7 +8,14 @@ import {
 } from "~/components/shared/product/ProductPageShell";
 import { Button } from "~/components/ui/Button";
 import { Skeleton } from "~/components/ui/Skeleton";
+import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
+import { t } from "~/shared/i18n/server";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
 
 const InsightsPanel = lazy(async () => {
   const mod = await import("~/features/insights");
@@ -30,13 +37,32 @@ function InsightsFallback() {
 const INSIGHTS_TITLE_KEY = "nav.insights";
 const INSIGHTS_DESC_KEY = "insights.page.description";
 
-export const meta: MetaFunction = () => [
-  { title: "Insights (demo) | Portal" },
-  {
-    name: "description",
-    content: "Chart view of catalog mix and search trend (demo).",
-  },
-];
+export async function loader({ request }: LoaderFunctionArgs) {
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
+  const title = t(translations, INSIGHTS_TITLE_KEY);
+  const description = t(translations, INSIGHTS_DESC_KEY);
+  const canonical = getCanonicalUrl(request);
+  return {
+    title,
+    description,
+    canonical,
+    locale: locale.replace("-", "_"),
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale,
+      breadcrumbs: [
+        { name: t(translations, "app.title"), path: "/" },
+        { name: title, path: "/insights" },
+      ],
+    }),
+  };
+}
+
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website" });
 
 export default function InsightsIndexRoute() {
   const { t } = useI18n();

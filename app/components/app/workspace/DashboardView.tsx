@@ -46,7 +46,7 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <main className="flex-1">
+      <div className="flex-1">
         <section
           className="mx-auto w-full max-w-5xl px-space-16 py-section md:px-space-32"
           aria-labelledby="overview-title"
@@ -189,7 +189,7 @@ export function DashboardView() {
             {t("overview.live.foodNote")}
           </p>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

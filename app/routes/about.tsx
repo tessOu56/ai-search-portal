@@ -4,7 +4,7 @@ import { AboutExplainerPage } from "~/components/app/home/AboutExplainerPage";
 import { buildMarketingSeo } from "~/features/home/home-seo.server";
 import { getLocale } from "~/shared/i18n";
 import { redirectChineseMarketingPathWhenEnglish } from "~/shared/locale-redirect.server";
-import { buildSeoMeta, getSeoFromLoader } from "~/shared/seo";
+import { seoMetaFromLoader } from "~/shared/seo";
 import { SITE_NAME } from "~/shared/site-brand";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -21,22 +21,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   });
 };
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  return [
-    ...buildSeoMeta({
-      title: seo.title,
-      description: seo.description,
-      canonical: seo.canonical,
-      image: seo.image,
-      imageAlt: `${SITE_NAME} product overview`,
-      locale: seo.locale,
-      localeAlternates: seo.localeAlternates ?? [],
-      hreflang: seo.hreflang ?? [],
-    }),
-    ...seo.structuredData.map((obj) => ({ "script:ld+json": obj })),
-  ];
-};
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    imageAlt: `${SITE_NAME} product overview`,
+  });
 
 export default function AboutRoute() {
   return <AboutExplainerPage />;

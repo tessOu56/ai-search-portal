@@ -8,10 +8,10 @@ import { t } from "~/shared/i18n/server";
 import {
   buildJsonLdBreadcrumbList,
   buildJsonLdWebPage,
-  buildSeoMeta,
   getCanonicalUrl,
+  getDefaultOgImageUrl,
   getOrigin,
-  getSeoFromLoader,
+  seoMetaFromLoader,
 } from "~/shared/seo";
 
 /**
@@ -43,28 +43,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     title,
     description,
     canonical,
-    image: `${origin}/og-image.png`,
+    image: getDefaultOgImageUrl(origin),
     locale: ogLocale,
     structuredData,
     model: getDictionaryModel(query, { type, virtual }),
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  const metaTags = buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    image: seo.image,
-    locale: seo.locale,
-    type: "website",
-  });
-  const jsonLdTags = seo.structuredData.map((obj) => ({
-    "script:ld+json": obj,
-  }));
-  return [...metaTags, ...jsonLdTags];
-};
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website" });
 
 export default function CatalogDictionaryPage() {
   const { model } = useLoaderData<typeof loader>();

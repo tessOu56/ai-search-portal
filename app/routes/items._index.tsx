@@ -1,4 +1,4 @@
-import type { LoaderFunctionArgs } from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { ProductPageHeader } from "~/components/shared/product/ProductPageShell";
@@ -8,11 +8,39 @@ import { Stack } from "~/components/ui/Stack";
 import { PRODUCT_TABLE_LINK_CLASS } from "~/lib/experience-nav";
 import { listMockItems } from "~/services/mock-items.server";
 import { ensureSeeded } from "~/services/seed.server";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
+import { SITE_NAME } from "~/shared/site-brand";
 
-export async function loader(_args: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   await ensureSeeded();
-  return { items: listMockItems() };
+  const title = "Items";
+  const description = "Read-only seeded catalog records.";
+  const canonical = getCanonicalUrl(request);
+  return {
+    items: listMockItems(),
+    title,
+    description,
+    canonical,
+    locale: "en_US",
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale: "en",
+      breadcrumbs: [
+        { name: SITE_NAME, path: "/" },
+        { name: title, path: "/items" },
+      ],
+    }),
+  };
 }
+
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website" });
 
 export default function ItemsIndexPage() {
   const { items } = useLoaderData<typeof loader>();

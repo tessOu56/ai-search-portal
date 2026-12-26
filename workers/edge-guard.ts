@@ -49,7 +49,8 @@ export function isEdgeExemptPath(pathname: string): boolean {
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
     pathname === "/llms.txt" ||
-    pathname === "/api/site-meta"
+    pathname === "/api/site-meta" ||
+    pathname === "/og-image.png"
   );
 }
 

@@ -24,10 +24,10 @@ import { t } from "~/shared/i18n/server";
 import {
   buildJsonLdBreadcrumbList,
   buildJsonLdWebPage,
-  buildSeoMeta,
   getCanonicalUrl,
+  getDefaultOgImageUrl,
   getOrigin,
-  getSeoFromLoader,
+  seoMetaFromLoader,
 } from "~/shared/seo";
 import { parseIndustryFacetsFromSearchParams } from "~/shared/utils/industry-facets-url.server";
 import { localizedAssetName } from "~/shared/utils/localized-asset-name";
@@ -79,7 +79,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     title,
     description,
     canonical,
-    image: `${origin}/og-image.png`,
+    image: getDefaultOgImageUrl(origin),
     locale: ogLocale,
     structuredData,
     model: {
@@ -123,25 +123,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data, location }) => {
-  const seo = getSeoFromLoader(data);
-  const metaTags = buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    image: seo.image,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data, location }) =>
+  seoMetaFromLoader(data, {
     type: "website",
+    robots: location.search.length > 0 ? "noindex, follow" : undefined,
   });
-  const filteredRobots =
-    location.search.length > 0
-      ? [{ name: "robots", content: "noindex, follow" as const }]
-      : [];
-  const jsonLdTags = seo.structuredData.map((obj) => ({
-    "script:ld+json": obj,
-  }));
-  return [...metaTags, ...filteredRobots, ...jsonLdTags];
-};
 
 export default function MetadataIndexPage() {
   const { model } = useLoaderData<typeof loader>();

@@ -12,34 +12,46 @@ import { localizeDish } from "~/shared/food-catalog-locale";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   await ensureSeeded();
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
+  const title = t(translations, "dishes.page.title");
+  const description = t(translations, "dishes.page.description");
+  const canonical = getCanonicalUrl(request);
   return {
     dishes: getAllDishes().map((dish) => localizeDish(dish, locale)),
-    title: t(translations, "dishes.page.title"),
-    description: t(translations, "dishes.page.description"),
-    canonical: getCanonicalUrl(request),
+    title,
+    description,
+    canonical,
     locale: locale.replace("-", "_"),
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale,
+      breadcrumbs: [
+        { name: t(translations, "app.title"), path: "/" },
+        { name: title, path: "/dishes" },
+      ],
+    }),
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data, {
-    title: "Dishes",
-    description: "Demo dish catalog.",
-  });
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: {
+      title: "Dishes",
+      description: "Demo dish catalog.",
+    },
     type: "website",
   });
-};
 
 export default function DishesIndexPage() {
   const { dishes } = useLoaderData<typeof loader>();

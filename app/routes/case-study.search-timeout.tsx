@@ -1,21 +1,45 @@
-import type { MetaFunction } from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { useLoaderData } from "react-router";
 
 import { SearchTimeoutCaseStudyPage } from "~/components/app/developer/SearchTimeoutCaseStudyPage";
 import { loadSearchTimeoutIncidentArtifact } from "~/features/casestudy/search-timeout-artifact.server";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
+import { SITE_NAME } from "~/shared/site-brand";
 
-export const meta: MetaFunction = () => [
-  { title: "Case study · Search timeout · Portal" },
-  {
-    name: "description",
-    content:
-      "Cross-layer debugging narrative for catalog search timeouts with one request ID and reproducible harness output.",
-  },
-];
+const CASE_TITLE = `Case study · Search timeout · ${SITE_NAME}`;
+const CASE_DESCRIPTION =
+  "Cross-layer debugging narrative for catalog search timeouts with one request ID and reproducible harness output.";
 
-export function loader() {
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "article" });
+
+export function loader({ request }: LoaderFunctionArgs) {
   const artifact = loadSearchTimeoutIncidentArtifact();
-  return { artifact };
+  const canonical = getCanonicalUrl(request);
+  return {
+    artifact,
+    title: CASE_TITLE,
+    description: CASE_DESCRIPTION,
+    canonical,
+    locale: "en_US",
+    structuredData: pageStructuredData({
+      canonical,
+      title: CASE_TITLE,
+      description: CASE_DESCRIPTION,
+      locale: "en",
+      breadcrumbs: [
+        { name: SITE_NAME, path: "/" },
+        {
+          name: "Case study · Search timeout",
+          path: "/case-study/search-timeout",
+        },
+      ],
+    }),
+  };
 }
 
 export default function CaseStudySearchTimeoutRoute() {

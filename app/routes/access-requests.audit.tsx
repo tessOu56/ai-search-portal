@@ -12,7 +12,7 @@ import { structuredApiErrorSchema } from "~/shared/contracts";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { getCanonicalUrl, seoMetaFromLoader } from "~/shared/seo";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   return runWithPreviewGovernance(request, context, () =>
@@ -78,16 +78,11 @@ async function loadAuditTrail(request: Request, context: unknown) {
   });
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data: loaderData }) => {
-  const seo = getSeoFromLoader(loaderData);
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data: loaderData }) =>
+  seoMetaFromLoader(loaderData, {
     type: "website",
+    robots: "noindex, nofollow",
   });
-};
 
 export default function AccessRequestsAuditRoute() {
   const { t } = useI18n();

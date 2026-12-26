@@ -16,10 +16,9 @@ import {
 import {
   buildJsonLdArticle,
   buildJsonLdBreadcrumbList,
-  buildSeoMeta,
   getCanonicalUrl,
   getOrigin,
-  getSeoFromLoader,
+  seoMetaFromLoader,
 } from "~/shared/seo";
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
@@ -67,20 +66,11 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   };
 };
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data, { title: "版本說明" });
-  const metaTags = buildSeoMeta({
-    title: seo.title,
-    description: seo.description || seo.title,
-    canonical: seo.canonical,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: { title: "版本說明" },
     type: "article",
   });
-  const jsonLdTags = seo.structuredData.map((obj) => ({
-    "script:ld+json": obj,
-  }));
-  return [...metaTags, ...jsonLdTags];
-};
 
 export default function ReleaseNoteVersion() {
   const { t } = useI18n();

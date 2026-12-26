@@ -39,7 +39,7 @@ import {
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { getCanonicalUrl, seoMetaFromLoader } from "~/shared/seo";
 
 const MY_REQUESTS_TITLE_KEY = "nav.my-requests";
 
@@ -158,16 +158,8 @@ async function loadMyRequests(request: Request, context: unknown) {
   });
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
-    type: "website",
-  });
-};
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website", robots: "noindex, nofollow" });
 
 export default function MyApisRoute() {
   const { t } = useI18n();

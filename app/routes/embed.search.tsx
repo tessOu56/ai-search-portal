@@ -15,7 +15,7 @@ import {
 } from "~/services/scope-param.server";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { getCanonicalUrl, seoMetaFromLoader } from "~/shared/seo";
 import { parseIndustryFacetsFromSearchParams } from "~/shared/utils/industry-facets-url.server";
 
 /** Lightweight embed surface — no app chrome; safe for iframe from storefront / events. */
@@ -104,24 +104,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  return [
-    ...buildSeoMeta({
-      title: seo.title,
-      description: seo.description,
-      canonical: seo.canonical,
-      locale: seo.locale,
-    }),
-    { name: "robots", content: "noindex" },
-  ];
-};
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { robots: "noindex, nofollow" });
 
 export default function EmbedSearchRoute() {
   const { model, transparency } = useLoaderData<typeof loader>();
   return (
-    <main className="min-h-dvh bg-background p-space-16">
+    <div className="min-h-dvh bg-background p-space-16">
       <CatalogSearchPanel model={model} transparency={transparency} />
-    </main>
+    </div>
   );
 }
