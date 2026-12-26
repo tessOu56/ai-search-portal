@@ -20,7 +20,11 @@ import {
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   await ensureSeeded();
@@ -31,6 +35,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const localizedDish = localizeDish(dish, locale);
+  const title = localizedDish.name;
+  const description =
+    localizedDish.description ?? t(translations, "dishes.page.description");
+  const canonical = getCanonicalUrl(request);
   return {
     dish: localizedDish,
     recipes: getRecipesByDishId(dishId).map((recipe) =>
@@ -39,27 +47,32 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     vendors: getVendorsByDishId(dishId).map((vendor) =>
       localizeVendor(vendor, locale)
     ),
-    title: localizedDish.name,
-    description:
-      localizedDish.description ?? t(translations, "dishes.page.description"),
-    canonical: getCanonicalUrl(request),
+    title,
+    description,
+    canonical,
     locale: locale.replace("-", "_"),
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale,
+      breadcrumbs: [
+        { name: t(translations, "app.title"), path: "/" },
+        { name: t(translations, "dishes.page.title"), path: "/dishes" },
+        { name: title, path: `/dishes/${dishId}` },
+      ],
+    }),
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data, {
-    title: "Dish",
-    description: "Demo dish detail.",
-  });
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: {
+      title: "Dish",
+      description: "Demo dish detail.",
+    },
     type: "article",
   });
-};
 
 export default function DishDetailPage() {
   const { dish, recipes, vendors } = useLoaderData<typeof loader>();

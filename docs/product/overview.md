@@ -40,7 +40,7 @@
 | **Items / 菜餚 / 食譜**    | 唯讀示範領域列表與詳情。                                                                                                                                                                                                    | `/items`、`/dishes`、`/recipes`                             |
 | **洞察、Vitals、版本說明** | 示範觀測與版號說明。                                                                                                                                                                                                        | `/insights`、`/vitals`、`/release-notes`                    |
 | **i18n**                   | 語系切換走 cookie；英文行銷路徑為 `/en`。                                                                                                                                                                                   | `POST /api/locale`                                          |
-| **SEO / Sitemap**          | meta、JSON-LD、sitemap.xml、robots.txt                                                                                                                                                                                      | `app/shared/seo.ts`                                         |
+| **SEO / Sitemap**          | SSR title/description/canonical、Open Graph、Twitter Card、JSON-LD、`robots.txt`、`sitemap.xml`、`/llms.txt`。規格見 [seo-aeo-standard](../seo-aeo-standard.md)。                                                           | `app/shared/seo.ts`、`app/shared/siteorigin.ts`             |
 
 預覽站若沒有 D1，存取審核與稽核會寫進已簽署的 cookie，重新整理後仍看得到同一筆示範申請。
 

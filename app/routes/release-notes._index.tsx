@@ -14,10 +14,9 @@ import { getReleaseNotes } from "~/shared/release-notes.server";
 import {
   buildJsonLdBreadcrumbList,
   buildJsonLdWebPage,
-  buildSeoMeta,
   getCanonicalUrl,
   getOrigin,
-  getSeoFromLoader,
+  seoMetaFromLoader,
 } from "~/shared/seo";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -46,23 +45,14 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   };
 };
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data, {
-    title: "版本說明",
-    description: "各版本更新摘要。",
-  });
-  const metaTags = buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: {
+      title: "版本說明",
+      description: "各版本更新摘要。",
+    },
     type: "website",
   });
-  const jsonLdTags = seo.structuredData.map((obj) => ({
-    "script:ld+json": obj,
-  }));
-  return [...metaTags, ...jsonLdTags];
-};
 
 export default function ReleaseNotesIndex() {
   const { t } = useI18n();

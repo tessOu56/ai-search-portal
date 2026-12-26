@@ -12,7 +12,11 @@ import { localizeRecipe } from "~/shared/food-catalog-locale";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   await ensureSeeded();
@@ -23,29 +27,38 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const locale = await getLocale(request);
   const translations = getTranslations(locale);
   const localized = localizeRecipe(recipe, locale);
+  const title = localized.title;
+  const description =
+    localized.description ?? t(translations, "recipes.page.description");
+  const canonical = getCanonicalUrl(request);
   return {
     recipe: localized,
-    title: localized.title,
-    description:
-      localized.description ?? t(translations, "recipes.page.description"),
-    canonical: getCanonicalUrl(request),
+    title,
+    description,
+    canonical,
     locale: locale.replace("-", "_"),
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale,
+      breadcrumbs: [
+        { name: t(translations, "app.title"), path: "/" },
+        { name: t(translations, "recipes.page.title"), path: "/recipes" },
+        { name: title, path: `/recipes/${recipeId}` },
+      ],
+    }),
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data, {
-    title: "Recipe",
-    description: "Demo recipe detail.",
-  });
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: {
+      title: "Recipe",
+      description: "Demo recipe detail.",
+    },
     type: "article",
   });
-};
 
 export default function RecipeDetailPage() {
   const { recipe } = useLoaderData<typeof loader>();

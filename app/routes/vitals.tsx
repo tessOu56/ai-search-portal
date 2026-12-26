@@ -1,6 +1,6 @@
 import type { WebVitalName } from "@ai-search-portal/contracts";
 import { useEffect, useState } from "react";
-import type { MetaFunction } from "react-router";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 
 import {
   ProductPageHeader,
@@ -15,16 +15,42 @@ import {
   getVitals,
   type StoredVital,
 } from "~/lib/analytics/vitals-store";
+import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
+import { t } from "~/shared/i18n/server";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
 
-export const meta: MetaFunction = () => [
-  { title: "Web Vitals | Portal" },
-  {
-    name: "description",
-    content:
-      "Live LCP / INP / CLS captured from this browser session — no backend required.",
-  },
-];
+export async function loader({ request }: LoaderFunctionArgs) {
+  const locale = await getLocale(request);
+  const translations = getTranslations(locale);
+  const title = t(translations, "nav.vitals");
+  const description =
+    "Live LCP / INP / CLS captured from this browser session — no backend required.";
+  const canonical = getCanonicalUrl(request);
+  return {
+    title,
+    description,
+    canonical,
+    locale: locale.replace("-", "_"),
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale,
+      breadcrumbs: [
+        { name: t(translations, "app.title"), path: "/" },
+        { name: title, path: "/vitals" },
+      ],
+    }),
+  };
+}
+
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website" });
 
 const METRIC_META: Record<
   WebVitalName,

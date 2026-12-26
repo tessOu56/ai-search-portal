@@ -25,7 +25,7 @@ import { LOGIN_PATH } from "~/shared/api/paths";
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { getCanonicalUrl, seoMetaFromLoader } from "~/shared/seo";
 import { safeInternalRedirectPath } from "~/shared/utils/safe-url";
 
 function notFound(): Response {
@@ -82,22 +82,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data, {
-    title: "示範登入",
-    description: "測試站示範模式，一鍵切換角色。",
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: {
+      title: "示範登入",
+      description: "測試站示範模式，一鍵切換角色。",
+    },
+    type: "website",
+    robots: "noindex, nofollow",
   });
-  return [
-    ...buildSeoMeta({
-      title: seo.title,
-      description: seo.description,
-      canonical: seo.canonical,
-      locale: seo.locale,
-      type: "website",
-    }),
-    { name: "robots", content: "noindex, nofollow" },
-  ];
-};
 
 export async function action({ request }: ActionFunctionArgs) {
   if (!isDemoLoginEnabled()) throw notFound();

@@ -1,10 +1,13 @@
 import type { HreflangEntry } from "~/shared/locale-path";
 import {
   OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
   OG_IMAGE_WIDTH,
+  SEO_TAGLINE_ZH,
   SITE_AUTHOR,
   SITE_NAME,
 } from "~/shared/site-brand";
+import { absoluteUrl, getSiteOrigin } from "~/shared/siteorigin";
 
 export type SeoMetaInput = {
   title: string;
@@ -17,6 +20,8 @@ export type SeoMetaInput = {
   hreflang?: HreflangEntry[];
   siteName?: string;
   type?: "website" | "article";
+  structuredData?: Record<string, unknown>[];
+  robots?: string;
 };
 
 /** Loader 回傳給 meta 的 SEO 欄位形狀，供 route meta 使用以避免型別斷言 */
@@ -33,7 +38,7 @@ export type SeoLoaderData = {
 
 const DEFAULT_SEO: SeoLoaderData = {
   title: SITE_NAME,
-  description: "用一句話問資料目錄、權限與 API",
+  description: SEO_TAGLINE_ZH,
   canonical: "",
   locale: "zh_TW",
   structuredData: [],
@@ -103,8 +108,6 @@ export function getSeoFromLoader(
   };
 }
 
-const SCHEMA_ORG_CONTEXT = "https://schema.org";
-
 export type MetaDescriptor =
   | { title: string }
   | { name: string; content: string }
@@ -113,15 +116,16 @@ export type MetaDescriptor =
   | { "script:ld+json": Record<string, unknown> };
 
 /**
- * Build origin from request (e.g. https://example.com).
+ * Canonical public origin for SEO/AEO (configured site origin, not Host).
+ * `request` is accepted so existing loaders keep compiling; it is not read.
  */
-export function getOrigin(request: { url: string }): string {
-  const url = new URL(request.url);
-  return url.origin;
+export function getOrigin(_request?: { url: string }): string {
+  return getSiteOrigin();
 }
 
 /**
- * Build canonical URL for current request (origin + pathname, no query).
+ * Build canonical URL for the current path on the configured public origin
+ * (pathname only — query strings are never canonical).
  */
 export function getCanonicalUrl(
   request: { url: string },
@@ -129,18 +133,23 @@ export function getCanonicalUrl(
 ): string {
   const url = new URL(request.url);
   const path = pathOverride ?? url.pathname;
-  return new URL(path, `${url.origin}/`).toString();
+  return absoluteUrl(path);
+}
+
+/** Absolute Open Graph image URL for the canonical public origin. */
+export function getDefaultOgImageUrl(origin: string = getSiteOrigin()): string {
+  return new URL(OG_IMAGE_PATH, `${origin}/`).toString();
 }
 
 /**
  * SEO + AEO meta: title, description, Open Graph, Twitter Card, canonical.
+ * Always emits an absolute `og:image` (defaults to `/og-image.png`).
  */
 export function buildSeoMeta(input: SeoMetaInput): MetaDescriptor[] {
   const {
     title,
     description,
     canonical,
-    image,
     imageAlt,
     locale = "zh_TW",
     localeAlternates = [],
@@ -148,7 +157,9 @@ export function buildSeoMeta(input: SeoMetaInput): MetaDescriptor[] {
     siteName = SITE_NAME,
     type = "website",
   } = input;
+  const image = input.image ?? getDefaultOgImageUrl();
   const ogLocale = locale.replace("-", "_");
+  const alt = imageAlt ?? `${siteName} — ${description}`;
   const tags: MetaDescriptor[] = [
     { title },
     { name: "description", content: description },
@@ -159,14 +170,22 @@ export function buildSeoMeta(input: SeoMetaInput): MetaDescriptor[] {
     { property: "og:description", content: description },
     { property: "og:url", content: canonical },
     { property: "og:locale", content: ogLocale },
+    { property: "og:image", content: image },
+    { property: "og:image:secure_url", content: image },
+    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:width", content: String(OG_IMAGE_WIDTH) },
+    { property: "og:image:height", content: String(OG_IMAGE_HEIGHT) },
+    { property: "og:image:alt", content: alt },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
+    { name: "twitter:image", content: image },
+    { name: "twitter:image:alt", content: alt },
   ];
-  for (const alt of localeAlternates) {
+  for (const altLocale of localeAlternates) {
     tags.push({
       property: "og:locale:alternate",
-      content: alt.replace("-", "_"),
+      content: altLocale.replace("-", "_"),
     });
   }
   for (const link of hreflang) {
@@ -177,18 +196,41 @@ export function buildSeoMeta(input: SeoMetaInput): MetaDescriptor[] {
       hrefLang: link.hrefLang,
     });
   }
-  if (image) {
-    const alt = imageAlt ?? `${siteName} — ${description}`;
-    tags.push(
-      { property: "og:image", content: image },
-      { property: "og:image:width", content: String(OG_IMAGE_WIDTH) },
-      { property: "og:image:height", content: String(OG_IMAGE_HEIGHT) },
-      { property: "og:image:alt", content: alt },
-      { name: "twitter:image", content: image },
-      { name: "twitter:image:alt", content: alt }
-    );
+  if (input.robots) {
+    tags.push({ name: "robots", content: input.robots });
+  }
+  for (const obj of input.structuredData ?? []) {
+    tags.push({ "script:ld+json": obj });
   }
   return tags;
+}
+
+/**
+ * Route `meta` helper: map loader SEO fields (plus optional robots) to tags.
+ */
+export function seoMetaFromLoader(
+  data: unknown,
+  options: {
+    defaults?: Partial<SeoLoaderData>;
+    type?: "website" | "article";
+    robots?: string;
+    imageAlt?: string;
+  } = {}
+): MetaDescriptor[] {
+  const seo = getSeoFromLoader(data, options.defaults);
+  return buildSeoMeta({
+    title: seo.title,
+    description: seo.description || seo.title,
+    canonical: seo.canonical,
+    image: seo.image,
+    imageAlt: options.imageAlt,
+    locale: seo.locale,
+    localeAlternates: seo.localeAlternates ?? [],
+    hreflang: seo.hreflang ?? [],
+    type: options.type,
+    structuredData: seo.structuredData,
+    robots: options.robots,
+  });
 }
 
 function authorPerson(): Record<string, unknown> {
@@ -198,6 +240,8 @@ function authorPerson(): Record<string, unknown> {
     sameAs: [SITE_AUTHOR.linkedIn, SITE_AUTHOR.github],
   };
 }
+
+const SCHEMA_ORG_CONTEXT = "https://schema.org";
 
 /**
  * Schema.org WebSite — for home / site-level.
@@ -214,6 +258,7 @@ export function buildJsonLdWebSite(
     name,
     description,
     url: origin,
+    image: getDefaultOgImageUrl(origin),
     author: authorPerson(),
     potentialAction: {
       "@type": "SearchAction",
@@ -229,7 +274,8 @@ export function buildJsonLdWebSite(
 }
 
 /**
- * Schema.org WebApplication — product-level structured data for the portal.
+ * Schema.org WebApplication + SoftwareApplication — product-level structured data.
+ * No aggregateRating, review, or invented metrics.
  */
 export function buildJsonLdWebApplication(
   origin: string,
@@ -239,21 +285,18 @@ export function buildJsonLdWebApplication(
 ): Record<string, unknown> {
   const app: Record<string, unknown> = {
     "@context": SCHEMA_ORG_CONTEXT,
-    "@type": "WebApplication",
+    "@type": ["WebApplication", "SoftwareApplication"],
     name,
     description,
     url: origin,
+    image: getDefaultOgImageUrl(origin),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
+    isAccessibleForFree: true,
     author: authorPerson(),
   };
   if (options?.inLanguage) app.inLanguage = options.inLanguage;
   return app;
-}
-
-/** Absolute Open Graph image URL for the current deployment origin. */
-export function getDefaultOgImageUrl(origin: string): string {
-  return new URL("/og-image.png", `${origin}/`).toString();
 }
 
 /**
@@ -296,9 +339,27 @@ export function buildJsonLdBreadcrumbList(
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${origin}${item.path}`.replace(/\/+/g, "/"),
+      item: new URL(item.path, `${origin}/`).toString(),
     })),
   };
+}
+
+export function pageStructuredData(args: {
+  canonical: string;
+  title: string;
+  description: string;
+  locale: string;
+  breadcrumbs: Array<{ name: string; path: string }>;
+}): Record<string, unknown>[] {
+  const inLanguage = args.locale.includes("_")
+    ? args.locale.replace("_", "-")
+    : args.locale;
+  return [
+    buildJsonLdWebPage(args.canonical, args.title, args.description, {
+      inLanguage,
+    }),
+    buildJsonLdBreadcrumbList(getSiteOrigin(), args.breadcrumbs),
+  ];
 }
 
 /**

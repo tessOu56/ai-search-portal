@@ -25,7 +25,7 @@ import { getLocale } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { isEnglishMarketingPath } from "~/shared/locale-path";
 import { redirectChineseMarketingPathWhenEnglish } from "~/shared/locale-redirect.server";
-import { buildSeoMeta, getSeoFromLoader } from "~/shared/seo";
+import { seoMetaFromLoader } from "~/shared/seo";
 import { SITE_NAME } from "~/shared/site-brand";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
 import { localizedAssetName } from "~/shared/utils/localized-asset-name";
@@ -113,24 +113,11 @@ async function loadHome(request: Request, context: unknown) {
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  const metaTags = buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    image: seo.image,
-    imageAlt: `${SITE_NAME} — ${seo.description}`,
-    locale: seo.locale,
-    localeAlternates: seo.localeAlternates ?? [],
-    hreflang: seo.hreflang ?? [],
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
     type: "website",
+    imageAlt: `${SITE_NAME} product overview`,
   });
-  const jsonLdTags = seo.structuredData.map((obj) => ({
-    "script:ld+json": obj,
-  }));
-  return [...metaTags, ...jsonLdTags];
-};
 
 function Atmosphere() {
   return (

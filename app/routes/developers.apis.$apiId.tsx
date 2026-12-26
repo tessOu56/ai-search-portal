@@ -17,24 +17,49 @@ import {
   getDeveloperApi,
   listDeveloperApis,
 } from "~/features/developers/developer-apis.server";
+import {
+  getCanonicalUrl,
+  pageStructuredData,
+  seoMetaFromLoader,
+} from "~/shared/seo";
+import { SITE_NAME } from "~/shared/site-brand";
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => [
-  { title: data?.api ? `${data.api.name} · Developer Hub` : "Developer Hub" },
-  {
-    name: "description",
-    content: data?.api?.description ?? "API explorer (sandbox)",
-  },
-];
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, {
+    defaults: {
+      title: `Developer Hub · ${SITE_NAME}`,
+      description: "API explorer (sandbox)",
+    },
+    type: "website",
+  });
 
-export function loader({ params }: LoaderFunctionArgs) {
+export function loader({ request, params }: LoaderFunctionArgs) {
   const apiId = params.apiId ?? "";
   const api = getDeveloperApi(apiId);
   if (!api) {
     throw new Response("Not Found", { status: 404 });
   }
+  const canonical = getCanonicalUrl(request);
+  const title = `${api.name} · Developer Hub`;
+  const description = api.description;
   return {
     api,
     allApis: listDeveloperApis(),
+    title,
+    description,
+    canonical,
+    locale: "en_US",
+    structuredData: pageStructuredData({
+      canonical,
+      title,
+      description,
+      locale: "en",
+      breadcrumbs: [
+        { name: SITE_NAME, path: "/" },
+        { name: "Developer Hub", path: "/developers" },
+        { name: api.name, path: `/developers/apis/${api.id}` },
+      ],
+    }),
   };
 }
 

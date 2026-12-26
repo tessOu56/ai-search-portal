@@ -66,6 +66,58 @@ export function listPublicIndexPages(): PublicIndexPage[] {
       descriptionZh: "篩選 API 與資料表，再開資產申請權限。",
     },
     {
+      path: "/catalog-search/dictionary",
+      title: "Catalog dictionary",
+      titleZh: "目錄字典",
+      description:
+        "Virtualized dictionary list for catalog scroll performance.",
+      descriptionZh: "虛擬化字典列表，示範目錄大量列捲動效能。",
+    },
+    {
+      path: "/insights",
+      title: "Insights (demo)",
+      titleZh: "洞察（示範）",
+      description: "Chart view of catalog mix and search trend (demo).",
+      descriptionZh: "以圖表檢視 catalog 分布與搜尋趨勢（示範）。",
+    },
+    {
+      path: "/vitals",
+      title: "Web Vitals",
+      titleZh: "Web Vitals",
+      description:
+        "Session LCP / INP / CLS captured in this browser — no backend required.",
+      descriptionZh: "此瀏覽器工作階段的 LCP / INP / CLS，不需後端。",
+    },
+    {
+      path: "/items",
+      title: "Demo catalog: items",
+      titleZh: "示範目錄：項目",
+      description: "Read-only seeded catalog records.",
+      descriptionZh: "唯讀的種子目錄紀錄。",
+    },
+    {
+      path: "/dishes",
+      title: "Demo catalog: dishes",
+      titleZh: "示範目錄：菜餚",
+      description: "Read-only dish catalog used in the food-domain demo.",
+      descriptionZh: "食物領域示範用的唯讀菜餚目錄。",
+    },
+    {
+      path: "/recipes",
+      title: "Demo catalog: recipes",
+      titleZh: "示範目錄：食譜",
+      description: "Read-only recipe catalog used in the food-domain demo.",
+      descriptionZh: "食物領域示範用的唯讀食譜目錄。",
+    },
+    {
+      path: "/case-study/search-timeout",
+      title: "Case study · Search timeout",
+      titleZh: "案例：搜尋逾時",
+      description:
+        "Cross-layer debugging narrative for catalog search timeouts.",
+      descriptionZh: "目錄搜尋逾時的跨層除錯敘事。",
+    },
+    {
       path: "/metadata",
       title: "Data assets",
       titleZh: "資料資產",

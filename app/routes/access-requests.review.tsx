@@ -37,7 +37,7 @@ import {
 import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
 import { t } from "~/shared/i18n/server";
-import { buildSeoMeta, getCanonicalUrl, getSeoFromLoader } from "~/shared/seo";
+import { getCanonicalUrl, seoMetaFromLoader } from "~/shared/seo";
 
 const ACCESS_REVIEW_TITLE_KEY = "nav.access-review";
 const ACCESS_REVIEW_DESCRIPTION_KEY = "access-review.page.description";
@@ -109,16 +109,8 @@ async function loadReviewQueue(request: Request, context: unknown) {
   });
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  return buildSeoMeta({
-    title: seo.title,
-    description: seo.description,
-    canonical: seo.canonical,
-    locale: seo.locale,
-    type: "website",
-  });
-};
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "website", robots: "noindex, nofollow" });
 
 function reviewFail(text: string, status: number) {
   return data({ ok: false as const, text }, { status });

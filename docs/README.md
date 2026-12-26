@@ -76,3 +76,4 @@
 - **audit-report.md** — 專案盤查報告（依 code-review-spec 與現況盤查結果與待改進項） 【report／3】
 - **perf-report.md** — CWV lab numbers
 - **a11y-report.md** — axe gate
+- [seo-aeo-standard](seo-aeo-standard.md) — 2026 SEO + AEO checklist, SSR meta, OG image, JSON-LD, robots/sitemap/llms.txt, verification 【spec／1】

@@ -48,16 +48,18 @@ import {
   metadataAccessRequestSchema,
 } from "~/shared/contracts";
 import type { ClassificationTier } from "~/shared/governance/query-scope";
-import { getLocale } from "~/shared/i18n";
+import { getLocale, getTranslations } from "~/shared/i18n";
 import { useI18n } from "~/shared/i18n/context";
+import { t } from "~/shared/i18n/server";
 import { resolveHttpRequestId } from "~/shared/observability/request-id.server";
 import {
+  buildJsonLdBreadcrumbList,
   buildJsonLdDataset,
   buildJsonLdFaqPage,
-  buildSeoMeta,
   getCanonicalUrl,
+  getDefaultOgImageUrl,
   getOrigin,
-  getSeoFromLoader,
+  seoMetaFromLoader,
 } from "~/shared/seo";
 import { getRouteErrorDisplay } from "~/shared/utils/errors";
 import { localizedAssetName } from "~/shared/utils/localized-asset-name";
@@ -162,6 +164,7 @@ async function loadMetadataAsset(
   const stored = getMetadataAsset(assetId, packId);
   if (!stored) throw new Response("Asset not found", { status: 404 });
   const locale = await getLocale(request);
+  const translations = getTranslations(locale);
   const asset = {
     ...stored,
     name: localizedAssetName(stored, locale),
@@ -334,6 +337,11 @@ async function loadMetadataAsset(
       isAccessibleForFree: asset.classification === "public",
     }),
     buildJsonLdFaqPage(canonical, faqItems),
+    buildJsonLdBreadcrumbList(origin, [
+      { name: t(translations, "app.title"), path: "/" },
+      { name: t(translations, "metadata.page.title"), path: "/metadata" },
+      { name: asset.name, path: `/metadata/${asset.id}` },
+    ]),
   ];
 
   return data({
@@ -351,26 +359,14 @@ async function loadMetadataAsset(
     title,
     description,
     canonical,
-    image: `${origin}/og-image.png`,
+    image: getDefaultOgImageUrl(origin),
     locale: "zh_TW",
     structuredData,
   });
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
-  const seo = getSeoFromLoader(data);
-  return [
-    ...buildSeoMeta({
-      title: seo.title,
-      description: seo.description,
-      canonical: seo.canonical,
-      image: seo.image,
-      locale: seo.locale,
-      type: "article",
-    }),
-    ...seo.structuredData.map((obj) => ({ "script:ld+json": obj })),
-  ];
-};
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  seoMetaFromLoader(data, { type: "article" });
 
 function actionError(request: Request, message: string, httpStatus: number) {
   return data(
