@@ -15,7 +15,7 @@
     "@ai-search-portal/contracts": "workspace:*",
     "@ai-search-portal/governance-domain": "workspace:*",
     "@hono/node-server": "^2.0.0",
-    "hono": "^4.13.7"
+    "hono": "^4.13.28"
   },
 
   "devDependencies": {
