@@ -31,7 +31,7 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.0: 7.1.1
   lighthouse>ws: 7.5.14
   ws@>=8.0.0 <8.23.0: 8.23.0
-  ws@>=7.0.0 <7.5.14: 7.5.14
+  ws@>=7.0.0 <7.5.14: 7.5.16
 
 importers:
 
@@ -5982,6 +5982,7 @@ packages:
 
   openapi-typescript@7.6.1:
     resolution: {integrity: sha512-F7RXEeo/heF3O9lOXo2bNjCOtfp7u+D6W3a3VNEH2xE6v+fxLtn5nq0uvUcA1F5aT+CMhNeC5Uqtg5tlXFX/ag==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
