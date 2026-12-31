@@ -30,7 +30,7 @@ overrides:
   zod: ^4.6.6
   cross-spawn@>=7.0.0 <7.1.0: 7.1.1
   lighthouse>ws: 7.5.14
-  ws@>=8.0.0 <8.23.0: 8.23.0
+  ws@>=8.0.0 <8.23.0: 8.23.4
   ws@>=7.0.0 <7.5.14: 7.5.14
 
 importers:
@@ -5982,6 +5982,7 @@ packages:
 
   openapi-typescript@7.6.1:
     resolution: {integrity: sha512-F7RXEeo/heF3O9lOXo2bNjCOtfp7u+D6W3a3VNEH2xE6v+fxLtn5nq0uvUcA1F5aT+CMhNeC5Uqtg5tlXFX/ag==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
@@ -7503,8 +7504,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -8100,7 +8101,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       vite: 8.4.4(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       wrangler: 4.168.0(@types/node@24.19.2)(vitest@4.1.12)
-      ws: 8.23.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - '@types/node'
       - bufferutil
@@ -10498,7 +10499,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@1.8.2))(msw@2.15.0(@types/node@24.19.2)(typescript@6.0.3))(vite@8.4.4(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      ws: 8.23.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -13011,7 +13012,7 @@ snapshots:
       sharp: 0.35.5(@types/node@24.19.2)
       undici: 7.30.2
       workerd: 1.20261123.1
-      ws: 8.23.0
+      ws: 8.23.4
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -13583,7 +13584,7 @@ snapshots:
       devtools-protocol: 0.0.1696802
       typed-query-selector: 2.12.3
       webdriver-bidi-protocol: 1.0.1
-      ws: 8.23.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -14893,7 +14894,7 @@ snapshots:
 
   ws@7.5.14: {}
 
-  ws@8.23.0: {}
+  ws@8.23.4: {}
 
   xdg-basedir@5.1.0: {}
 
