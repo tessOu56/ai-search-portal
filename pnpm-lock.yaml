@@ -313,7 +313,7 @@ importers:
         version: link:../packages/governance-domain
       '@hono/node-server':
         specifier: ^2.0.0
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.13(hono@4.13.16)
       hono:
         specifier: ^4.13.7
         version: 4.13.16
@@ -405,7 +405,7 @@ importers:
         version: link:../../packages/shared-contracts
       '@hono/node-server':
         specifier: ^2.0.0
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.13(hono@4.13.16)
       hono:
         specifier: ^4.13.7
         version: 4.13.16
@@ -1483,8 +1483,8 @@ packages:
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
 
-  '@hono/node-server@2.1.6':
-    resolution: {integrity: sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -5982,6 +5982,7 @@ packages:
 
   openapi-typescript@7.6.1:
     resolution: {integrity: sha512-F7RXEeo/heF3O9lOXo2bNjCOtfp7u+D6W3a3VNEH2xE6v+fxLtn5nq0uvUcA1F5aT+CMhNeC5Uqtg5tlXFX/ag==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
@@ -8644,7 +8645,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@hono/node-server@2.1.6(hono@4.13.16)':
+  '@hono/node-server@2.1.13(hono@4.13.16)':
     dependencies:
       hono: 4.13.16
 
