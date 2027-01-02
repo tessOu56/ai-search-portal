@@ -33,6 +33,29 @@ describe("Plinth productId deep link", () => {
     expect(row?.shopHref).toMatch(/\/works\/prod-phy-18/);
   });
 
+  it("uses the English product title on the English catalog", () => {
+    const deepLink = resolvePlinthProductDeepLink(
+      PACK,
+      PLINTH_PRODUCT_DEEPLINK_ACCEPTANCE_ID,
+      { source: "plinth" }
+    );
+    expect(deepLink.status).toBe("resolved");
+    if (deepLink.status !== "resolved") return;
+    const model = getCatalogSearchViewModel("", {
+      packId: PACK,
+      scopePublic: true,
+      scopeClassifications: ["public"],
+      productId: PLINTH_PRODUCT_DEEPLINK_ACCEPTANCE_ID,
+      plinthSource: "plinth",
+      locale: "en",
+    });
+    const row = model.results.find(
+      (r) => r.id === `plinth-${PLINTH_PRODUCT_DEEPLINK_ACCEPTANCE_ID}`
+    );
+    expect(row?.name).toBe(deepLink.product.titleEn);
+    expect(row?.description).toBe(deepLink.product.summaryEn);
+  });
+
   it("marks unknown product ids as unsynced (not generic no-match)", () => {
     const model = getCatalogSearchViewModel("", {
       packId: PACK,

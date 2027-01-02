@@ -6,9 +6,12 @@ import { searchPackPlinthProducts } from "~/shared/services/plinth-products.serv
 import {
   getCatalogSearchPlaceholder,
   getCatalogSearchViewModel,
+  withEnterpriseCatalogState,
 } from "./catalog-search.server";
 
 const METALCRAFT_PACK = "metalcraft-studio";
+const ORDERS_TABLE_ID = "tbl-orders";
+const FACT_ORDERS_QUERY = "fact_orders";
 const METALCRAFT_PLINTH_COUNT = loadPackPlinthProducts(
   METALCRAFT_PACK,
   process.cwd()
@@ -36,6 +39,17 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
       intent: "ai-fallback",
     });
     expect(model.intent).toBe("ai-fallback");
+  });
+
+  it("keeps AI fallback intent on metadata detail links", () => {
+    const model = getCatalogSearchViewModel("orders", {
+      intent: "ai-fallback",
+      packId: METALCRAFT_PACK,
+    });
+    const href = model.results.find((row) =>
+      row.detailHref?.includes("/metadata/")
+    )?.detailHref;
+    expect(href).toContain("catIntent=ai-fallback");
   });
 
   it("attaches labelled synthetic samples to the daily-orders aggregate row", () => {
@@ -69,6 +83,101 @@ describe("getCatalogSearchViewModel (hybrid metadata bridge)", () => {
       (row) => row.id === "agg-daily-orders-summary"
     );
     expect(aggregate?.name).toBe("Daily Orders Summary");
+  });
+
+  it("uses English Plinth titles and summaries on the English catalog", () => {
+    const model = getCatalogSearchViewModel("925", {
+      packId: METALCRAFT_PACK,
+      scopeClassifications: ["public"],
+      scopePublic: true,
+      locale: "en",
+    });
+    const plinth = model.results.filter((row) => row.source === "plinth");
+    expect(plinth.length).toBeGreaterThan(0);
+    const han = /\p{Script=Han}/u;
+    for (const row of plinth) {
+      expect(row.name).not.toMatch(han);
+      expect(row.description).not.toMatch(han);
+    }
+  });
+
+  it("returns only the exact restricted export API on the catalog UI path", () => {
+    const query = "POST /api/v2/customers/export";
+    const signedIn = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(query, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public", "internal", "PII", "confidential"],
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public", "internal", "PII", "confidential"],
+      }
+    );
+    expect(signedIn.results.map((row) => row.id)).toEqual([
+      "api-customer-export",
+    ]);
+    expect(signedIn.results.some((row) => row.name.startsWith("GET "))).toBe(
+      false
+    );
+
+    const loggedOut = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(query, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+        scopePublic: true,
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }
+    );
+    expect(loggedOut.results).toEqual([]);
+    expect(loggedOut.results.some((row) => row.name.startsWith("GET "))).toBe(
+      false
+    );
+    expect(loggedOut.enterpriseCatalogState).toMatchObject({
+      kind: "access_restricted",
+      asset: { id: "api-customer-export" },
+    });
+  });
+
+  it("keeps exact fact_orders out of anonymous results so the restricted verdict can show", () => {
+    const loggedOut = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(FACT_ORDERS_QUERY, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }
+    );
+    expect(loggedOut.results.map((row) => row.id)).not.toContain(
+      ORDERS_TABLE_ID
+    );
+    expect(loggedOut.enterpriseCatalogState).toMatchObject({
+      kind: "access_restricted",
+      asset: { id: ORDERS_TABLE_ID },
+    });
+
+    const publicScope = withEnterpriseCatalogState(
+      getCatalogSearchViewModel(FACT_ORDERS_QUERY, {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+        scopePublic: true,
+      }),
+      {
+        packId: METALCRAFT_PACK,
+        scopeClassifications: ["public"],
+      }
+    );
+    expect(publicScope.results.map((row) => row.id)).not.toContain(
+      ORDERS_TABLE_ID
+    );
+    expect(publicScope.enterpriseCatalogState).toMatchObject({
+      kind: "product_scope_no_live_warehouse",
+      catalogAssetId: ORDERS_TABLE_ID,
+    });
   });
 
   it("does not treat a gibberish daily-orders query as an aggregate hit", () => {
@@ -202,7 +311,7 @@ describe("getCatalogSearchViewModel (facets and paging)", () => {
           row.detailHref?.includes("api-orders-status-public")
       )
     ).toBe(true);
-    expect(model.results.some((row) => row.id === "tbl-orders")).toBe(false);
+    expect(model.results.some((row) => row.id === ORDERS_TABLE_ID)).toBe(false);
   });
 
   it("pages hybrid results past page 1", () => {

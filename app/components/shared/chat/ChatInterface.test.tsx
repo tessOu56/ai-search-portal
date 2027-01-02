@@ -279,6 +279,17 @@ describe("ChatInterface SSE lifecycle", () => {
       expect(screen.getByTestId("chat-ai-unavailable")).toBeInTheDocument();
     });
     expect(screen.getByTestId("ai-fallback-takeover")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("chat-composer-ai-unavailable")
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("chat-composer-catalog-search")).toHaveAttribute(
+      "href",
+      expect.stringContaining("/catalog-search?")
+    );
+    expect(screen.getByTestId("chat-composer-catalog-search")).toHaveAttribute(
+      "href",
+      expect.stringContaining("intent=ai-fallback")
+    );
     expect(screen.queryByText("chat.error.connection")).toBeNull();
     expect(screen.queryByTestId("chat-login-required")).toBeNull();
     expect(FakeEventSource.instances).toHaveLength(0);

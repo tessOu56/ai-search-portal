@@ -20,6 +20,10 @@ const config: StorybookConfig = {
         !name.includes("sentry")
       );
     });
+    config.resolve ??= {};
+    config.resolve.dedupe = [
+      ...new Set([...(config.resolve.dedupe ?? []), "react", "react-dom"]),
+    ];
     return config;
   },
 };

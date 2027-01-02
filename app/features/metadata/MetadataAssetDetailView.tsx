@@ -202,6 +202,7 @@ function AccessContextForm({
   const catPage = searchParams.get("catPage");
   const catTask = searchParams.get("catTask");
   const catAudience = searchParams.get("catAudience");
+  const catIntent = searchParams.get("catIntent");
 
   function submitContext() {
     if (formRef.current) void submit(formRef.current, { method: "get" });
@@ -248,6 +249,9 @@ function AccessContextForm({
           ) : null}
           {catAudience ? (
             <input type="hidden" name="catAudience" value={catAudience} />
+          ) : null}
+          {catIntent ? (
+            <input type="hidden" name="catIntent" value={catIntent} />
           ) : null}
           <FormField
             id="access-context-purpose"

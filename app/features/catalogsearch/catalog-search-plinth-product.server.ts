@@ -1,5 +1,6 @@
 import type { PlinthProductMirrorContract } from "@ai-search-portal/contracts";
 
+import type { Locale } from "~/shared/i18n";
 import { getPlinthProductById } from "~/shared/services/plinth-products.server";
 import { resolvePlinthStorefrontWorksUrl } from "~/shared/services/plinth-storefront-url.server";
 
@@ -48,14 +49,26 @@ export function resolvePlinthProductDeepLink(
   };
 }
 
+export function localizedPlinthCopy(
+  product: PlinthProductMirrorContract,
+  locale: Locale
+): { title: string; summary: string } {
+  if (locale === "en") {
+    return { title: product.titleEn, summary: product.summaryEn };
+  }
+  return { title: product.titleZh, summary: product.summaryZh };
+}
+
 export function mapPlinthProductToCatalogRow(
   packId: string,
-  product: PlinthProductMirrorContract
+  product: PlinthProductMirrorContract,
+  locale: Locale = "zh-TW"
 ): CatalogApiRow {
+  const copy = localizedPlinthCopy(product, locale);
   return {
     id: `plinth-${product.id}`,
-    name: product.titleZh,
-    description: product.summaryZh,
+    name: copy.title,
+    description: copy.summary,
     itemType: "product",
     source: "plinth" as const,
     shopHref: resolvePlinthStorefrontWorksUrl(product),

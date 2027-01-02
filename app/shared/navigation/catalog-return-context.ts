@@ -10,11 +10,12 @@ export const CATALOG_RETURN_QUERY_KEYS = {
   page: "catPage",
   task: "catTask",
   audience: "catAudience",
+  intent: "catIntent",
 } as const;
 
 export type CatalogReturnContext = Pick<
   CatalogSearchUrlParams,
-  "q" | "type" | "pack" | "scope" | "task" | "audience"
+  "q" | "type" | "pack" | "scope" | "task" | "audience" | "intent"
 > & { page?: number };
 
 export function catalogReturnContextToSearchParams(
@@ -34,6 +35,7 @@ export function catalogReturnContextToSearchParams(
   if (ctx.audience && ctx.audience !== "internal-ops") {
     sp.set(CATALOG_RETURN_QUERY_KEYS.audience, ctx.audience);
   }
+  if (ctx.intent) sp.set(CATALOG_RETURN_QUERY_KEYS.intent, ctx.intent);
   return sp;
 }
 
@@ -42,31 +44,39 @@ function parseReturnPage(pageRaw: string | null): number | undefined {
   return page && page > 1 ? page : undefined;
 }
 
+function parseReturnAudience(
+  raw: string | null
+): CatalogReturnContext["audience"] {
+  return raw === "external-partners" ? "external-partners" : undefined;
+}
+
+function parseReturnIntent(raw: string | null): CatalogReturnContext["intent"] {
+  return raw === "ai-fallback" || raw === "manual" ? raw : undefined;
+}
+
 export function readCatalogReturnContext(
   searchParams: URLSearchParams
 ): CatalogReturnContext | null {
-  const q = searchParams.get(CATALOG_RETURN_QUERY_KEYS.q);
-  const type = searchParams.get(CATALOG_RETURN_QUERY_KEYS.type);
-  const scopeRaw = searchParams.get(CATALOG_RETURN_QUERY_KEYS.scope);
-  const pack = searchParams.get(CATALOG_RETURN_QUERY_KEYS.pack);
-  const pageRaw = searchParams.get(CATALOG_RETURN_QUERY_KEYS.page);
-  const task = searchParams.get(CATALOG_RETURN_QUERY_KEYS.task);
-  const audienceRaw = searchParams.get(CATALOG_RETURN_QUERY_KEYS.audience);
-  if (!q && !type && !scopeRaw && !pack && !pageRaw && !task && !audienceRaw) {
-    return null;
-  }
-  const audience =
-    audienceRaw === "external-partners"
-      ? ("external-partners" as const)
-      : undefined;
+  const raw = {
+    q: searchParams.get(CATALOG_RETURN_QUERY_KEYS.q),
+    type: searchParams.get(CATALOG_RETURN_QUERY_KEYS.type),
+    scope: searchParams.get(CATALOG_RETURN_QUERY_KEYS.scope),
+    pack: searchParams.get(CATALOG_RETURN_QUERY_KEYS.pack),
+    page: searchParams.get(CATALOG_RETURN_QUERY_KEYS.page),
+    task: searchParams.get(CATALOG_RETURN_QUERY_KEYS.task),
+    audience: searchParams.get(CATALOG_RETURN_QUERY_KEYS.audience),
+    intent: searchParams.get(CATALOG_RETURN_QUERY_KEYS.intent),
+  };
+  if (Object.values(raw).every((value) => !value)) return null;
   return {
-    q: q ?? undefined,
-    type: type ?? undefined,
-    pack: pack ?? undefined,
-    scope: scopeRaw === "public" ? "public" : undefined,
-    page: parseReturnPage(pageRaw),
-    task: task ?? undefined,
-    audience,
+    q: raw.q ?? undefined,
+    type: raw.type ?? undefined,
+    pack: raw.pack ?? undefined,
+    scope: raw.scope === "public" ? "public" : undefined,
+    page: parseReturnPage(raw.page),
+    task: raw.task ?? undefined,
+    audience: parseReturnAudience(raw.audience),
+    intent: parseReturnIntent(raw.intent),
   };
 }
 
@@ -84,6 +94,7 @@ export function buildReturnToCatalogHref(
       page: ctx.page,
       task: ctx.task,
       audience: ctx.audience,
+      intent: ctx.intent,
     });
   }
   if (fallbackPack) {
@@ -106,6 +117,7 @@ export function appendCatalogReturnToMetadataHref(
     page: catalog.page,
     task: catalog.task,
     audience: catalog.audience,
+    intent: catalog.intent,
   });
   for (const [key, value] of returnSp.entries()) {
     sp.set(key, value);
@@ -130,6 +142,7 @@ export function buildMetadataDetailHrefFromCatalog(
     page: catalog.page,
     task: catalog.task,
     audience: catalog.audience,
+    intent: catalog.intent,
   });
   for (const [key, value] of returnSp.entries()) {
     sp.set(key, value);

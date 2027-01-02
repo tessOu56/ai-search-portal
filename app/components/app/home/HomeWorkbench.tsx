@@ -35,7 +35,7 @@ function tourSteps(query: string) {
     },
     {
       key: "home.tour.step3",
-      href: `/metadata/api-orders-status-public?pack=${METALCRAFT_PACK}&catQ=${catQ}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
+      href: `/metadata/tbl-customer-profile?pack=${METALCRAFT_PACK}&catQ=${catQ}&catPack=${METALCRAFT_PACK}&catTask=daily-orders`,
     },
   ] as const;
 }
@@ -64,7 +64,7 @@ export function HomeWorkbench({
 
   return (
     <aside
-      className="w-full rounded-[var(--radius)] border border-border bg-card p-space-32"
+      className="size-full rounded-[var(--radius)] border border-border bg-card p-space-32"
       data-testid="home-workbench"
       aria-label={t("home.workbench.title")}
     >

@@ -11,6 +11,10 @@ import {
   loginPath,
 } from "~/shared/api/paths";
 import { useI18n } from "~/shared/i18n/context";
+import {
+  getBuildIdentity,
+  shortCommitSha,
+} from "~/shared/runtime/build-identity";
 import { SITE_AUTHOR } from "~/shared/site-brand";
 
 type RootData = {
@@ -18,11 +22,21 @@ type RootData = {
   version: string;
   demoLoginEnabled?: boolean;
   sessionAuthRole?: "requester" | "reviewer" | "admin" | null;
+  commitSha?: string;
+  deploySurface?: "test" | "production";
 };
 
 type WorkspaceFooterProps = {
   agentMode?: "live_llm" | "offline_fixture";
 };
+
+function footerBuildIdentity(root: RootData | undefined) {
+  const baked = getBuildIdentity();
+  return {
+    commitSha: root?.commitSha ?? baked.commitSha,
+    surface: root?.deploySurface ?? baked.surface,
+  };
+}
 
 export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
   const { t } = useI18n();
@@ -41,6 +55,8 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
       : agentMode
         ? t("chat.badge.offline_fixture")
         : null;
+  const buildIdentity = footerBuildIdentity(root);
+  const surfaceLabel = t(`footer.surface.${buildIdentity.surface}`);
 
   return (
     <footer className="border-t border-border py-space-16" role="contentinfo">
@@ -137,6 +153,15 @@ export function WorkspaceFooter({ agentMode }: WorkspaceFooterProps) {
           )
         ) : null}
         {modeLabel ? <p title={t("chat.badge.sse")}>{modeLabel}</p> : null}
+        <p
+          className="font-mono text-type-12 text-muted-foreground"
+          data-testid="build-identity"
+        >
+          {t("footer.build_identity", {
+            sha: shortCommitSha(buildIdentity.commitSha),
+            surface: surfaceLabel,
+          })}
+        </p>
         <Form
           ref={localeFormRef}
           method="post"

@@ -1,11 +1,13 @@
 name: Deploy to Vercel
 
 on:
-  # main 的 CI 成功後可更新 Vercel production alias；產品正式站由 Cloudflare workflow 從 main 部署
+  # `preview` CI 成功後更新 Vercel Production alias（穩定測試 URL）。
+  # `features/*` 由 Vercel Git 連線自動部署為 Preview（內部測試 URL）。
+  # `main` 不走此 workflow，正式站由 Cloudflare Workers 部署。
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main]
+    branches: [preview]
   workflow_dispatch:
     inputs:
       environment:
@@ -19,7 +21,7 @@ on:
       target_ref:
         description: "Git ref to deploy (branch/tag/sha)"
         required: false
-        default: main
+        default: preview
         type: string
 
 permissions:
@@ -38,19 +40,19 @@ jobs:
     timeout-minutes: 15
     environment: ${{ github.event_name == 'workflow_run' && 'production' || inputs.environment }}
     env:
-      # CI 成功後的 workflow_run → production；workflow_dispatch → 依 inputs
+      # CI 成功後的 workflow_run → production alias（穩定測試 URL）；workflow_dispatch → 依 inputs
       DEPLOY_ENV: ${{ github.event_name == 'workflow_run' && 'production' || inputs.environment }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
-      - name: Production deploys only from main
+      - name: Production alias deploys only from preview
         if: env.DEPLOY_ENV == 'production'
         shell: bash
         run: |
-          ref="${{ github.event_name == 'workflow_run' && 'main' || inputs.target_ref }}"
-          if [ "$ref" != "main" ]; then
-            echo "::error::Vercel production alias deploys only from main. Got: $ref"
+          ref="${{ github.event_name == 'workflow_run' && 'preview' || inputs.target_ref }}"
+          if [ "$ref" != "preview" ]; then
+            echo "::error::Vercel test alias deploys only from preview. Got: $ref"
             exit 1
           fi
 
@@ -93,6 +95,8 @@ jobs:
         run: npx --yes vercel@54.19.0 pull --yes --environment=${{ env.DEPLOY_ENV }} --token=${{ env.VERCEL_TOKEN }}
 
       - name: Build Vercel output
+        env:
+          COMMIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         run: npx --yes vercel@54.19.0 build --token=${{ env.VERCEL_TOKEN }}
 
       - name: Verify React Router server output
@@ -106,7 +110,7 @@ jobs:
           URL="$(npx --yes vercel@54.19.0 deploy --prebuilt --token=${{ env.VERCEL_TOKEN }})"
           echo "preview_url=$URL" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy production
+      - name: Deploy production alias (stable test URL)
         if: ${{ env.DEPLOY_ENV == 'production' }}
         id: deploy_production
         shell: bash
@@ -129,15 +133,12 @@ jobs:
             exit 1
           fi
           node scripts/prod-smoke.mjs "$URL"
-          if [ "${{ env.DEPLOY_ENV }}" = "production" ]; then
-            node scripts/prod-smoke.mjs --strict "https://ai.tess-portfolio.workers.dev"
-          fi
 
       - name: Write deployment summary
         shell: bash
         run: |
           echo "## Vercel Deploy" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Environment: ${{ env.DEPLOY_ENV }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Environment: ${{ env.DEPLOY_ENV }} (stable test alias when production)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.target_ref }}" >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ env.DEPLOY_ENV }}" = "preview" ]; then
             echo "- URL: ${{ steps.deploy_preview.outputs.preview_url }}" >> "$GITHUB_STEP_SUMMARY"

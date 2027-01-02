@@ -6,15 +6,15 @@
 
 ## 分支與 PR
 
-- **主分支**：`main`。正式站只從 `main` 部署到 [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)。
-- **測試**：所有變動先上功能分支的 Vercel **preview**。preview 是測試站，不是正式站。
-- **功能開發**：自 `main` 開 `feature/xxx` 或 `fix/xxx`，完成後開 PR。
-- **更新 main**：preview 檢驗通過後，才從該 preview 對應的變更合回 `main`。CI 必須全綠；preview smoke 若因登入牆全部 SKIP，不算檢驗通過。建議至少一人 Review 後再合併。
+- **主分支**：`main`。正式站只從 `main` 部署到 [https://ai.tess-portfolio.workers.dev](https://ai.tess-portfolio.workers.dev)。推 `main` 不更新 Vercel。
+- **外部測試**：`preview`。合進後更新 Vercel Production alias `https://ai-search-portal.vercel.app`（穩定測試站）。
+- **內部測試**：`features/<short-name>`。該分支的 Vercel **Preview** URL 是內部測試站。PR base 是 `preview`，不是 `main`。
+- **更新 main**：`features/*` → `preview`（外部測試通過）→ `main`。CI 必須全綠；Vercel smoke 若因登入牆全部 SKIP，不算檢驗通過。
 - 部署對照見 [deployment](deployment.md)。
 
 ## CI 檢查（GitHub Actions）
 
-- **CI workflow**（`.github/workflows/ci.yml`）在 PR / push 到 `main` 時執行，**build、test、lint 皆通過才放行**：
+- **CI workflow**（`.github/workflows/ci.yml`）在 PR（含 base `preview`）以及 push 到 `main` / `preview` / `features/**` 時執行，**build、test、lint 皆通過才放行**：
   - **Build**：`pnpm run build`
   - **Test**：`pnpm run test`（產出 `reports/vitest-results.json`、`reports/junit.xml`；JUnit 會由 **Publish Test Results** 步驟顯示在 GitHub Actions 該次 run 的測試摘要）
   - **Lint**：`lint:filenames`、`lint:handlers`、ESLint（strict）、`typecheck`（產出 `reports/eslint-report.json` 供失敗時彙整）
@@ -41,18 +41,18 @@
 
 4. **Environment 保護（部署控制）**
    - 建立 `preview`、`production` environments。
-   - `preview` 給功能分支測試。`production` 只接受 `main`。
+   - `preview` 給 `features/*` 內部測試。GitHub Environment `production` 用於從 `preview` 更新 Vercel 穩定測試 alias，不是 Cloudflare 正式站。
    - `production` 建議啟用 required reviewers，限制可部署人員。
-   - 正式上線走 `.github/workflows/deploy-cloudflare.yml`。Vercel production alias 也只從 `main` 更新。
+   - 正式上線走 `.github/workflows/deploy-cloudflare.yml`。Vercel 穩定測試 alias 只從 `preview` 更新。
 
 ## 建議新增的套件或步驟（可選）
 
-| 項目          | 說明                                                                             |
-| ------------- | -------------------------------------------------------------------------------- |
-| **E2E 測試**  | 若需端對端測試，可引入 **Playwright** 或 **Cypress**，並在 CI 中跑 E2E。         |
-| **Main 建置** | 已併入 `ci.yml`（push `main` 時與 PR 同一套檢查）；不再維護獨立的 `deploy.yml`。 |
-| **可控部署**  | 測試用 Vercel preview；正式用 `main` 的 Cloudflare Workers 部署。                |
-| **可控發版**  | 使用 `.github/workflows/release.yml` 手動建立 tag 與 GitHub Release。            |
+| 項目          | 說明                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| **E2E 測試**  | 若需端對端測試，可引入 **Playwright** 或 **Cypress**，並在 CI 中跑 E2E。                                   |
+| **Main 建置** | 已併入 `ci.yml`（push `main` 時與 PR 同一套檢查）；不再維護獨立的 `deploy.yml`。                           |
+| **可控部署**  | 內部用 `features/*` Vercel Preview；外部用 `preview` 的穩定測試 URL；正式用 `main` 的 Cloudflare Workers。 |
+| **可控發版**  | 使用 `.github/workflows/release.yml` 手動建立 tag 與 GitHub Release。                                      |
 
 ## Agent Runtime（可選）
 

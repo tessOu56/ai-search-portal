@@ -21,7 +21,7 @@ export function HomeFeaturedDailyOrdersCard() {
   );
   return (
     <article
-      className="flex flex-col rounded-[var(--radius)] border border-border bg-card p-space-32"
+      className="flex h-full flex-col rounded-[var(--radius)] border border-border bg-card p-space-32"
       data-testid="home-featured-daily-orders"
     >
       <div className="space-y-space-16">

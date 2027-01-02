@@ -10,7 +10,10 @@ import {
   resetContextPackCache,
   resolveContentRoot,
 } from "~/shared/services/context-pack-loader.server";
-import { matchPublicAssets } from "~/shared/utils/public-asset-search";
+import {
+  findExactPublicAssetMatches,
+  matchPublicAssets,
+} from "~/shared/utils/public-asset-search";
 
 const PAGE_SIZE = 5;
 
@@ -60,6 +63,25 @@ function toSummary(
 
 function loadAssetsForPack(packId: string): MetadataAssetDetailContract[] {
   return loadPackAssets(packId, resolveContentRoot());
+}
+
+function applyClassificationScope(
+  rows: MetadataAssetDetailContract[],
+  scopeClassifications?: readonly string[]
+): MetadataAssetDetailContract[] {
+  if (!scopeClassifications?.length) return rows;
+  const allowed = new Set(scopeClassifications);
+  return rows.filter((row) => allowed.has(row.classification));
+}
+
+/** Exact id/name/fqn hits, ignoring anonymous classification scope. */
+export function listExactMetadataAssets(
+  query: string,
+  packId: string = DEFAULT_CONTEXT_PACK_ID
+): MetadataAssetSummaryContract[] {
+  return findExactPublicAssetMatches(loadAssetsForPack(packId), query).map(
+    toSummary
+  );
 }
 
 function toLineageNode(
@@ -116,12 +138,18 @@ export function listMetadataAssets(
   const packId = params.packId ?? DEFAULT_CONTEXT_PACK_ID;
 
   let rows = loadAssetsForPack(packId);
-  if (params.scopeClassifications?.length) {
-    const allowed = new Set(params.scopeClassifications);
-    rows = rows.filter((row) => allowed.has(row.classification));
-  }
   if (q.length > 0) {
-    rows = matchPublicAssets(rows, q, { includeId: false });
+    const exactHits = findExactPublicAssetMatches(rows, q);
+    rows =
+      exactHits.length > 0
+        ? applyClassificationScope(exactHits, params.scopeClassifications)
+        : matchPublicAssets(
+            applyClassificationScope(rows, params.scopeClassifications),
+            q,
+            { includeId: false }
+          );
+  } else {
+    rows = applyClassificationScope(rows, params.scopeClassifications);
   }
   if (typeFilter) {
     rows = rows.filter(
